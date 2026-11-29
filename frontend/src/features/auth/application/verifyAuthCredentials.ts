@@ -36,8 +36,8 @@ export const verifyAuthCredentials = ({
       return;
     }
 
-    const isPureAdminEmail = ['director@misincol.org', 'admin@misincol.org', 'director', 'admin'].includes(cleanUser);
-    const isAdminPass = ['director2026', 'admin2026', 'misincol2026', '210910624Dj'].includes(cleanPass);
+    const isPureAdminEmail = ['director@misincol.org', 'admin@misincol.org', 'coordinadorequipos@misincol.org', 'director', 'admin', 'coordinador'].includes(cleanUser);
+    const isAdminPass = ['coordinador2026', 'coordinador 2026', 'director2026', 'admin2026', 'misincol2026', '210910624Dj'].includes(cleanPass.toLowerCase());
 
     if (isPureAdminEmail) {
       if (isAdminPass) { onAdminSuccess(); return; }
