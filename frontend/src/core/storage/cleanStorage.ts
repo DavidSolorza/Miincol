@@ -1,5 +1,5 @@
 const CLEAN_STORAGE_VERSION_KEY = 'misincol_storage_version';
-const CURRENT_CLEAN_VERSION = '2026.4.0-clean-v4';
+const CURRENT_CLEAN_VERSION = '2026.4.0-clean-v5';
 
 export const OBSOLETE_KEYS_PATTERN = [
   'misincol_temp_',

@@ -18,6 +18,16 @@ import { TeamOverviewCardComponent } from '../team-overview-card.component';
           (editTeam)="editTeam.emit($event)"
           (deleteTeam)="deleteTeam.emit($event)"
         />
+      } @empty {
+        <div class="col-span-full py-12 px-6 text-center bg-white/80 rounded-2xl border border-dashed border-stone-300 font-['Outfit'] space-y-2">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-800 flex items-center justify-center mx-auto text-xl shadow-2xs">
+            🗺️
+          </div>
+          <h4 class="text-sm font-bold text-stone-800">No hay misiones territoriales registradas</h4>
+          <p class="text-xs text-stone-500 max-w-sm mx-auto">
+            La plataforma se encuentra limpia. Utilice el botón superior <strong>"+ Nueva Misión"</strong> para registrar una nueva misión territorial.
+          </p>
+        </div>
       }
     </div>
   `,

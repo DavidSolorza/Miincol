@@ -7,14 +7,7 @@ import { arhuacoTeam } from './arhuacoTeam';
 import { nukakTeam } from './nukakTeam';
 import type { TeamSupervisionSummary } from '../../domain/admin.types';
 
-export const INITIAL_NATIONAL_TEAMS: TeamSupervisionSummary[] = [
-  pastosTeam,
-  wayuuTeam,
-  nasaTeam,
-  emberaTeam,
-  arhuacoTeam,
-  nukakTeam,
-];
+export const INITIAL_NATIONAL_TEAMS: TeamSupervisionSummary[] = [];
 
 export const FIXTURE_NATIONAL_TEAMS: TeamSupervisionSummary[] = [
   pastosTeam,
