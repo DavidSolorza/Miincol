@@ -21,8 +21,11 @@ export class SyncCoordinatorService {
   private initAutoSync(): void {
     if (typeof window === 'undefined') return;
 
-    window.addEventListener('online', () => {
-      this.syncNow().catch(() => {});
+    window.addEventListener('online', async () => {
+      const reachable = await this.network.checkServerHealth();
+      if (reachable) {
+        this.syncNow().catch(() => {});
+      }
     });
 
     serviceBus.subscribe('pdm:plan_persisted', () => {
@@ -64,6 +67,10 @@ export class SyncCoordinatorService {
           type: 'success',
         });
       }
+      serviceBus.publish('offline:sync_reconcile', {
+        timestamp: new Date().toISOString(),
+        syncedCount,
+      });
     } finally {
       this.isSyncing.set(false);
     }

@@ -28,6 +28,16 @@ export class NetworkStatusService {
       });
     });
 
+    window.addEventListener('focus', () => {
+      if (this.isOnline()) this.checkServerHealth();
+    });
+
+    setInterval(() => {
+      if (typeof navigator !== 'undefined' && navigator.onLine) {
+        this.checkServerHealth();
+      }
+    }, 25000);
+
     window.addEventListener('offline', () => {
       this.runInZone(() => {
         this.isOnline.set(false);

@@ -29,6 +29,16 @@ export class PlanService {
     serviceBus.subscribe('pdm:phase_switch', (evt) => {
       if (evt.phaseId) this.switchPhase(evt.phaseId as PhaseType);
     });
+    serviceBus.subscribe('offline:sync_reconcile', () => {
+      const teamId = this.activeTeamId();
+      if (teamId) {
+        fetchRemotePlansForTeam(teamId, this.allPlans()).then((remote) => {
+          if (remote && this.activeTeamId() === teamId) {
+            this.persistPlans(remote);
+          }
+        }).catch(() => {});
+      }
+    });
   }
 
   readonly plan = computed<PhasePlan>(() => this.allPlans()[this.activePhaseId()] || INITIAL_PLANS_BY_PHASE[this.activePhaseId()]);

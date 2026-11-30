@@ -40,6 +40,9 @@ export class AdminDashboardService {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.allTeams())); }
       catch (e) { console.warn('Error al persistir equipos:', e); }
     });
+    serviceBus.subscribe('offline:sync_reconcile', () => {
+      this.syncFromBackend();
+    });
     this.syncFromBackend();
   }
 

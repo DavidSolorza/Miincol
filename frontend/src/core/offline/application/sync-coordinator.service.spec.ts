@@ -4,6 +4,7 @@ import { SyncCoordinatorService } from './sync-coordinator.service';
 import { OutboxQueueService } from './outbox-queue.service';
 import { NetworkStatusService } from './network-status.service';
 import { httpClient } from '../../http/httpClient';
+import { serviceBus } from '../../bus';
 import type { OutboxMutation } from '../domain/offline.types';
 
 describe('SyncCoordinatorService (Unit Tests)', () => {
@@ -66,6 +67,16 @@ describe('SyncCoordinatorService (Unit Tests)', () => {
     const synced = await coordinator.syncNow();
     expect(synced).toBe(0);
     expect(markFailedSpy).toHaveBeenCalledWith('outbox-1', 'Network error 503');
+  });
+
+  it('debe emitir offline:sync_reconcile tras procesar el lote de sincronizacion', async () => {
+    const publishSpy = vi.spyOn(serviceBus, 'publish');
+    vi.spyOn(httpClient, 'post').mockResolvedValueOnce({ success: true });
+
+    await coordinator.syncNow();
+    expect(publishSpy).toHaveBeenCalledWith('offline:sync_reconcile', expect.objectContaining({
+      syncedCount: 1,
+    }));
   });
 });
 

@@ -47,6 +47,7 @@ export interface AppEventMap {
     phaseId?: string;
   };
   'network:status': { isOnline: boolean; effectiveType?: string };
+  'offline:sync_reconcile': { timestamp: string; syncedCount: number };
   'sync:status': { isSyncing: boolean; message?: string };
   'cycle:year_changed': { teamId: string; closingYear: number; nextYear: number };
 }
