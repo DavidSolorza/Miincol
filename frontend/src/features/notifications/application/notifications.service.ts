@@ -36,6 +36,7 @@ export class NotificationsService {
     this.fetchNotifications();
     this.subscribeToSystemEvents();
     serviceBus.subscribe('auth:login', () => this.fetchNotifications());
+    serviceBus.subscribe('offline:sync_reconcile', () => this.fetchNotifications());
   }
 
   async fetchNotifications(email?: string, teamId?: string): Promise<void> {

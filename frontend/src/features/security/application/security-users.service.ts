@@ -24,6 +24,7 @@ export class SecurityUsersService {
   constructor() {
     this.syncFromBackend();
     serviceBus.subscribe('auth:login', () => this.syncFromBackend());
+    serviceBus.subscribe('offline:sync_reconcile', () => this.syncFromBackend());
   }
 
   private async syncFromBackend(): Promise<void> {

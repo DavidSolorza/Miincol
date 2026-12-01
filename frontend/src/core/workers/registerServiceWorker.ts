@@ -30,6 +30,7 @@ export function registerServiceWorker(): void {
         if (reg.installing) {
           console.debug('[ServiceWorker] Instalando cache de alto rendimiento...');
         }
+        window.addEventListener('focus', () => reg.update().catch(() => {}));
       })
       .catch((err) => {
         console.debug('[ServiceWorker] Registro omitido o error:', err);

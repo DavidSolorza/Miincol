@@ -34,11 +34,28 @@ export class SyncCoordinatorService {
       }
     });
 
+    window.addEventListener('focus', () => this.triggerLivePull());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.triggerLivePull();
+    });
+
     setInterval(() => {
-      if (this.network.isOnline() && this.outbox.pendingCount() > 0 && !this.isSyncing()) {
+      if (!this.network.isOnline() || this.isSyncing()) return;
+      if (this.outbox.pendingCount() > 0) {
         this.syncNow().catch(() => {});
+      } else if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        this.triggerLivePull();
       }
-    }, 5000);
+    }, 8000);
+  }
+
+  private triggerLivePull(): void {
+    if (!this.network.isOnline() || this.isSyncing()) return;
+    if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return;
+    serviceBus.publish('offline:sync_reconcile', {
+      timestamp: new Date().toISOString(),
+      syncedCount: 0,
+    });
   }
 
   async syncNow(): Promise<number> {

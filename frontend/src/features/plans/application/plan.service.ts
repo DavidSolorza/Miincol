@@ -34,7 +34,7 @@ export class PlanService {
       if (teamId) {
         fetchRemotePlansForTeam(teamId, this.allPlans()).then((remote) => {
           if (remote && this.activeTeamId() === teamId) {
-            this.persistPlans(remote);
+            this.applyRemotePlans(remote);
           }
         }).catch(() => {});
       }
@@ -55,9 +55,15 @@ export class PlanService {
 
     fetchRemotePlansForTeam(teamId, initial).then((remote) => {
       if (remote && this.activeTeamId() === teamId) {
-        this.persistPlans(remote);
+        this.applyRemotePlans(remote);
       }
     }).catch(() => {});
+  }
+
+  private applyRemotePlans(updated: Record<string, PhasePlan>): void {
+    this.allPlans.set(updated);
+    try { localStorage.setItem(`misincol_pdm_plans_${this.activeTeamId()}`, JSON.stringify(updated)); }
+    catch { /* ignore */ }
   }
 
   private persistPlans(updated: Record<string, PhasePlan>): void {
