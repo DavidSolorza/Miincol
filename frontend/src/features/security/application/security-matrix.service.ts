@@ -16,9 +16,11 @@ export class SecurityMatrixService {
 
   constructor() {
     this.syncFromBackend();
+    serviceBus.subscribe('auth:login', () => this.syncFromBackend());
   }
 
   private async syncFromBackend(): Promise<void> {
+    if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return;
     try {
       const res = await httpClient.get<{ matrix: RolePermissionsMatrix }>('/security/matrix');
       if (res?.matrix) {

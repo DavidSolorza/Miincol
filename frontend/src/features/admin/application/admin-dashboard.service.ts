@@ -10,6 +10,7 @@ import { mergeBackendTeams, sanitizeLoadedStorageTeams } from './admin-teams-ded
 import { httpClient } from '../../../core/http/httpClient';
 import { INITIAL_NATIONAL_TEAMS } from './initialTeams';
 import { serviceBus } from '../../../core/bus';
+import { appendAuditLog } from '../../audit/application/auditStorage';
 
 const STORAGE_KEY = 'misincol_admin_teams';
 
@@ -43,10 +44,14 @@ export class AdminDashboardService {
     serviceBus.subscribe('offline:sync_reconcile', () => {
       this.syncFromBackend();
     });
+    serviceBus.subscribe('auth:login', () => {
+      this.syncFromBackend();
+    });
     this.syncFromBackend();
   }
 
   public async syncFromBackend(): Promise<void> {
+    if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return;
     try {
       const teams = await httpClient.get<TeamSupervisionSummary[]>('/teams');
       if (Array.isArray(teams)) {
@@ -89,6 +94,7 @@ export class AdminDashboardService {
     this.allTeams.update((prev) => [newTeam, ...prev]);
     this.securityUsersSvc.ensureTeamLeaderAndMembers(newTeam, dto);
     syncTeamCreatedToBackend(newTeam, dto, this.outbox || undefined);
+    appendAuditLog(newTeam.id, { teamId: newTeam.id, teamName: newTeam.name, userName: 'Coordinador de Equipos', userRole: 'Coordinador de equipos', actionType: 'team_create', title: 'Nueva Misión Territorial', detail: `Misión ${newTeam.name} (${newTeam.ethnicity}) registrada`, fieldModified: 'Misión Creada', newValue: newTeam.name }, newTeam.leader);
     serviceBus.publish('team:created', { teamId: newTeam.id, name: newTeam.name, leader: newTeam.leader });
     return newTeam;
   }
@@ -113,7 +119,10 @@ export class AdminDashboardService {
   handleDeleteTeam(teamId: string) {
     const target = this.allTeams().find((t) => t.id === teamId || t.slug === teamId);
     this.allTeams.update((prev) => prev.filter((t) => t.id !== teamId && t.slug !== teamId));
-    if (target) syncTeamDeletedToBackend(target, this.outbox || undefined);
+    if (target) {
+      syncTeamDeletedToBackend(target, this.outbox || undefined);
+      appendAuditLog(target.id, { teamId: target.id, teamName: target.name, userName: 'Coordinador de Equipos', userRole: 'Coordinador de equipos', actionType: 'team_delete', title: 'Misión Eliminada', detail: `Se dio de baja la misión ${target.name}`, fieldModified: 'Misión Eliminada', previousValue: target.name }, target.leader);
+    }
     serviceBus.publish('team:deleted', { teamId });
   }
 

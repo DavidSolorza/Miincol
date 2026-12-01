@@ -3,7 +3,7 @@ export type OutboxAction = 'CREATE' | 'UPDATE' | 'DELETE';
 
 export type OutboxStatus = 'pending' | 'syncing' | 'failed' | 'conflict' | 'dead_letter';
 
-export type OutboxEntityType = 'team' | 'objective' | 'activity' | 'report' | 'note' | 'user';
+export type OutboxEntityType = 'team' | 'objective' | 'activity' | 'report' | 'note' | 'user' | 'audit';
 
 export interface OutboxMutation {
   id: string;

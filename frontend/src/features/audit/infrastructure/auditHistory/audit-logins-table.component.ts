@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import type { TeamAuditLog } from '../../domain/audit.types';
-import { formatTimeHour } from '../../application/auditStorage';
+import { formatTimeHour, formatLocalDate } from '../../application/auditStorage';
 
 @Component({
   selector: 'app-audit-logins-table',
@@ -35,7 +35,7 @@ import { formatTimeHour } from '../../application/auditStorage';
                 <tr class="hover:bg-stone-50/60 transition-colors">
                   <td class="py-2.5 px-3.5 whitespace-nowrap">
                     <div class="font-bold text-stone-800">{{ fmtTime(log.timestamp) }}</div>
-                    <div class="text-[10px] text-stone-400">{{ log.timestamp.slice(0, 10) }}</div>
+                    <div class="text-[10px] text-stone-400">{{ fmtDate(log.timestamp) }}</div>
                   </td>
 
                   <td class="py-2.5 px-3.5">
@@ -79,6 +79,10 @@ export class AuditLoginsTableComponent {
 
   fmtTime(iso: string): string {
     return formatTimeHour(iso);
+  }
+
+  fmtDate(iso: string): string {
+    return formatLocalDate(iso);
   }
 
   getRoleBadge(role?: string): string {

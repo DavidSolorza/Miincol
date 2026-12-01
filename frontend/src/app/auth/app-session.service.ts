@@ -3,7 +3,7 @@ import type { TeamSupervisionSummary } from '../../features/admin/domain/admin.t
 import { type AuthSession, STORAGE_KEY_AUTH } from './appSession.types';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { serviceBus } from '../../core/bus';
-import { appendAuditLog } from '../../features/audit/application/auditStorage';
+import { recordLoginAudit } from './appSession.helpers';
 
 @Injectable({ providedIn: 'root' })
 export class AppSessionService {
@@ -51,13 +51,17 @@ export class AppSessionService {
   }
 
   handleAdminLogin(teamContext?: TeamSupervisionSummary): void {
-    const newSession: AuthSession = {
-      role: 'admin',
-      teamId: teamContext?.id,
-      userName: teamContext ? `${teamContext.leader} (Coordinador y Líder)` : 'Coordinador de Equipos',
-    };
+    const userName = teamContext ? `${teamContext.leader} (Coordinador y Líder)` : 'Coordinador de Equipos';
+    const newSession: AuthSession = { role: 'admin', teamId: teamContext?.id, userName };
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
+    recordLoginAudit(
+      teamContext?.id || 'national',
+      teamContext?.name || 'Coordinación Nacional',
+      teamContext?.leader || 'Hugo Solorza',
+      'Coordinador de equipos',
+      teamContext ? `Acceso nacional con contexto de misión ${teamContext.name}` : 'Inicio de sesión administrativo nacional'
+    );
     if (teamContext?.id) this.activeTeamId.set(teamContext.id);
     this.activeView.set('superadmin');
     this.isAdminPreview.set(false);
@@ -71,6 +75,7 @@ export class AppSessionService {
     const newSession: AuthSession = { role: 'director_general', userName: name };
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
+    recordLoginAudit('national', 'Coordinación Nacional', name, 'Director general', 'Inicio de sesión de supervisión ejecutiva');
     this.activeView.set('general');
     this.isAdminPreview.set(false);
     this.toastService.toast.success(`Bienvenido ${name} (Director General)`, 'Sesión Iniciada');
@@ -89,15 +94,13 @@ export class AppSessionService {
     };
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
-    const logPayload = {
-      teamId: team.id,
-      userName: team.leader,
-      actionType: 'login' as const,
-      title: 'Ingreso al portal',
-      detail: `Inicio de sesión territorial de ${team.leader}${isNationalAdmin ? ' (Rol Nacional)' : ''}`,
-    };
-    appendAuditLog(team.id, logPayload, team.leader);
-    serviceBus.publish('audit:log', logPayload);
+    recordLoginAudit(
+      team.id,
+      team.name,
+      team.leader,
+      isDual ? 'Coordinador de equipos' : 'Líder equipo',
+      `Inicio de sesión territorial de ${team.leader}${isNationalAdmin ? ' (Rol Nacional)' : ''}`
+    );
     this.activeTeamId.set(team.id);
     this.activeView.set('general');
     this.isAdminPreview.set(false);
@@ -112,6 +115,7 @@ export class AppSessionService {
     const newSession: AuthSession = { role: 'member', teamId: team.id, userName: memberName };
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
+    recordLoginAudit(team.id, team.name, memberName, 'Usuario equipo', `Inicio de sesión de usuario de campo en ${team.name}`);
     this.activeTeamId.set(team.id);
     this.activeView.set('general');
     this.isAdminPreview.set(false);

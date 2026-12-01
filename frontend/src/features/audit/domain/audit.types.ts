@@ -1,6 +1,12 @@
 // Tipos de acción auditables dentro del Plan de Desarrollo Ministerial
 export type AuditActionType =
   | 'login'
+  | 'team_create'
+  | 'team_update'
+  | 'team_delete'
+  | 'user_create'
+  | 'user_update'
+  | 'user_delete'
   | 'activity_add'
   | 'activity_update'
   | 'activity_delete'

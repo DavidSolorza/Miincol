@@ -24,7 +24,12 @@ import { buildFallbackTeam } from './login/login-fallback-team.helper';
       <div class="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-blue-100/40 rounded-full blur-[100px] pointer-events-none"></div>
 
       <!-- Tarjeta Central de Acceso con Buen Tamaño y Proporción -->
-      <div class="w-full max-w-md sm:max-w-lg bg-white rounded-3xl sm:rounded-[32px] shadow-xl shadow-slate-900/5 border border-slate-200/90 p-6 sm:p-8 lg:p-10 space-y-6 sm:space-y-7 relative z-10">
+      <div class="w-full max-w-md sm:max-w-lg bg-white rounded-3xl sm:rounded-[32px] shadow-xl shadow-slate-900/5 border border-slate-200/90 p-6 sm:p-8 lg:p-10 space-y-6 sm:space-y-7 relative z-10 overflow-hidden">
+        @if (loading()) {
+          <div class="absolute top-0 left-0 right-0 h-1 bg-stone-100 overflow-hidden">
+            <div class="h-full w-1/2 bg-gradient-to-r from-[#8B251E] via-[#E67324] to-[#8B251E] animate-pulse rounded-full"></div>
+          </div>
+        }
         <app-login-card-header />
 
         @if (error()) {

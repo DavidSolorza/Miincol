@@ -9,12 +9,10 @@ import { mapBackendRoleToSystem, syncUserCreateToBackend, syncNewUsersToBackend,
 import { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
 import { httpClient } from '../../../core/http/httpClient';
 import { serviceBus } from '../../../core/bus';
+import { logSecurityAudit } from './security-users-audit.helper';
 
 const STORAGE_KEY = 'misincol_system_users_v1';
-const ROLE_NAMES: Record<SystemRoleId, string> = {
-  national_director: 'Coordinador de equipos', director_general: 'Director general',
-  team_leader: 'Líder equipo', team_member: 'Usuario equipo',
-};
+const ROLE_NAMES: Record<SystemRoleId, string> = { national_director: 'Coordinador de equipos', director_general: 'Director general', team_leader: 'Líder equipo', team_member: 'Usuario equipo' };
 
 @Injectable({ providedIn: 'root' })
 export class SecurityUsersService {
@@ -25,9 +23,11 @@ export class SecurityUsersService {
 
   constructor() {
     this.syncFromBackend();
+    serviceBus.subscribe('auth:login', () => this.syncFromBackend());
   }
 
   private async syncFromBackend(): Promise<void> {
+    if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return;
     try {
       const res = await httpClient.get<any[]>('/users');
       if (Array.isArray(res) && res.length > 0) {
@@ -81,6 +81,7 @@ export class SecurityUsersService {
     };
     this.persist([newUser, ...this.users()]);
     this.toastSvc.toast.success(`Colaborador ${newUser.fullName} registrado`, 'Usuario Creado');
+    logSecurityAudit(newUser.teamId || 'national', newUser.teamName || 'Coordinación Nacional', 'user_create', 'Usuario Registrado', `Se creó cuenta para ${newUser.fullName} (${newUser.email})`, { fieldModified: 'Nuevo Usuario', newValue: newUser.fullName });
     syncUserCreateToBackend(dto).then((backendId) => {
       if (backendId) {
         this.users.update((curr) => curr.map((u) => (u.email === newUser.email ? { ...u, id: backendId } : u)));
@@ -108,6 +109,7 @@ export class SecurityUsersService {
     if (!target) return;
     this.persist(prev.filter((u) => u.id !== userId));
     this.toastSvc.toast.info(`Colaborador ${target.fullName} eliminado`, 'Usuario Removido');
+    logSecurityAudit(target.teamId || 'national', target.teamName || 'Coordinación Nacional', 'user_delete', 'Usuario Eliminado', `Se eliminó la cuenta de ${target.fullName}`, { fieldModified: 'Usuario Eliminado', previousValue: target.fullName });
   }
 
   ensureTeamLeaderAndMembers(team: TeamSupervisionSummary, dto?: CreateTeamDto): void {
@@ -122,14 +124,11 @@ export class SecurityUsersService {
     const target = prev.find((u) => u.id === userId);
     if (!target) return;
     const roleName = ROLE_NAMES[newRole] || newRole;
+    const prevRoleName = ROLE_NAMES[target.role] || target.role;
     this.persist(prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
     this.toastSvc.toast.success(`Rol de ${target.fullName} establecido en ${roleName}`, 'Seguridad');
     syncUserRoleToBackend(userId, newRole).catch(() => {});
-    serviceBus.publish('audit:log', {
-      actionType: 'role_assigned', userName: target.fullName, userEmail: target.email,
-      teamId: target.teamId, teamName: target.teamName,
-      detail: `El rol de ${target.fullName} ha sido establecido en "${roleName}" por la Coordinación Nacional.`,
-    });
+    logSecurityAudit(target.teamId || 'national', target.teamName || 'Coordinación Nacional', 'role_update', 'Cambio de Rol de Acceso', `Rol de ${target.fullName} actualizado a ${roleName}`, { fieldModified: 'Rol de Usuario', previousValue: prevRoleName, newValue: roleName, userEmail: target.email });
   }
 
   async saveUsersToBackend(): Promise<boolean> {

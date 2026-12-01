@@ -1,7 +1,8 @@
 import { Injectable, signal, computed } from '@angular/core';
-import type { TeamAuditLog, AuditActionType } from '../domain/audit.types';
-import { getStoredAuditLogs } from './auditStorage';
-import { INITIAL_AUDIT_LOGS_BY_TEAM } from './initialAuditLogs';
+import type { TeamAuditLog } from '../domain/audit.types';
+import { getAllStoredAuditLogs } from './auditStorage';
+import { fetchRemoteAuditLogs } from './audit-sync.helper';
+import { serviceBus } from '../../../core/bus';
 
 @Injectable({ providedIn: 'root' })
 export class AuditHistoryService {
@@ -10,13 +11,24 @@ export class AuditHistoryService {
   readonly selectedTeamId = signal('ALL');
   readonly selectedActionType = signal<string>('ALL');
 
-  private loadAllLogs(): TeamAuditLog[] {
-    const all: TeamAuditLog[] = [];
-    const teamIds = Object.keys(INITIAL_AUDIT_LOGS_BY_TEAM);
-    for (const tid of teamIds) {
-      all.push(...getStoredAuditLogs(tid));
+  constructor() {
+    this.syncFromBackend();
+    serviceBus.subscribe('offline:sync_reconcile', () => this.syncFromBackend());
+    serviceBus.subscribe('audit:log', () => this.refresh());
+  }
+
+  async syncFromBackend(): Promise<void> {
+    const remote = await fetchRemoteAuditLogs();
+    if (remote.length > 0) {
+      const local = this.loadAllLogs();
+      const seen = new Set(remote.map((r) => r.id));
+      const merged = [...remote, ...local.filter((l) => !seen.has(l.id))];
+      this.logs.set(merged.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
     }
-    return all.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }
+
+  private loadAllLogs(): TeamAuditLog[] {
+    return getAllStoredAuditLogs();
   }
 
   readonly filteredLogs = computed(() => {
@@ -41,7 +53,7 @@ export class AuditHistoryService {
   });
 
   readonly changeLogs = computed(() =>
-    this.filteredLogs().filter((l) => l.actionType !== 'login' && l.previousValue !== undefined)
+    this.filteredLogs().filter((l) => l.actionType !== 'login')
   );
 
   readonly loginLogs = computed(() =>
@@ -49,7 +61,7 @@ export class AuditHistoryService {
   );
 
   readonly totalChangesCount = computed(() =>
-    this.logs().filter((l) => l.actionType !== 'login' && l.previousValue !== undefined).length
+    this.logs().filter((l) => l.actionType !== 'login').length
   );
 
   readonly totalLoginsCount = computed(() =>

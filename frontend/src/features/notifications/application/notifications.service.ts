@@ -35,9 +35,11 @@ export class NotificationsService {
   constructor() {
     this.fetchNotifications();
     this.subscribeToSystemEvents();
+    serviceBus.subscribe('auth:login', () => this.fetchNotifications());
   }
 
   async fetchNotifications(email?: string, teamId?: string): Promise<void> {
+    if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return;
     try {
       const q = new URLSearchParams();
       if (email) q.append('email', email);

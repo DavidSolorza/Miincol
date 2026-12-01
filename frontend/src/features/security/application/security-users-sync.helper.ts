@@ -31,7 +31,16 @@ export function mapBackendRoleToSystem(role: string): SystemRoleId {
   }
 }
 
+function hasAuthToken(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && Boolean(localStorage.getItem('misincol_auth_token'));
+  } catch {
+    return false;
+  }
+}
+
 export async function syncUserCreateToBackend(dto: CreateSystemUserDto): Promise<string | null> {
+  if (!hasAuthToken()) return null;
   const teamSlug = (dto.teamId || 'misincol').replace(/^team-/, '').toLowerCase();
   const payload = {
     email: dto.email.trim().toLowerCase(),
@@ -39,6 +48,8 @@ export async function syncUserCreateToBackend(dto: CreateSystemUserDto): Promise
     password: `${teamSlug}2026`,
     role: mapSystemRoleToBackend(dto.role),
     teamId: dto.teamId || undefined,
+    teamName: dto.teamName || undefined,
+    territory: dto.territory || undefined,
   };
 
   try {
@@ -71,6 +82,7 @@ export function syncNewUsersToBackend(
 }
 
 export async function syncUserRoleToBackend(userId: string, newRole: SystemRoleId): Promise<boolean> {
+  if (!hasAuthToken()) return false;
   try {
     await httpClient.patch(`/users/${userId}/role`, {
       role: mapSystemRoleToBackend(newRole),
@@ -82,6 +94,9 @@ export async function syncUserRoleToBackend(userId: string, newRole: SystemRoleI
   }
 }
 
+let lastUsersSyncAt = 0;
+let inFlightUsersSync: Promise<boolean> | null = null;
+
 export async function syncUserUpdateToBackend(
   user: { id: string; role?: SystemRoleId },
   updates: { role?: SystemRoleId },
@@ -91,14 +106,35 @@ export async function syncUserUpdateToBackend(
   if (updates.role) {
     syncUserRoleToBackend(user.id, updates.role).catch(() => {});
   }
-  const payload = { users: allUsers };
-  if (outbox) {
-    outbox.enqueue({ entityType: 'user', entityId: user.id, action: 'UPDATE', endpoint: '/security/users/sync', method: 'POST', payload })
-      .then((m) => {
-        httpClient.post('/security/users/sync', payload).then(() => outbox.markSuccess(m.id)).catch(() => {});
-      }).catch(() => {});
-  } else {
-    httpClient.post('/security/users/sync', payload).catch(() => {});
+
+  if (!hasAuthToken()) return false;
+
+  const now = Date.now();
+  if (inFlightUsersSync && now - lastUsersSyncAt < 1500) {
+    return inFlightUsersSync;
   }
-  return true;
+
+  lastUsersSyncAt = now;
+  const payload = { users: allUsers };
+
+  inFlightUsersSync = httpClient.post('/security/users/sync', payload)
+    .then(() => true)
+    .catch(() => {
+      if (outbox) {
+        outbox.enqueue({
+          entityType: 'user',
+          entityId: user.id,
+          action: 'UPDATE',
+          endpoint: '/security/users/sync',
+          method: 'POST',
+          payload,
+        }).catch(() => {});
+      }
+      return false;
+    })
+    .finally(() => {
+      inFlightUsersSync = null;
+    });
+
+  return inFlightUsersSync;
 }

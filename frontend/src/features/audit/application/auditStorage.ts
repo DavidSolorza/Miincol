@@ -1,5 +1,6 @@
 import type { TeamAuditLog, TeamTelemetrySummary } from '../domain/audit.types';
 import { getInitialAuditLogs } from './initialAuditLogs';
+import { syncAuditLogToBackend } from './audit-sync.helper';
 
 // Convierte una fecha ISO 8601 en texto relativo legible (ej. "Hace 15 min", "Ayer")
 export const formatRelativeTime = (isoString: string): string => {
@@ -18,13 +19,21 @@ export const formatRelativeTime = (isoString: string): string => {
   return date.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
 };
 
-// Formatea una fecha ISO mostrando si ocurrió hoy o en una fecha anterior con su hora
+// Formatea una fecha ISO mostrando si ocurrió hoy o en una fecha anterior con su hora exacta
 export const formatTimeHour = (isoString: string): string => {
   const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return 'Hora inválida';
   const now = new Date();
   const isToday = date.toDateString() === now.toDateString();
-  const hour = date.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: true });
+  const hour = date.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
   return isToday ? `Hoy, ${hour}` : `${date.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}, ${hour}`;
+};
+
+// Formatea únicamente la fecha local legible (evitando desfase UTC nocturno)
+export const formatLocalDate = (isoString: string): string => {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString.slice(0, 10);
+  return date.toLocaleDateString('es-CO', { year: 'numeric', month: '2-digit', day: '2-digit' });
 };
 
 // Obtiene la bitácora de auditoría almacenada en localStorage para un equipo o carga semillas
@@ -61,7 +70,34 @@ export const appendAuditLog = (
   };
   const updated = [newLog, ...logs];
   saveAuditLogs(teamId, updated);
+  syncAuditLogToBackend(teamId, newLog).catch(() => {});
   return newLog;
+};
+
+// Obtiene todos los registros de auditoría almacenados en localStorage para todos los equipos y el nivel nacional
+export const getAllStoredAuditLogs = (): TeamAuditLog[] => {
+  const all: TeamAuditLog[] = [];
+  const seen = new Set<string>();
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('misincol_audit_logs_')) {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed: TeamAuditLog[] = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((entry) => {
+            if (entry?.id && !seen.has(entry.id)) {
+              seen.add(entry.id);
+              all.push(entry);
+            }
+          });
+        }
+      }
+    }
+  } catch { /* fallback */ }
+  return all.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 };
 
 // Calcula el resumen de telemetría (último acceso y última acción) para las tarjetas de supervisión

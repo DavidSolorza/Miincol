@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import type { TeamAuditLog } from '../../domain/audit.types';
-import { formatTimeHour } from '../../application/auditStorage';
+import { formatTimeHour, formatLocalDate } from '../../application/auditStorage';
 
 @Component({
   selector: 'app-audit-changes-table',
@@ -34,7 +34,7 @@ import { formatTimeHour } from '../../application/auditStorage';
                 <tr class="hover:bg-stone-50/60 transition-colors">
                   <td class="py-2.5 px-3.5 whitespace-nowrap">
                     <div class="font-bold text-stone-800">{{ fmtTime(log.timestamp) }}</div>
-                    <div class="text-[10px] text-stone-400">{{ log.timestamp.slice(0, 10) }}</div>
+                    <div class="text-[10px] text-stone-400">{{ fmtDate(log.timestamp) }}</div>
                   </td>
 
                   <td class="py-2.5 px-3.5">
@@ -56,15 +56,19 @@ import { formatTimeHour } from '../../application/auditStorage';
                   </td>
 
                   <td class="py-2.5 px-3.5">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="line-through bg-rose-50 text-rose-700 px-2 py-0.5 rounded-lg border border-rose-200/70 text-[11px]">
-                        {{ log.previousValue || 'N/A' }}
-                      </span>
-                      <app-icon name="arrow-right" className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                      <span class="bg-emerald-50 text-emerald-800 font-bold px-2 py-0.5 rounded-lg border border-emerald-200 text-[11px] shadow-2xs">
-                        {{ log.newValue || 'N/A' }}
-                      </span>
-                    </div>
+                    @if (log.previousValue || log.newValue) {
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="line-through bg-rose-50 text-rose-700 px-2 py-0.5 rounded-lg border border-rose-200/70 text-[11px]">
+                          {{ log.previousValue || 'N/A' }}
+                        </span>
+                        <app-icon name="arrow-right" className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                        <span class="bg-emerald-50 text-emerald-800 font-bold px-2 py-0.5 rounded-lg border border-emerald-200 text-[11px] shadow-2xs">
+                          {{ log.newValue || 'N/A' }}
+                        </span>
+                      </div>
+                    } @else {
+                      <span class="text-stone-700 text-[11.5px] leading-snug block">{{ log.detail }}</span>
+                    }
                   </td>
                 </tr>
               }
@@ -80,6 +84,10 @@ export class AuditChangesTableComponent {
 
   fmtTime(iso: string): string {
     return formatTimeHour(iso);
+  }
+
+  fmtDate(iso: string): string {
+    return formatLocalDate(iso);
   }
 }
 

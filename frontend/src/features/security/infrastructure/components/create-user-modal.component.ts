@@ -61,11 +61,23 @@ import type { TeamSupervisionSummary } from '../../../admin/domain/admin.types';
             </div>
           </div>
 
-          <div class="px-5 py-3.5 bg-stone-50 border-t border-stone-100 flex items-center justify-end gap-2">
-            <button type="button" (click)="close()" class="px-3.5 py-1.5 rounded-xl border border-stone-200 text-stone-600 font-bold hover:bg-stone-100 transition cursor-pointer text-xs">Cancelar</button>
-            <button type="button" (click)="handleSubmit()" class="px-4 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold transition cursor-pointer text-xs shadow-2xs font-['Outfit'] active:scale-95">
-              {{ userToEdit() ? 'Guardar Cambios' : 'Crear Persona' }}
-            </button>
+          <div class="px-5 py-3.5 bg-stone-50 border-t border-stone-100 space-y-2.5">
+            @if (isSaving()) {
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-stone-600">
+                  <span>Sincronizando cuenta y enviando credenciales...</span>
+                </div>
+                <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                  <div class="h-full w-2/3 bg-gradient-to-r from-[#8B251E] via-[#E67324] to-[#8B251E] animate-pulse rounded-full"></div>
+                </div>
+              </div>
+            }
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" [disabled]="isSaving()" (click)="close()" class="px-3.5 py-1.5 rounded-xl border border-stone-200 text-stone-600 font-bold hover:bg-stone-100 transition cursor-pointer text-xs disabled:opacity-50">Cancelar</button>
+              <button type="button" [disabled]="isSaving()" (click)="handleSubmit()" class="px-4 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold transition cursor-pointer text-xs shadow-2xs font-['Outfit'] active:scale-95 disabled:opacity-50">
+                {{ isSaving() ? 'Creando...' : userToEdit() ? 'Guardar Cambios' : 'Crear Persona' }}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -77,6 +89,7 @@ export class CreateUserModalComponent {
   readonly isOpen = input.required<boolean>();
   readonly userToEdit = input<SystemUser | null>(null);
   readonly teams = input<TeamSupervisionSummary[]>([]);
+  readonly isSaving = signal(false);
   readonly closed = output<void>();
   readonly saved = output<{ id?: string; data: CreateSystemUserDto }>();
 
@@ -123,10 +136,14 @@ export class CreateUserModalComponent {
     const teamName = tid === 'national' ? 'Coordinación Nacional' : teamObj?.name || 'Misión Territorial';
     const territory = tid === 'national' ? 'Sede Central Bogotá' : (teamObj?.department ? `${teamObj.department} • ${teamObj.region}` : teamObj?.region || '');
 
+    this.isSaving.set(true);
     this.saved.emit({
       id: this.userToEdit()?.id,
       data: { fullName: name, email: mail, role: this.role(), teamId: tid === 'national' ? undefined : tid, teamName, territory },
     });
-    this.close();
+    setTimeout(() => {
+      this.isSaving.set(false);
+      this.close();
+    }, 600);
   }
 }
