@@ -20,7 +20,11 @@ export class AppSessionService {
     serviceBus.subscribe('auth:logout', () => {
       if (this.session()) {
         this.handleLogout();
-        this.toastService.toast.warning('Tu sesión expiró o las claves del servidor cambiaron. Inicia sesión nuevamente.', 'Sesión Expirada');
+        const reason = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('logout_reason') : null;
+        this.toastService.toast.warning(
+          reason || 'Tu sesión se cerró por seguridad. Inicia sesión nuevamente.',
+          'Sesión Finalizada'
+        );
       }
     });
     serviceBus.subscribe('team:select', ({ teamId }) => this.activeTeamId.set(teamId));

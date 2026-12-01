@@ -86,13 +86,17 @@ export class NativeHttpClient {
         let errBody: unknown = undefined;
         try {
           errBody = await response.json();
-          if (errBody && typeof (errBody as { message?: string }).message === 'string') {
-            errMessage = (errBody as { message: string }).message;
-          }
+          const nested = (errBody as { error?: { message?: string; code?: string }; message?: string });
+          if (typeof nested?.error?.message === 'string') errMessage = nested.error.message;
+          else if (typeof nested?.message === 'string') errMessage = nested.message;
         } catch { /* Fallback to default message */ }
 
         if (response.status === 401 && !url.includes('/auth/login')) {
           try {
+            const errCode = (errBody as { error?: { code?: string }; code?: string })?.error?.code || (errBody as { code?: string })?.code;
+            if (errCode === 'SESSION_EXPIRED' && typeof sessionStorage !== 'undefined') {
+              sessionStorage.setItem('logout_reason', errMessage);
+            }
             if (typeof localStorage !== 'undefined') localStorage.removeItem('misincol_auth_token');
             serviceBus.publish('auth:logout', undefined);
           } catch { /* ignore */ }

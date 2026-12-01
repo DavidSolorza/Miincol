@@ -12,18 +12,12 @@ import { buildFallbackTeam } from './login/login-fallback-team.helper';
 @Component({
   selector: 'app-login-view',
   standalone: true,
-  imports: [
-    AppIconComponent, LoginCardHeaderComponent,
-    LoginFormFieldsComponent, LoginSupportFooterComponent,
-  ],
+  imports: [AppIconComponent, LoginCardHeaderComponent, LoginFormFieldsComponent, LoginSupportFooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen w-full bg-slate-50 flex items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-x-hidden selection:bg-slate-900 selection:text-white font-['Outfit']">
-      <!-- Resplandores ambientales tenues que enriquecen el fondo claro -->
       <div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-slate-200/50 rounded-full blur-[100px] pointer-events-none"></div>
       <div class="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-blue-100/40 rounded-full blur-[100px] pointer-events-none"></div>
-
-      <!-- Tarjeta Central de Acceso con Buen Tamaño y Proporción -->
       <div class="w-full max-w-md sm:max-w-lg bg-white rounded-3xl sm:rounded-[32px] shadow-xl shadow-slate-900/5 border border-slate-200/90 p-6 sm:p-8 lg:p-10 space-y-6 sm:space-y-7 relative z-10 overflow-hidden">
         @if (loading()) {
           <div class="absolute top-0 left-0 right-0 h-1 bg-stone-100 overflow-hidden">
@@ -31,7 +25,12 @@ import { buildFallbackTeam } from './login/login-fallback-team.helper';
           </div>
         }
         <app-login-card-header />
-
+        @if (logoutReason()) {
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-medium flex items-start gap-2.5 animate-fadeIn">
+            <app-icon name="clock" className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span class="flex-1">{{ logoutReason() }}</span>
+          </div>
+        }
         @if (error()) {
           <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium flex items-start gap-2.5 animate-fadeIn">
             <app-icon name="alert-circle" className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
@@ -63,15 +62,18 @@ export class LoginViewComponent implements OnInit, OnDestroy {
   readonly showPassword = signal(false);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly logoutReason = signal<string | null>(null);
 
   ngOnInit() {
     if (typeof document !== 'undefined') { document.body.style.overflow = ''; document.documentElement.style.overflow = ''; }
+    try {
+      const r = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('logout_reason') : null;
+      if (r) { this.logoutReason.set(r); sessionStorage.removeItem('logout_reason'); }
+    } catch { /* ignore */ }
     this.checkAutoLoginFromUrl();
   }
 
-  ngOnDestroy() {
-    if (typeof document !== 'undefined') { document.body.style.overflow = ''; document.documentElement.style.overflow = ''; }
-  }
+  ngOnDestroy() { if (typeof document !== 'undefined') { document.body.style.overflow = ''; document.documentElement.style.overflow = ''; } }
 
   private checkAutoLoginFromUrl(): void {
     if (typeof window === 'undefined') return;
@@ -84,13 +86,12 @@ export class LoginViewComponent implements OnInit, OnDestroy {
     } catch { /* ignore */ }
   }
 
-  handleTeamSelect(val: string) {
-    this.identifier.set(val);
-  }
+  handleTeamSelect(val: string) { this.identifier.set(val); }
 
   async handleSubmit(): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
+    this.logoutReason.set(null);
     const identifier = this.identifier().trim();
     const password = this.password().trim();
 
@@ -101,24 +102,16 @@ export class LoginViewComponent implements OnInit, OnDestroy {
         if (tok && typeof localStorage !== 'undefined') localStorage.setItem('misincol_auth_token', tok);
 
         if (res.view === 'ADMIN_DASHBOARD') {
-          const matched = res.user?.teamId
-            ? this.allTeams.find((t) => t.id === res.user?.teamId || t.slug === res.user?.teamId)
-            : undefined;
-          this.adminSuccess.emit(matched);
-          this.loading.set(false);
-          return;
+          const matched = res.user?.teamId ? this.allTeams.find((t) => t.id === res.user?.teamId || t.slug === res.user?.teamId) : undefined;
+          this.adminSuccess.emit(matched); this.loading.set(false); return;
         }
-
         if (res.view === 'TEAM_VIEW') {
-          const teamId = res.user?.teamId || 'team-pastos';
-          const cleanUser = identifier.toLowerCase();
+          const teamId = res.user?.teamId || 'team-pastos', cleanUser = identifier.toLowerCase();
           const matched = this.allTeams.find((t) => t.id === teamId || t.slug === teamId) ||
             this.allTeams.find((t) => t.leaderEmail?.toLowerCase() === cleanUser) ||
             this.allTeams[0] || buildFallbackTeam(teamId, res.user, identifier);
-          const isNat = cleanUser.includes('hudisapastos') || cleanUser.includes('hugo');
-          this.teamSuccess.emit({ team: matched, isNationalAdmin: isNat });
-          this.loading.set(false);
-          return;
+          this.teamSuccess.emit({ team: matched, isNationalAdmin: cleanUser.includes('hudisapastos') || cleanUser.includes('hugo') });
+          this.loading.set(false); return;
         }
       }
     } catch (err: any) {
