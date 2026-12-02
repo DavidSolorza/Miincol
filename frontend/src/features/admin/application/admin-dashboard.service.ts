@@ -58,7 +58,6 @@ export class AdminDashboardService {
         const pending = this.outbox ? await this.outbox.getPendingEntityIds('team') : new Set<string>();
         const merged = mergeBackendTeams(teams, this.allTeams(), pending);
         this.allTeams.set(merged);
-        merged.forEach((t) => this.securityUsersSvc.ensureTeamLeaderAndMembers(t));
       }
     } catch { /* Usar estado local si el backend no responde */ }
   }

@@ -42,9 +42,11 @@ export class SecurityUsersService {
         const merged = remote.map((r) => {
           const loc = current.find((l) => l.id === r.id || l.email === r.email);
           if (loc && (pending.has(loc.id) || pending.has(r.id))) return loc;
-          return loc ? { ...loc, ...r, role: loc.role || r.role } : r;
+          return loc ? { ...loc, ...r, role: r.role || loc.role } : r;
         });
-        current.forEach((loc) => { if (!merged.some((r) => r.email === loc.email)) merged.push(loc); });
+        current.forEach((loc) => {
+          if (pending.has(loc.id) && !merged.some((r) => r.email === loc.email)) merged.push(loc);
+        });
         this.persist(merged);
       }
     } catch { /* Usar respaldo de localStorage */ }
@@ -54,15 +56,13 @@ export class SecurityUsersService {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       const list: SystemUser[] = stored ? JSON.parse(stored) : INITIAL_SYSTEM_USERS;
-      const seen = new Set<string>();
-      const deduped: SystemUser[] = [];
+      const seen = new Set<string>(), deduped: SystemUser[] = [];
       list.forEach((u) => {
         const key = u.email ? u.email.trim().toLowerCase() : u.id;
-        if (!seen.has(key)) {
-          seen.add(key);
-          const isHugo = (u.teamId === 'team-pastos' || u.fullName.toLowerCase().includes('hugo')) && u.role === 'team_leader';
-          deduped.push({ ...u, role: isHugo ? ('national_director' as const) : u.role });
-        }
+        if (seen.has(key)) return;
+        seen.add(key);
+        const isHugo = (u.teamId === 'team-pastos' || u.fullName.toLowerCase().includes('hugo')) && u.role === 'team_leader';
+        deduped.push({ ...u, role: isHugo ? ('national_director' as const) : u.role });
       });
       return deduped;
     } catch { return INITIAL_SYSTEM_USERS; }
@@ -84,10 +84,9 @@ export class SecurityUsersService {
     this.toastSvc.toast.success(`Colaborador ${newUser.fullName} registrado`, 'Usuario Creado');
     logSecurityAudit(newUser.teamId || 'national', newUser.teamName || 'Coordinación Nacional', 'user_create', 'Usuario Registrado', `Se creó cuenta para ${newUser.fullName} (${newUser.email})`, { fieldModified: 'Nuevo Usuario', newValue: newUser.fullName });
     syncUserCreateToBackend(dto).then((backendId) => {
-      if (backendId) {
-        this.users.update((curr) => curr.map((u) => (u.email === newUser.email ? { ...u, id: backendId } : u)));
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.users())); } catch { /* ignore */ }
-      }
+      if (!backendId) return;
+      this.users.update((curr) => curr.map((u) => (u.email === newUser.email ? { ...u, id: backendId } : u)));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.users())); } catch { /* ignore */ }
     });
     return newUser;
   }
@@ -108,8 +107,10 @@ export class SecurityUsersService {
     const prev = this.users();
     const target = prev.find((u) => u.id === userId);
     if (!target) return;
-    this.persist(prev.filter((u) => u.id !== userId));
+    const remaining = prev.filter((u) => u.id !== userId);
+    this.persist(remaining);
     this.toastSvc.toast.info(`Colaborador ${target.fullName} eliminado`, 'Usuario Removido');
+    syncUserUpdateToBackend(target, {}, remaining, this.outbox || undefined);
     logSecurityAudit(target.teamId || 'national', target.teamName || 'Coordinación Nacional', 'user_delete', 'Usuario Eliminado', `Se eliminó la cuenta de ${target.fullName}`, { fieldModified: 'Usuario Eliminado', previousValue: target.fullName });
   }
 
