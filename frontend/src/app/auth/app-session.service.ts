@@ -29,13 +29,14 @@ export class AppSessionService {
     });
     serviceBus.subscribe('team:select', ({ teamId }) => this.activeTeamId.set(teamId));
     serviceBus.subscribe('ui:view_change', ({ view }) => {
-      if (view === 'dashboard' || view === 'supervision') {
+      const isAdmin = this.session()?.role === 'admin';
+      if ((view === 'dashboard' || view === 'supervision') && isAdmin) {
         this.isAdminPreview.set(false);
         this.activeView.set('superadmin');
-      } else if (view === 'security') {
+      } else if (view === 'security' && isAdmin) {
         this.isAdminPreview.set(false);
         this.activeView.set('security');
-      } else if (view === 'audit') {
+      } else if (view === 'audit' && isAdmin) {
         this.isAdminPreview.set(false);
         this.activeView.set('audit');
       } else {
@@ -87,14 +88,11 @@ export class AppSessionService {
 
   handleTeamLogin(team?: TeamSupervisionSummary, isNationalAdmin = false): void {
     if (!team) return;
-    const isHugo = (team.leaderEmail || '').toLowerCase().includes('hudisapastos') ||
-      (team.leader || '').toLowerCase().includes('hugo');
-    const isDual = isNationalAdmin || isHugo;
-    const role = isDual ? 'admin' : 'team';
+    const role = isNationalAdmin ? 'admin' : 'team';
     const newSession: AuthSession = {
       role,
       teamId: team.id,
-      userName: isDual ? `${team.leader} (Coordinador y Líder)` : team.leader,
+      userName: isNationalAdmin ? `${team.leader} (Coordinador y Líder)` : team.leader,
     };
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
@@ -102,7 +100,7 @@ export class AppSessionService {
       team.id,
       team.name,
       team.leader,
-      isDual ? 'Coordinador de equipos' : 'Líder equipo',
+      isNationalAdmin ? 'Coordinador de equipos' : 'Líder equipo',
       `Inicio de sesión territorial de ${team.leader}${isNationalAdmin ? ' (Rol Nacional)' : ''}`
     );
     this.activeTeamId.set(team.id);

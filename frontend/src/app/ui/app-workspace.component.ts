@@ -121,10 +121,10 @@ export class AppWorkspaceComponent {
 
   onSelectPhase(phaseId: PhaseType): void { this.planService.switchPhase(phaseId); this.sessionSvc.activeView.set('plans'); this.activeObjectiveNumber.set(1); }
   onSelectTeam(teamId: string): void { this.sessionSvc.activeTeamId.set(teamId); this.activeObjectiveNumber.set(1); }
-  onInspectTeam(teamId: string): void { this.sessionSvc.handleInspectTeamFromAdmin(teamId, this.dashboardSvc.allTeams()); this.activeObjectiveNumber.set(1); }
-  onGoToSuperAdmin(): void { this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('superadmin'); }
-  onGoToSecurity(): void { this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('security'); }
-  onGoToAudit(): void { this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('audit'); }
+  onInspectTeam(teamId: string): void { if (!this.isSuperAdmin()) return; this.sessionSvc.handleInspectTeamFromAdmin(teamId, this.dashboardSvc.allTeams()); this.activeObjectiveNumber.set(1); }
+  onGoToSuperAdmin(): void { if (!this.isSuperAdmin()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('superadmin'); }
+  onGoToSecurity(): void { if (!this.isSuperAdmin()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('security'); }
+  onGoToAudit(): void { if (!this.isSuperAdmin()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('audit'); }
   onAddObjective(newObj: { title: string; description: string; essentialArea?: EssentialArea; areaLevel?: AreaLevel; stage?: string; shortTermGoal?: string; mediumTermGoal?: string; longTermGoal?: string }): void { const num = this.planService.addObjective(newObj); if (num) this.activeObjectiveNumber.set(num); }
   onDeleteObjective(objNum: number): void { if (this.planService.deleteObjective(objNum)) { const rem = this.planService.plan().objectives; if (rem.length > 0) this.activeObjectiveNumber.set(rem[0].number); } }
   onModalSelectTeam(selectedId: string): void { this.onSelectTeam(selectedId); const chosen = this.mappedTeams().find((t) => t.id === selectedId); if (chosen) this.toastService.toast.info(`Misión seleccionada: ${chosen.name}`, 'Equipo Activo'); }
