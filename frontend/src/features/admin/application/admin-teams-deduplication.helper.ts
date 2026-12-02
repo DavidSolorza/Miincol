@@ -35,6 +35,13 @@ export function deduplicateTeams(teams: TeamSupervisionSummary[]): TeamSupervisi
   return Array.from(seen.values());
 }
 
+function normalizeMembersList(raw: unknown, fallbackLeader: string): string[] {
+  if (!Array.isArray(raw) || raw.length === 0) return [fallbackLeader];
+  return raw
+    .map((m) => (typeof m === 'string' ? m : ((m as { fullName?: string; name?: string })?.fullName || (m as { name?: string })?.name || '')))
+    .filter(Boolean);
+}
+
 // Fusiona los equipos del backend con las mutaciones offline pendientes y datos locales
 export function mergeBackendTeams(
   backendTeams: TeamSupervisionSummary[],
@@ -57,7 +64,7 @@ export function mergeBackendTeams(
       ethnicity: t.ethnicity || existing?.ethnicity || (t.name ? t.name.replace(/^Misi[oó]n\s+/i, '') : '') || '',
       leaderPhone: t.leaderPhone || existing?.leaderPhone || '+57 ',
       themeColor: t.themeColor || existing?.themeColor || '#8B251E',
-      members: t.members && t.members.length > 0 ? t.members : (existing?.members || [t.leader]),
+      members: normalizeMembersList(t.members, existing?.leader || t.leader || 'Líder'),
       ...phaseMetrics,
       totalBudget,
     };

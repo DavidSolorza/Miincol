@@ -39,9 +39,11 @@ export interface RemoteActivity {
 
 function matchesTeam(candidateTeamId: string, targetTeamId: string): boolean {
   if (!candidateTeamId || !targetTeamId) return false;
-  const c = candidateTeamId.toLowerCase().replace(/^team-/, '');
-  const t = targetTeamId.toLowerCase().replace(/^team-/, '');
-  return c === t || candidateTeamId === targetTeamId;
+  const rawC = String(candidateTeamId);
+  const rawT = String(targetTeamId);
+  const c = rawC.toLowerCase().replace(/^team-/, '');
+  const t = rawT.toLowerCase().replace(/^team-/, '');
+  return c === t || rawC === rawT;
 }
 
 function mapRemoteActivityToLocal(act: RemoteActivity, objNum: number): Activity {

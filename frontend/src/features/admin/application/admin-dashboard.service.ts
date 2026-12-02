@@ -29,7 +29,7 @@ export class AdminDashboardService {
     return this.allTeams().filter((t) => {
       const matchSearch = !s || (t.name || '').toLowerCase().includes(s) || (t.leader || '').toLowerCase().includes(s) ||
         (t.ethnicity || '').toLowerCase().includes(s) || (t.region || '').toLowerCase().includes(s) || (t.department || '').toLowerCase().includes(s) ||
-        (t.leaderEmail || '').toLowerCase().includes(s) || (t.slug || '').toLowerCase().includes(s) || (t.members || []).some((m) => (m || '').toLowerCase().includes(s));
+        (t.leaderEmail || '').toLowerCase().includes(s) || (t.slug || '').toLowerCase().includes(s) || (t.members || []).some((m) => String(typeof m === 'string' ? m : ((m as any)?.fullName || '')).toLowerCase().includes(s));
       return matchSearch && (pf === 'ALL' || t.currentPhaseId === pf) && (sf === 'ALL' || t.healthStatus === sf) && (df === 'ALL' || (t.department || '').toLowerCase().includes(df.toLowerCase()));
     });
   });

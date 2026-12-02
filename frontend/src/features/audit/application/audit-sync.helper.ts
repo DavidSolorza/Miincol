@@ -1,7 +1,10 @@
 import { httpClient } from '../../../core/http/httpClient';
 import type { TeamAuditLog } from '../domain/audit.types';
 
+let auditEndpointUnavailable = false;
+
 export async function syncAuditLogToBackend(teamId: string, log: TeamAuditLog): Promise<void> {
+  if (auditEndpointUnavailable) return;
   const token = typeof localStorage !== 'undefined' ? localStorage.getItem('misincol_auth_token') : null;
   if (!token) return;
 
@@ -20,8 +23,11 @@ export async function syncAuditLogToBackend(teamId: string, log: TeamAuditLog): 
   };
   try {
     await httpClient.post('/audit/logs', payload);
-  } catch {
-    /* Mantiene respaldo en localStorage cuando no hay conectividad */
+  } catch (err: any) {
+    if (err?.status === 404 || err?.statusCode === 404) {
+      auditEndpointUnavailable = true;
+    }
+    /* Mantiene respaldo en localStorage cuando no hay conectividad o endpoint no desplegado */
   }
 }
 

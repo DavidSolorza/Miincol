@@ -1,17 +1,20 @@
 import type { TeamGeneralInfo, TeamMemberContact } from './general-info.types';
 
-export function buildDefaultMembers(leader: string, teamMembers?: string[]): TeamMemberContact[] {
-  const clean = leader.replace(/^(pr\.|pastor|hna\.|hno\.)\s+/i, '').trim().toLowerCase();
-  const list = teamMembers && teamMembers.length > 0 ? teamMembers : [leader, 'Aída Secue', 'Santiago Ramos'];
-  return list.map((name, i) => ({
-    id: `m_${i + 1}`,
-    name: (name.toLowerCase().includes(clean) || clean.includes(name.toLowerCase())) ? leader : name,
-    role: i === 0 ? 'Líder Pastoral' : (i === 1 ? 'Obrera Misionera / Salud' : 'Evangelista / Discipulado'),
-    phone: `+57 31${i} 450 ${1000 + i * 111}`,
-  }));
+export function buildDefaultMembers(leader: string, teamMembers?: Array<string | { fullName?: string; name?: string; roleInTeam?: string; contactInfo?: string }>): TeamMemberContact[] {
+  const safeLeader = String(leader || 'Líder en Campo');
+  const clean = safeLeader.replace(/^(pr\.|pastor|hna\.|hno\.)\s+/i, '').trim().toLowerCase();
+  const list = teamMembers && teamMembers.length > 0 ? teamMembers : [safeLeader];
+  return list.map((item, i) => {
+    const rawName = typeof item === 'string' ? item : (item?.fullName || item?.name || safeLeader);
+    const nameStr = String(rawName || safeLeader);
+    const isLeader = nameStr.toLowerCase().includes(clean) || (clean.length > 0 && clean.includes(nameStr.toLowerCase()));
+    const role = typeof item === 'object' && item?.roleInTeam ? item.roleInTeam : (i === 0 ? 'Líder Pastoral' : 'Obrero de Campo');
+    const phone = typeof item === 'object' && item?.contactInfo ? item.contactInfo : '';
+    return { id: `m_${i + 1}`, name: isLeader ? safeLeader : nameStr, role, phone };
+  });
 }
 
-export function createDefaultGeneralInfo(teamId: string, teamName = 'Misión Territorial', leader = 'Líder en Campo', teamMembers?: string[]): TeamGeneralInfo {
+export function createDefaultGeneralInfo(teamId: string, teamName = 'Misión Territorial', leader = 'Líder en Campo', teamMembers?: Array<string | { fullName?: string; name?: string }>): TeamGeneralInfo {
   return {
     teamId,
     teamData: {
