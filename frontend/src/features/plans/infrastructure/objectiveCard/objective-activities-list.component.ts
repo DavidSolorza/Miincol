@@ -30,7 +30,7 @@ import { ActivityItemComponent } from '../activity-item.component';
           }
         </div>
       } @else {
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4.5">
+        <div class="flex flex-col gap-3">
           @for (act of activities(); track act.id) {
             <app-activity-item
               [activity]="act"
