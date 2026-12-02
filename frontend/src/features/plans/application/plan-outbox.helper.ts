@@ -22,19 +22,20 @@ export function queueActivityMutation(
   activityId: string,
   teamId: string,
   phaseId: PhaseType,
-  data?: Partial<Activity>
+  data?: Partial<Activity> & { objectiveRemoteId?: string }
 ): void {
-  const method = action === 'CREATE' ? 'POST' : action === 'UPDATE' ? 'PATCH' : 'DELETE';
+  const method = action === 'CREATE' ? 'POST' : action === 'UPDATE' ? 'PUT' : 'DELETE';
   const endpoint = action === 'CREATE' ? '/activities' : `/activities/${activityId}`;
 
   const teamPrefix = teamId.startsWith('team-') ? teamId : `team-${teamId}`;
   const objNum = data?.objectiveNumber || 1;
+  const mapStatus = (st?: string) => (st === 'Iniciado' ? 'En Proceso' : (st || 'Pendiente'));
   const payload: Record<string, any> = {};
   if (action === 'CREATE') {
     const area = data?.essentialArea || 'Investigación';
-    payload.objectiveId = `${teamPrefix}-phase-${phaseId}-obj-${objNum}`;
+    payload.objectiveId = data?.objectiveRemoteId || `${teamPrefix}-phase-${phaseId}-obj-${objNum}`;
     payload.description = data?.description || 'Nueva actividad';
-    payload.status = data?.status || 'Pendiente';
+    payload.status = mapStatus(data?.state || (data as any)?.status);
     payload.essentialArea = area;
     payload.stage = resolveValidStage(area, data?.stage);
     payload.areaLevel = data?.areaLevel || 'Pionera';
@@ -47,7 +48,7 @@ export function queueActivityMutation(
     if (data?.currentSituation) payload.currentSituation = data.currentSituation;
   } else if (action === 'UPDATE' && data) {
     if (data.description !== undefined) payload.description = data.description;
-    if (data.status !== undefined) payload.status = data.status;
+    if (data.state !== undefined || (data as any).status !== undefined) payload.status = mapStatus(data.state || (data as any).status);
     if (data.essentialArea !== undefined) payload.essentialArea = data.essentialArea;
     if (data.stage !== undefined || data.essentialArea !== undefined) {
       const area = data.essentialArea || 'Investigación';
@@ -80,8 +81,9 @@ export function queueObjectiveMutation(
   data?: Partial<Objective>
 ): void {
   const teamPrefix = teamId.startsWith('team-') ? teamId : `team-${teamId}`;
-  const method = action === 'CREATE' ? 'POST' : action === 'UPDATE' ? 'PATCH' : 'DELETE';
-  const endpoint = action === 'CREATE' ? '/objectives' : `/objectives/${teamPrefix}-phase-${phaseId}-obj-${objNum}`;
+  const objId = data?.id || `${teamPrefix}-phase-${phaseId}-obj-${objNum}`;
+  const method = action === 'CREATE' ? 'POST' : action === 'UPDATE' ? 'PUT' : 'DELETE';
+  const endpoint = action === 'CREATE' ? '/objectives' : `/objectives/${objId}`;
 
   const payload: Record<string, any> = {};
   if (action === 'CREATE') {
@@ -105,7 +107,6 @@ export function queueObjectiveMutation(
       payload.stage = resolveValidStage(area, data.stage);
     }
     if (data.areaLevel !== undefined) payload.level = data.areaLevel;
-    if (data.shortTermGoal !== undefined) payload.shortTermGoal = data.shortTermGoal;
     if (data.mediumTermGoal !== undefined) payload.mediumTermGoal = data.mediumTermGoal;
     if (data.longTermGoal !== undefined) payload.longTermGoal = data.longTermGoal;
   }

@@ -30,6 +30,7 @@ export class PlanService {
       if (evt.phaseId) this.switchPhase(evt.phaseId as PhaseType);
     });
     serviceBus.subscribe('offline:sync_reconcile', () => {
+      if (this.outbox.pendingCount() > 0) return;
       const teamId = this.activeTeamId();
       if (teamId) {
         fetchRemotePlansForTeam(teamId, this.allPlans()).then((remote) => {
@@ -87,9 +88,10 @@ export class PlanService {
     const phaseId = this.activePhaseId(), prev = this.allPlans(), cur = prev[phaseId] || INITIAL_PLANS_BY_PHASE[phaseId];
     const updatedPlan = applyAddActivity(cur, objNum, newAct);
     this.persistPlans({ ...prev, [phaseId]: updatedPlan });
-    const createdAct = updatedPlan.objectives.find((o) => o.number === objNum)?.activities[0];
+    const targetObj = updatedPlan.objectives.find((o) => o.number === objNum);
+    const createdAct = targetObj?.activities[0];
     const actId = createdAct?.id || `act-${Date.now()}`;
-    queueActivityMutation(this.outbox, 'CREATE', actId, this.activeTeamId(), phaseId, createdAct);
+    queueActivityMutation(this.outbox, 'CREATE', actId, this.activeTeamId(), phaseId, { ...createdAct, objectiveRemoteId: targetObj?.id });
     logPlanAudit(this.activeTeamId(), this.activeLeader(), 'activity_add', 'Agregó nueva actividad', newAct.description.slice(0, 40), phaseId);
     serviceBus.publish('activity:created', { activityId: actId, teamId: this.activeTeamId(), phaseId });
   }
@@ -104,8 +106,9 @@ export class PlanService {
 
   updateObjective(objNum: number, updates: Partial<Objective>): void {
     const phaseId = this.activePhaseId(), prev = this.allPlans(), cur = prev[phaseId] || INITIAL_PLANS_BY_PHASE[phaseId];
+    const existingObj = cur.objectives.find((o) => o.number === objNum);
     this.persistPlans({ ...prev, [phaseId]: applyUpdateObjective(cur, objNum, updates) });
-    queueObjectiveMutation(this.outbox, 'UPDATE', objNum, this.activeTeamId(), phaseId, updates);
+    queueObjectiveMutation(this.outbox, 'UPDATE', objNum, this.activeTeamId(), phaseId, { ...updates, id: existingObj?.id });
     logPlanAudit(this.activeTeamId(), this.activeLeader(), 'objective_update', 'Modificó objetivo PDM', updates.title || `Objetivo ${objNum}`, phaseId);
   }
 
@@ -121,10 +124,11 @@ export class PlanService {
 
   deleteObjective(objNum: number): boolean {
     const phaseId = this.activePhaseId(), prev = this.allPlans(), cur = prev[phaseId] || INITIAL_PLANS_BY_PHASE[phaseId];
+    const existingObj = cur.objectives.find((o) => o.number === objNum);
     const updated = applyDeleteObjective(cur, objNum);
     if (!updated) return false;
     this.persistPlans({ ...prev, [phaseId]: updated });
-    queueObjectiveMutation(this.outbox, 'DELETE', objNum, this.activeTeamId(), phaseId);
+    queueObjectiveMutation(this.outbox, 'DELETE', objNum, this.activeTeamId(), phaseId, { id: existingObj?.id });
     return true;
   }
 

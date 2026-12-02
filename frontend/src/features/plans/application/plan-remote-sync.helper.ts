@@ -111,6 +111,7 @@ export async function fetchRemotePlansForTeam(
           );
 
           return {
+            id: o.id,
             number: objNum,
             title: o.title,
             description: o.description || '',
