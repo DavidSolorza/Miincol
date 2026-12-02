@@ -51,7 +51,8 @@ import { ActivityResponsibleSelectComponent } from './activity-responsible-selec
           (input)="onDescriptionInput($event)"
           rows="2"
           placeholder="¿Qué acción concreta se realizará en territorio?"
-          class="w-full p-2.5 rounded-xl border border-stone-200 bg-white hover:border-stone-300 focus:border-[#E67324] focus:ring-2 focus:ring-[#E67324]/20 focus:outline-hidden transition-all text-xs resize-none"
+          [attr.data-invalid]="isDescInvalid() ? 'true' : null"
+          [class]="descClass()"
           required
         ></textarea>
       </div>
@@ -73,6 +74,7 @@ import { ActivityResponsibleSelectComponent } from './activity-responsible-selec
 
         <app-activity-responsible-select
           [responsible]="responsible()"
+          [showErrors]="showErrors()"
           (responsibleChanged)="responsibleChanged.emit($event)"
         />
       </div>
@@ -98,6 +100,7 @@ export class ActivityBasicFieldsComponent {
   readonly frequency = input.required<string>();
   readonly timesPerYear = input.required<number>();
   readonly unitBudget = input.required<number>();
+  readonly showErrors = input<boolean>(false);
 
   readonly objectiveNumberChanged = output<1 | 2 | 3 | 4>();
   readonly stateChanged = output<ActivityState>();
@@ -129,7 +132,14 @@ export class ActivityBasicFieldsComponent {
     this.descriptionChanged.emit((event.target as HTMLTextAreaElement).value);
   }
 
-  onResponsibleInput(event: Event): void {
-    this.responsibleChanged.emit((event.target as HTMLInputElement).value);
+  isDescInvalid(): boolean {
+    return this.showErrors() && !this.description().trim();
+  }
+
+  descClass(): string {
+    const base = 'w-full p-2.5 rounded-xl border focus:outline-hidden transition-all text-xs resize-none';
+    return this.isDescInvalid()
+      ? `${base} border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40`
+      : `${base} border-stone-200 bg-white hover:border-stone-300 focus:border-[#E67324] focus:ring-2 focus:ring-[#E67324]/20`;
   }
 }

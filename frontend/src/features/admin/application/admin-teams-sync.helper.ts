@@ -30,7 +30,7 @@ export function syncTeamCreatedToBackend(team: TeamSupervisionSummary, dto: Crea
     name: team.name, ethnicity: team.ethnicity, region: team.region, department: team.department,
     location: team.department && team.region ? `${team.department} - ${team.region}` : (team.department || team.region || team.name),
     population: 10000, evangelicaCongregations: 1, evangelicalsCount: 50,
-    totalBudget: Number(team.totalBudget) || 15000000, leader: team.leader, leaderEmail,
+    totalBudget: Number(team.totalBudget ?? 0), leader: team.leader, leaderEmail,
     leaderPhone: team.leaderPhone, themeColor: team.themeColor,
     healthStatus: team.healthStatus || 'Optimo', accessPin: team.accessPin,
     membersWithAccounts, currentPhaseId: team.currentPhaseId,
@@ -73,7 +73,7 @@ export function syncTeamUpdatedToBackend(
       httpClient.post('/notifications/team-created', {
         teamName: updates.name || teamId, ethnicity: updates.ethnicity || '', location: payload.location || '',
         leader: updates.leader || '', leaderEmail: updates.leaderEmail || '', accessPin: updates.accessPin || '',
-        totalBudget: Number(updates.totalBudget) || 15000000, membersWithAccounts: updates.membersWithAccounts,
+        totalBudget: Number(updates.totalBudget ?? 0), membersWithAccounts: updates.membersWithAccounts,
       }, { headers }).catch(() => {});
     }
   };

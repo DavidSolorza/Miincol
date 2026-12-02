@@ -18,7 +18,8 @@ import { COLOMBIA_DEPARTMENTS, normalizeText } from '../map/colombiaLocations';
             [value]="formData.name"
             (input)="updateChange.emit({ name: $any($event.target).value })"
             placeholder="ej. Misión Pastos - Cumbal"
-            class="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-hidden focus:border-stone-400 focus:ring-1 focus:ring-stone-300 text-stone-800 font-medium"
+            [attr.data-invalid]="isInvalid(formData.name) ? 'true' : null"
+            [class]="inputClass(formData.name)"
             required
           />
         </div>
@@ -29,7 +30,8 @@ import { COLOMBIA_DEPARTMENTS, normalizeText } from '../map/colombiaLocations';
             [value]="formData.ethnicity"
             (input)="updateChange.emit({ ethnicity: $any($event.target).value })"
             placeholder="ej. Pastos, Wayuu, Nasa, Emberá"
-            class="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-hidden focus:border-stone-400 focus:ring-1 focus:ring-stone-300 text-stone-800 font-medium"
+            [attr.data-invalid]="isInvalid(formData.ethnicity) ? 'true' : null"
+            [class]="inputClass(formData.ethnicity)"
             required
           />
         </div>
@@ -43,7 +45,8 @@ import { COLOMBIA_DEPARTMENTS, normalizeText } from '../map/colombiaLocations';
             [value]="formData.region"
             (input)="updateChange.emit({ region: $any($event.target).value })"
             placeholder="ej. Cumbal, Uribia, Pueblo Rico, Toribío"
-            class="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-hidden focus:border-stone-400 focus:ring-1 focus:ring-stone-300 text-stone-800 font-medium"
+            [attr.data-invalid]="isInvalid(formData.region) ? 'true' : null"
+            [class]="inputClass(formData.region)"
             required
           />
           <span class="text-[10px] text-stone-400 block mt-0.5">
@@ -56,7 +59,8 @@ import { COLOMBIA_DEPARTMENTS, normalizeText } from '../map/colombiaLocations';
           <select
             [value]="currentDeptName"
             (change)="updateChange.emit({ department: $any($event.target).value })"
-            class="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-hidden focus:border-stone-400 focus:ring-1 focus:ring-stone-300 text-stone-800 font-bold"
+            [attr.data-invalid]="isInvalid(formData.department) ? 'true' : null"
+            [class]="inputClass(formData.department, true)"
             required
           >
             <option value="">Seleccione Departamento</option>
@@ -74,10 +78,21 @@ import { COLOMBIA_DEPARTMENTS, normalizeText } from '../map/colombiaLocations';
 })
 export class TeamGeneralFieldsComponent {
   @Input({ required: true }) formData!: CreateTeamDto; // Estado actual del formulario de misión
+  @Input() showErrors = false;
   @Output() updateChange = new EventEmitter<Partial<CreateTeamDto>>(); // Emite cambios parciales en los campos
 
-  // Lista de departamentos de Colombia ordenada alfabéticamente para el selector
   readonly sortedDepartments = COLOMBIA_DEPARTMENTS.slice().sort((a, b) => a.name.localeCompare(b.name));
+
+  isInvalid(val: string | undefined): boolean {
+    return this.showErrors && !String(val || '').trim();
+  }
+
+  inputClass(val: string | undefined, bold = false): string {
+    const base = `w-full px-3 py-2 text-xs rounded-xl border focus:bg-white focus:outline-hidden text-stone-800 ${bold ? 'font-bold' : 'font-medium'}`;
+    return this.isInvalid(val)
+      ? `${base} border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40`
+      : `${base} border-stone-200 bg-stone-50 focus:border-stone-400 focus:ring-1 focus:ring-stone-300`;
+  }
 
   // Normaliza y obtiene el nombre oficial del departamento seleccionado actualmente
   get currentDeptName(): string {
@@ -86,7 +101,7 @@ export class TeamGeneralFieldsComponent {
         normalizeText(d.name) === normalizeText(this.formData.department) ||
         normalizeText(this.formData.department).includes(normalizeText(d.name))
     );
-    return found?.name || this.formData.department || 'Nariño';
+    return found?.name || this.formData.department || '';
   }
 }
 

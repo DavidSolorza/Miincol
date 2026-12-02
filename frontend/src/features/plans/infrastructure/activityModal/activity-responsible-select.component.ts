@@ -13,7 +13,8 @@ import { GeneralInfoService } from '../../../general-info/application/general-in
       </div>
       <select
         (change)="onMemberSelect($event)"
-        class="w-full p-2.5 rounded-xl border border-stone-200 bg-white hover:border-stone-300 focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50 focus:outline-hidden transition-all text-xs text-stone-800 font-medium cursor-pointer"
+        [attr.data-invalid]="isInvalid() ? 'true' : null"
+        [class]="selectClass()"
       >
         <option value="" [selected]="!responsible()">-- Seleccionar integrante --</option>
         @if (leader(); as l) {
@@ -32,7 +33,8 @@ import { GeneralInfoService } from '../../../general-info/application/general-in
           [value]="responsible()"
           (input)="responsibleChanged.emit($any($event.target).value)"
           placeholder="Nombre del responsable..."
-          class="w-full mt-1.5 p-2 rounded-xl border border-stone-200 bg-white text-xs focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50 focus:outline-hidden"
+          [attr.data-invalid]="isInvalid() ? 'true' : null"
+          [class]="inputClass()"
           required
         />
       }
@@ -42,11 +44,30 @@ import { GeneralInfoService } from '../../../general-info/application/general-in
 export class ActivityResponsibleSelectComponent {
   private readonly generalInfoService = inject(GeneralInfoService);
   readonly responsible = input.required<string>();
+  readonly showErrors = input<boolean>(false);
   readonly responsibleChanged = output<string>();
 
   readonly isCustom = signal(false);
   readonly members = computed(() => this.generalInfoService.currentInfo().teamData.members);
   readonly leader = computed(() => this.generalInfoService.currentInfo().teamData.teamLeader);
+
+  isInvalid(): boolean {
+    return this.showErrors() && !this.responsible().trim();
+  }
+
+  selectClass(): string {
+    const base = 'w-full p-2.5 rounded-xl border focus:outline-hidden transition-all text-xs text-stone-800 font-medium cursor-pointer';
+    return this.isInvalid()
+      ? `${base} border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40`
+      : `${base} border-stone-200 bg-white hover:border-stone-300 focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50`;
+  }
+
+  inputClass(): string {
+    const base = 'w-full mt-1.5 p-2 rounded-xl border text-xs focus:outline-hidden';
+    return this.isInvalid()
+      ? `${base} border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40`
+      : `${base} border-stone-200 bg-white focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50`;
+  }
 
   isKnownMember(name: string): boolean {
     if (!name) return false;

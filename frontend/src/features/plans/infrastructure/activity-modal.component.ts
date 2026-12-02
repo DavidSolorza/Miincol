@@ -9,6 +9,7 @@ import { ActivityBasicFieldsComponent } from './activityModal/activity-basic-fie
 import { ActivityBudgetDatesFieldsComponent } from './activityModal/activity-budget-dates-fields.component';
 import { ActivityGoalsFieldsComponent } from './activityModal/activity-goals-fields.component';
 import { ActivityObstaclesFieldsComponent } from './activityModal/activity-obstacles-fields.component';
+import { scrollToFirstInvalidField } from '../../../shared/utils/form-validation.helper';
 
 type ActivityFormState = ReturnType<typeof getInitialFormValues>;
 
@@ -33,6 +34,7 @@ type ActivityFormState = ReturnType<typeof getInitialFormValues>;
           [objectiveNumber]="form().objectiveNumber" [state]="form().state" [description]="form().description"
           [responsible]="form().responsible" [frequency]="form().frequency" [timesPerYear]="form().timesPerYear"
           [unitBudget]="form().unitBudget" [stage]="form().stage" [essentialArea]="form().essentialArea"
+          [showErrors]="showErrors()"
           (objectiveNumberChanged)="patchField('objectiveNumber', $event)" (stateChanged)="patchField('state', $event)"
           (stageChanged)="patchField('stage', $event)" (descriptionChanged)="patchField('description', $event)"
           (responsibleChanged)="patchField('responsible', $event)" (frequencyChanged)="patchField('frequency', $event)"
@@ -90,9 +92,12 @@ export class ActivityModalComponent {
     return 0;
   });
 
+  readonly showErrors = signal(false);
+
   constructor() {
     effect(() => {
       if (this.isOpen()) {
+        this.showErrors.set(false);
         const initial = getInitialFormValues(this.mode(), this.activityToEdit(), this.defaultObjectiveNumber(), this.currentPillarArea());
         if (this.mode() === 'create' && this.defaultResponsible()) initial.responsible = this.defaultResponsible();
         this.form.set(initial);
@@ -108,7 +113,9 @@ export class ActivityModalComponent {
     event.preventDefault();
     const f = this.form();
     if (!validateActivityForm(f.description, f.responsible)) {
+      this.showErrors.set(true);
       this.toastService.toast.warning('Por favor complete la descripción y el responsable.', 'Campos Requeridos');
+      scrollToFirstInvalidField();
       return;
     }
     if (this.maxAllowedBudget() !== undefined && this.calculatedTotal() > this.maxAllowedBudget()!) {

@@ -6,12 +6,13 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 import { TeamGeneralFieldsComponent } from './teamModal/team-general-fields.component';
 import { TeamLeaderFieldsComponent } from './teamModal/team-leader-fields.component';
 import { TeamSettingsFieldsComponent } from './teamModal/team-settings-fields.component';
+import { scrollToFirstInvalidField } from '../../../shared/utils/form-validation.helper';
 
 // Valores iniciales por defecto para el registro de una nueva misión
 const DEFAULT_FORM: CreateTeamDto = {
   name: '', ethnicity: '', region: '', department: '', leader: '', leaderPhone: '',
   leaderEmail: '', members: [], membersWithAccounts: [],
-  currentPhaseId: 'investigacion', totalBudget: 15000000, themeColor: '#8B251E',
+  currentPhaseId: 'investigacion', totalBudget: 0, themeColor: '#8B251E',
   healthStatus: 'Optimo', slug: '', accessPin: '', criticalAlertMessage: '', criticalAlertType: 'Logística',
 };
 
@@ -33,11 +34,12 @@ const DEFAULT_FORM: CreateTeamDto = {
       [subtitle]="initialData ? 'Actualice la información territorial, liderazgo pastoral y configuración de acceso' : 'Complete el formulario para desplegar una nueva misión indígena en el territorio nacional'"
       maxWidth="3xl"
     >
-      <form (submit)="handleSubmit($event)" class="space-y-4 px-1 py-1">
-        <app-team-general-fields [formData]="formData()" (updateChange)="handleChange($event)" />
+      <form novalidate (submit)="handleSubmit($event)" class="space-y-4 px-1 py-1">
+        <app-team-general-fields [formData]="formData()" [showErrors]="showErrors()" (updateChange)="handleChange($event)" />
         <app-team-leader-fields
           [formData]="formData()"
           [membersInput]="membersInput()"
+          [showErrors]="showErrors()"
           (membersInputChange)="membersInput.set($event)"
           (updateChange)="handleChange($event)"
         />
@@ -80,8 +82,10 @@ export class TeamModalComponent implements OnChanges {
   readonly membersInput = signal('');
   readonly showPassword = signal(false);
   readonly saving = signal(false);
+  readonly showErrors = signal(false);
 
   ngOnChanges() {
+    this.showErrors.set(false);
     if (this.initialData) {
       const derivedEthnicity = this.initialData.ethnicity || this.initialData.name.replace(/^Misi[oó]n\s+/i, '').trim();
       const [deptCandidate, regCandidate] = (this.initialData.department || '').includes(' - ')
@@ -89,9 +93,7 @@ export class TeamModalComponent implements OnChanges {
         : [this.initialData.department, this.initialData.region];
       const department = deptCandidate || this.initialData.department || '';
       const region = this.initialData.region || regCandidate || '';
-      const totalBudget = (this.initialData.totalBudget !== undefined && Number(this.initialData.totalBudget) > 0)
-        ? Number(this.initialData.totalBudget)
-        : 15000000;
+      const totalBudget = Number(this.initialData.totalBudget ?? 0);
 
       this.formData.set({
         name: this.initialData.name || '',
@@ -127,9 +129,16 @@ export class TeamModalComponent implements OnChanges {
 
   handleSubmit(e: Event) {
     e.preventDefault();
+    const f = this.formData();
+    if (!f.name.trim() || !f.ethnicity.trim() || !f.region.trim() || !f.department.trim() || !f.leader.trim() || !f.leaderEmail.trim()) {
+      this.showErrors.set(true);
+      this.toastSvc.toast.error('Completa las casillas obligatorias marcadas en rojo.');
+      scrollToFirstInvalidField();
+      return;
+    }
     this.saving.set(true);
     try {
-      this.submitTeam.emit(this.formData());
+      this.submitTeam.emit(f);
       this.toastSvc.toast.success(this.initialData ? 'Misión actualizada correctamente' : 'Nueva misión registrada exitosamente');
       this.close.emit();
     } finally {

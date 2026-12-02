@@ -83,7 +83,7 @@ export class AdminDashboardService {
       membersCount: dto.members ? dto.members.length : 1, members: dto.members || [dto.leader],
       membersWithAccounts: dto.membersWithAccounts || [], currentPhaseId: dto.currentPhaseId,
       currentPhaseName: PHASE_NAMES_MAP[dto.currentPhaseId] || '1. Investigación',
-      progressPercentage: 0, totalBudget: dto.totalBudget || 15000000, executedBudget: 0,
+      progressPercentage: 0, totalBudget: Number(dto.totalBudget ?? 0), executedBudget: 0,
       totalActivities: 0, completedActivities: 0, inProgressActivities: 0, pendingActivities: 0,
       themeColor: dto.themeColor || '#8B251E', accessPin: dto.accessPin?.trim() || `${slug.replace(/^team-/, '')}2026`,
       healthStatus: dto.healthStatus || 'Optimo', lastUpdate: 'Justo ahora', activeInitiatives: [],

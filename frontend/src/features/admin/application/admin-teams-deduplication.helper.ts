@@ -53,9 +53,9 @@ export function mergeBackendTeams(
     if (existing && (pending.has(t.id) || (t.slug && pending.has(t.slug)))) return existing;
     const [locDept, locReg] = (t.location || '').split(/\s*-\s*|\s*•\s*/);
     const phaseMetrics = getTeamPhaseMetrics(t.id, t.currentPhaseId, t);
-    const totalBudget = (t.totalBudget && Number(t.totalBudget) > 0)
+    const totalBudget = t.totalBudget !== undefined && t.totalBudget !== null
       ? Number(t.totalBudget)
-      : (existing?.totalBudget && Number(existing.totalBudget) > 0 ? Number(existing.totalBudget) : 15000000);
+      : Number(existing?.totalBudget ?? 0);
 
     return {
       ...t,
@@ -84,7 +84,7 @@ export function sanitizeLoadedStorageTeams(
       ...t,
       members: (t.members && t.members.length > 0) ? t.members : [t.leader],
       ...phaseMetrics,
-      totalBudget: (t.totalBudget && Number(t.totalBudget) > 0) ? Number(t.totalBudget) : (phaseMetrics.totalBudget || 15000000),
+      totalBudget: t.totalBudget !== undefined && t.totalBudget !== null ? Number(t.totalBudget) : Number(phaseMetrics.totalBudget ?? 0),
     };
   });
 }
