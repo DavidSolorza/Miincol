@@ -3,16 +3,17 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { CreateUserModalComponent } from './create-user-modal.component';
 import { SecurityUsersTableRowComponent } from './security-users-table-row.component';
+import { UserDetailModalComponent } from './user-detail-modal.component';
 import { USER_ROLE_OPTIONS, type SystemUser, type CreateSystemUserDto } from '../../domain/security-users.types';
 import type { SystemRoleId } from '../../domain/security.types';
 import type { TeamSupervisionSummary } from '../../../admin/domain/admin.types';
 
-const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, director_general: 2, team_leader: 3, team_member: 4 };
+const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, director_general: 2, administradora: 3, team_leader: 4, team_member: 5 };
 
 @Component({
   selector: 'app-security-users-table',
   standalone: true,
-  imports: [AppIconComponent, CreateUserModalComponent, SecurityUsersTableRowComponent],
+  imports: [AppIconComponent, CreateUserModalComponent, SecurityUsersTableRowComponent, UserDetailModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bg-white/95 rounded-2xl border border-stone-200/90 shadow-2xs overflow-hidden select-none space-y-3 p-3.5 sm:p-4">
@@ -83,6 +84,7 @@ const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, directo
                 [user]="user"
                 [roleOptions]="roleOptions"
                 (roleChanged)="roleChanged.emit($event)"
+                (detailClicked)="detailUser.set($event)"
                 (editClicked)="openEdit($event)"
                 (deleteClicked)="confirmDelete($event)"
               ></tr>
@@ -92,13 +94,8 @@ const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, directo
       </div>
     </div>
 
-    <app-create-user-modal
-      [isOpen]="isCreateModalOpen()"
-      [userToEdit]="userToEdit()"
-      [teams]="teams()"
-      (closed)="closeModal()"
-      (saved)="userSaved.emit($event)"
-    />
+    <app-create-user-modal [isOpen]="isCreateModalOpen()" [userToEdit]="userToEdit()" [teams]="teams()" (closed)="closeModal()" (saved)="userSaved.emit($event)" />
+    <app-user-detail-modal [user]="detailUser()" [allUsers]="users()" [teams]="teams()" (closed)="detailUser.set(null)" />
   `,
 })
 export class SecurityUsersTableComponent {
@@ -113,6 +110,7 @@ export class SecurityUsersTableComponent {
   readonly selectedRole = signal<SystemRoleId | 'all'>('all');
   readonly isCreateModalOpen = signal(false);
   readonly userToEdit = signal<SystemUser | null>(null);
+  readonly detailUser = signal<SystemUser | null>(null);
 
   readonly roleOptions = USER_ROLE_OPTIONS;
 

@@ -47,6 +47,7 @@ import type { TeamSupervisionSummary } from '../../../admin/domain/admin.types';
                   <option value="team_member">Usuario equipo</option>
                   <option value="team_leader">Líder equipo</option>
                   <option value="director_general">Director general</option>
+                  <option value="administradora">Administradora (Contadora)</option>
                   <option value="national_director">Coordinador de equipos</option>
                 </select>
               </div>

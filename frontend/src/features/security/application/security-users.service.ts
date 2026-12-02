@@ -12,7 +12,7 @@ import { serviceBus } from '../../../core/bus';
 import { logSecurityAudit } from './security-users-audit.helper';
 
 const STORAGE_KEY = 'misincol_system_users_v1';
-const ROLE_NAMES: Record<SystemRoleId, string> = { national_director: 'Coordinador de equipos', director_general: 'Director general', team_leader: 'Líder equipo', team_member: 'Usuario equipo' };
+const ROLE_NAMES: Record<SystemRoleId, string> = { national_director: 'Coordinador de equipos', director_general: 'Director general', administradora: 'Administradora', team_leader: 'Líder equipo', team_member: 'Usuario equipo' };
 
 @Injectable({ providedIn: 'root' })
 export class SecurityUsersService {
@@ -40,12 +40,13 @@ export class SecurityUsersService {
         }));
         const current = this.users();
         const merged = remote.map((r) => {
-          const loc = current.find((l) => l.id === r.id || l.email === r.email);
+          const loc = current.find((l) => l.id === r.id || (l.email === r.email && l.teamId === r.teamId && l.role === r.role));
           if (loc && (pending.has(loc.id) || pending.has(r.id))) return loc;
           return loc ? { ...loc, ...r, role: r.role || loc.role } : r;
         });
         current.forEach((loc) => {
-          if (pending.has(loc.id) && !merged.some((r) => r.email === loc.email)) merged.push(loc);
+          const exists = merged.some((r) => r.email === loc.email && r.teamId === loc.teamId && r.role === loc.role);
+          if (!exists && (pending.has(loc.id) || merged.some((r) => r.email === loc.email))) merged.push(loc);
         });
         this.persist(merged);
       }
@@ -58,7 +59,7 @@ export class SecurityUsersService {
       const list: SystemUser[] = stored ? JSON.parse(stored) : INITIAL_SYSTEM_USERS;
       const seen = new Set<string>(), deduped: SystemUser[] = [];
       list.forEach((u) => {
-        const key = u.email ? u.email.trim().toLowerCase() : u.id;
+        const key = u.email ? `${u.email.trim().toLowerCase()}::${u.teamId || 'national'}::${u.role}` : u.id;
         if (seen.has(key)) return;
         seen.add(key);
         const isHugo = (u.teamId === 'team-pastos' || u.fullName.toLowerCase().includes('hugo')) && u.role === 'team_leader';
@@ -143,8 +144,5 @@ export class SecurityUsersService {
     } catch { return false; } finally { this.isSaving.set(false); }
   }
 
-  resetUsers(): void {
-    this.persist(INITIAL_SYSTEM_USERS);
-    this.toastSvc.toast.info('Listado restablecido a valores predeterminados', 'Seguridad');
-  }
+  resetUsers(): void { this.persist(INITIAL_SYSTEM_USERS); this.toastSvc.toast.info('Listado restablecido a valores predeterminados', 'Seguridad'); }
 }

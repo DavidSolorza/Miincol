@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, output } from '@angular/core';
 import type { Activity, PhaseType } from '../domain/plan.types';
 import { PlanService } from '../application/plan.service';
+import { AppSessionService } from '../../../app/auth/app-session.service';
 import { PHASE_NAMES_MAP } from '../application/teamPlanLoader';
 import { formatCurrencyCOP } from '../../../shared/utils/formatters';
 import { AppIconComponent } from '../../../shared/components/icon/app-icon.component';
@@ -75,6 +76,7 @@ interface FlatActivityRow {
             <app-monthly-budget-row
               [activity]="row.activity"
               [phaseName]="row.phaseName"
+              [isReadOnly]="isReadOnly()"
               (budgetChanged)="onUpdateMonthlyBudget(row.phaseId, row.activity.id, $event)"
             />
           }
@@ -85,8 +87,10 @@ interface FlatActivityRow {
 })
 export class MonthlyBudgetViewComponent {
   private readonly planService = inject(PlanService);
+  private readonly sessionSvc = inject(AppSessionService);
   readonly backToPlans = output<void>();
   readonly selectedPhase = signal<'all' | PhaseType>('all');
+  readonly isReadOnly = computed(() => ['member', 'director_general', 'administradora'].includes(this.sessionSvc.session()?.role || ''));
 
   readonly phaseEntries = (Object.keys(PHASE_NAMES_MAP) as PhaseType[]).map((id) => ({
     id,

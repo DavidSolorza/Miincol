@@ -1,4 +1,4 @@
-export type SystemRoleId = 'team_member' | 'team_leader' | 'director_general' | 'national_director';
+export type SystemRoleId = 'team_member' | 'team_leader' | 'director_general' | 'administradora' | 'national_director';
 
 export type PermissionKey =
   | 'pdm.view'
@@ -8,6 +8,7 @@ export type PermissionKey =
   | 'team.tasks.assign'
   | 'team.members.manage'
   | 'notes.manage'
+  | 'documents.upload'
   | 'reports.team.export'
   | 'reports.national.view'
   | 'audit.history.view'
@@ -63,6 +64,14 @@ export const SYSTEM_ROLES: SystemRoleDef[] = [
     targetUser: 'Director General',
   },
   {
+    id: 'administradora',
+    name: 'Administradora',
+    badge: 'Contabilidad',
+    badgeClass: 'bg-purple-100 text-purple-900 border-purple-200',
+    description: 'Contadora con acceso de solo lectura y facultad para dejar notas de advertencia.',
+    targetUser: 'Contadora / Auditora',
+  },
+  {
     id: 'national_director',
     name: 'Coordinador de equipos',
     badge: 'Coordinador',
@@ -79,7 +88,8 @@ export const SYSTEM_PERMISSIONS: PermissionDef[] = [
   { key: 'pdm.objectives.manage', label: 'Gestionar Objetivos (Máx 4)', category: 'Planes PDM', description: 'Creación, edición o eliminación directa de objetivos.' },
   { key: 'team.tasks.assign', label: 'Asignar Tareas a Integrantes', category: 'Equipo y Tareas', description: 'Vincular tareas a miembros específicos del equipo.' },
   { key: 'team.members.manage', label: 'Gestionar Integrantes (Crear / Eliminar)', category: 'Equipo y Tareas', description: 'Agregar o remover integrantes de la conformación de equipo.' },
-  { key: 'notes.manage', label: 'Notas y Agenda Territorial', category: 'Reportes y Notas', description: 'Creación y fijación de apuntes, ideas y motivos de oración.' },
+  { key: 'notes.manage', label: 'Notas y Agenda Territorial', category: 'Reportes y Notas', description: 'Creación y fijación de apuntes, ideas y advertencias.' },
+  { key: 'documents.upload', label: 'Subir Material a Biblioteca', category: 'Reportes y Notas', description: 'Permite cargar libros, guías o enlaces en Documentos Base.' },
   { key: 'reports.team.export', label: 'Generar Informe Territorial PDM', category: 'Reportes y Notas', description: 'Exportación ejecutiva del plan del equipo local.' },
   { key: 'reports.national.view', label: 'Supervisión y KPIs Nacionales', category: 'Reportes y Notas', description: 'Monitoreo consolidado de todas las misiones del país.' },
   { key: 'audit.history.view', label: 'Historial de Ingresos y Auditoría', category: 'Seguridad y Auditoría', description: 'Consulta de bitácoras de acceso y telemetría por usuario.' },

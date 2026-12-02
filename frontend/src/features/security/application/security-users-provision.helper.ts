@@ -6,6 +6,7 @@ const ROLE_RANK: Record<SystemRoleId, number> = {
   team_member: 1,
   team_leader: 2,
   director_general: 3,
+  administradora: 3,
   national_director: 4,
 };
 
@@ -14,6 +15,7 @@ function formatEmail(text: string): string {
 }
 
 function isLeaderMatch(u: SystemUser, team: TeamSupervisionSummary, leaderEmail: string, cleanLeader: string): boolean {
+  if (u.teamId && u.teamId !== team.id && u.role !== 'national_director') return false;
   if (leaderEmail && u.email.toLowerCase() === leaderEmail) return true;
   if (u.teamId === team.id && (u.role === 'team_leader' || u.role === 'national_director' || u.role === 'director_general')) return true;
   const uName = u.fullName.trim().toLowerCase();

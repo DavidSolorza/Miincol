@@ -48,8 +48,9 @@ const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', '
               step="10000"
               placeholder="0"
               [value]="getMonthVal($index + 1)"
+              [disabled]="isReadOnly()"
               (change)="onMonthChange($index + 1, $event)"
-              class="w-full text-center p-1.5 rounded-lg border border-stone-200 text-xs font-mono font-bold bg-stone-50 focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-stone-400"
+              class="w-full text-center p-1.5 rounded-lg border border-stone-200 text-xs font-mono font-bold bg-stone-50 focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-stone-400 disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
         }
@@ -61,6 +62,7 @@ export class MonthlyBudgetRowComponent {
   readonly months = MONTHS;
   readonly activity = input.required<Activity>();
   readonly phaseName = input.required<string>();
+  readonly isReadOnly = input<boolean>(false);
   readonly budgetChanged = output<Record<number, number>>();
 
   readonly requestedBudget = computed(() => {

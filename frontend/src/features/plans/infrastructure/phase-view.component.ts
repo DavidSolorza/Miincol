@@ -105,7 +105,7 @@ export class PhaseViewComponent {
   private readonly sessionSvc = inject(AppSessionService);
   readonly specialExpensesSvc = inject(SpecialExpensesService);
 
-  readonly isReadOnly = computed(() => ['member', 'director_general'].includes(this.sessionSvc.session()?.role || ''));
+  readonly isReadOnly = computed(() => ['member', 'director_general', 'administradora'].includes(this.sessionSvc.session()?.role || ''));
   readonly canEdit = computed(() => !this.isReadOnly());
   readonly currentPillarArea = computed<EssentialArea>(() => PHASE_TO_AREA[this.plan().phaseId] || 'Investigación');
   readonly activeObjectiveIndex = computed(() => this.plan().objectives.findIndex((o) => o.number === this.activeObjectiveNumber()));

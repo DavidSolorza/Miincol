@@ -7,6 +7,7 @@ export interface VerifyAuthParams {
   allTeams: TeamSupervisionSummary[];
   onAdminSuccess: (teamContext?: TeamSupervisionSummary) => void;
   onDirectorGeneralSuccess?: () => void;
+  onAdministradoraSuccess?: (name?: string) => void;
   onTeamSuccess: (team: TeamSupervisionSummary, isNationalAdmin?: boolean) => void;
   onMemberSuccess?: (team: TeamSupervisionSummary, memberName: string) => void;
   onError: (msg: string) => void;
@@ -22,7 +23,7 @@ const getStoredSysUsers = (): any[] => {
 
 export const verifyAuthCredentials = ({
   activeTab, identifier, password, allTeams, onAdminSuccess,
-  onDirectorGeneralSuccess, onTeamSuccess, onMemberSuccess, onError, onDone,
+  onDirectorGeneralSuccess, onAdministradoraSuccess, onTeamSuccess, onMemberSuccess, onError, onDone,
 }: VerifyAuthParams) => {
   const cleanUser = identifier.trim().toLowerCase();
   const cleanPass = password.trim();
@@ -52,6 +53,16 @@ export const verifyAuthCredentials = ({
         return;
       }
       onError('Contraseña incorrecta para el Director General.');
+      return;
+    }
+
+    if (cleanUser === 'administradora' || cleanUser === 'administradora@misincol.org') {
+      if (isAdminPass || cleanPass === 'admin2026') {
+        if (onAdministradoraSuccess) onAdministradoraSuccess('Administradora');
+        else if (onDirectorGeneralSuccess) onDirectorGeneralSuccess();
+        return;
+      }
+      onError('Contraseña incorrecta para Administradora.');
       return;
     }
 

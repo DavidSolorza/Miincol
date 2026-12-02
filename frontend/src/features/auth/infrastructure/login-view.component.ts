@@ -54,6 +54,7 @@ export class LoginViewComponent implements OnInit, OnDestroy {
   @Input() allTeams: TeamSupervisionSummary[] = [];
   @Output() adminSuccess = new EventEmitter<TeamSupervisionSummary | undefined>();
   @Output() directorGeneralSuccess = new EventEmitter<void>();
+  @Output() administradoraSuccess = new EventEmitter<string>();
   @Output() teamSuccess = new EventEmitter<{ team: TeamSupervisionSummary; isNationalAdmin?: boolean }>();
   @Output() memberSuccess = new EventEmitter<{ team: TeamSupervisionSummary; memberName: string }>();
 
@@ -110,11 +111,9 @@ export class LoginViewComponent implements OnInit, OnDestroy {
           const matched = this.allTeams.find((t) => t.id === teamId || t.slug === teamId) ||
             this.allTeams.find((t) => t.leaderEmail?.toLowerCase() === cleanUser) ||
             this.allTeams[0] || buildFallbackTeam(teamId, res.user, identifier);
-          if (res.user?.role === 'ROLE_USUARIO') {
-            this.memberSuccess.emit({ team: matched, memberName: res.user?.fullName || identifier });
-          } else {
-            this.teamSuccess.emit({ team: matched, isNationalAdmin: false });
-          }
+          if (res.user?.role === 'ROLE_ADMINISTRADORA') this.administradoraSuccess.emit(res.user?.fullName || 'Administradora');
+          else if (res.user?.role === 'ROLE_USUARIO') this.memberSuccess.emit({ team: matched, memberName: res.user?.fullName || identifier });
+          else this.teamSuccess.emit({ team: matched, isNationalAdmin: false });
           this.loading.set(false); return;
         }
       }
@@ -138,6 +137,7 @@ export class LoginViewComponent implements OnInit, OnDestroy {
       allTeams: this.allTeams,
       onAdminSuccess: (ctx) => this.adminSuccess.emit(ctx),
       onDirectorGeneralSuccess: () => this.directorGeneralSuccess.emit(),
+      onAdministradoraSuccess: (name) => this.administradoraSuccess.emit(name || 'Administradora'),
       onTeamSuccess: (team, isNat) => this.teamSuccess.emit({ team, isNationalAdmin: isNat }),
       onMemberSuccess: (team, mem) => this.memberSuccess.emit({ team, memberName: mem }),
       onError: (msg) => this.error.set(msg),

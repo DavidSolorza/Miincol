@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, ElementRef, HostListener } from '@angular/core';
 import { NotificationsService } from '../../application/notifications.service';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import { NotificationPopoverComponent } from './notification-popover.component';
@@ -40,5 +40,13 @@ import { NotificationPopoverComponent } from './notification-popover.component';
 })
 export class NotificationBellComponent {
   readonly service = inject(NotificationsService);
+  private readonly elRef = inject(ElementRef<HTMLElement>);
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    if (this.service.isOpen() && !this.elRef.nativeElement.contains(event.target as Node)) {
+      this.service.closePopover();
+    }
+  }
 }
 

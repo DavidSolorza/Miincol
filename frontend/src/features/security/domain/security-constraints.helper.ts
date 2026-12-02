@@ -30,19 +30,20 @@ export function getRolePermissionConstraint(
     return { type: 'configurable', effectiveValue: configuredValue };
   }
 
-  // 2. Director General (director_general): Observador pasivo, prohibición estricta de mutación
-  if (roleId === 'director_general') {
+  // 2. Director General / Administradora: Observadores pasivos, prohibición estricta de mutación
+  if (roleId === 'director_general' || roleId === 'administradora') {
     if (
       permKey === 'pdm.activities.edit' ||
       permKey === 'pdm.activities.delete' ||
       permKey === 'pdm.objectives.manage' ||
       permKey === 'team.members.manage' ||
-      permKey === 'security.roles.manage'
+      permKey === 'security.roles.manage' ||
+      permKey === 'documents.upload'
     ) {
       return {
         type: 'restricted',
         effectiveValue: false,
-        reason: 'Rol institucional de supervisión pasiva: mutaciones operativas restringidas.',
+        reason: 'Rol institucional de solo lectura: mutaciones operativas restringidas.',
       };
     }
     return { type: 'configurable', effectiveValue: configuredValue };
@@ -86,7 +87,7 @@ export function getRolePermissionConstraint(
 }
 
 export function normalizeRolePermissions(matrix: RolePermissionsMatrix): RolePermissionsMatrix {
-  const roles: SystemRoleId[] = ['team_member', 'team_leader', 'director_general', 'national_director'];
+  const roles: SystemRoleId[] = ['team_member', 'team_leader', 'director_general', 'administradora', 'national_director'];
   const next = { ...matrix } as RolePermissionsMatrix;
   for (const role of roles) {
     next[role] = { ...(next[role] || {}) } as Record<PermissionKey, boolean>;

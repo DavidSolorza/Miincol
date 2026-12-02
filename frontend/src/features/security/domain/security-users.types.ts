@@ -45,6 +45,11 @@ export const USER_ROLE_OPTIONS: RoleOption[] = [
     badgeClass: 'bg-blue-50 text-blue-900 border-blue-200',
   },
   {
+    id: 'administradora',
+    label: 'Administradora',
+    badgeClass: 'bg-purple-50 text-purple-900 border-purple-200',
+  },
+  {
     id: 'national_director',
     label: 'Coordinador de equipos',
     badgeClass: 'bg-stone-900 text-[#E67324] border-stone-800',

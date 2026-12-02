@@ -46,6 +46,15 @@ import type { SystemRoleId } from '../../domain/security.types';
       <div class="inline-flex items-center gap-1">
         <button
           type="button"
+          (click)="detailClicked.emit(user())"
+          class="px-2 py-1 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition cursor-pointer inline-flex items-center gap-1 text-[10.5px] font-bold"
+          title="Ver detalle, equipos, actividades, historial y contraseñas"
+        >
+          <app-icon name="eye" className="w-3.5 h-3.5 text-[#E67324]" />
+          <span>Detalle</span>
+        </button>
+        <button
+          type="button"
           (click)="editClicked.emit(user())"
           class="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition cursor-pointer"
           title="Editar datos de la persona"
@@ -71,6 +80,7 @@ export class SecurityUsersTableRowComponent {
   readonly user = input.required<SystemUser>();
   readonly roleOptions = input.required<RoleOption[]>();
   readonly roleChanged = output<{ userId: string; newRole: SystemRoleId }>();
+  readonly detailClicked = output<SystemUser>();
   readonly editClicked = output<SystemUser>();
   readonly deleteClicked = output<SystemUser>();
 

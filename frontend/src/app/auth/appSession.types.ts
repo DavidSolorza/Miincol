@@ -1,5 +1,5 @@
 export interface AuthSession {
-  role: 'admin' | 'director_general' | 'team' | 'member';
+  role: 'admin' | 'director_general' | 'administradora' | 'team' | 'member';
   teamId?: string;
   userName: string;
 }

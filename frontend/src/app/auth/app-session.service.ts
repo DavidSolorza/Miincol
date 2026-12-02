@@ -76,14 +76,17 @@ export class AppSessionService {
     );
   }
 
-  handleDirectorGeneralLogin(name = 'Director General'): void {
-    const newSession: AuthSession = { role: 'director_general', userName: name };
+  handleDirectorGeneralLogin(name = 'Director General'): void { this.startObserverSession('director_general', name, 'Director general', 'Inicio de sesión de supervisión ejecutiva'); }
+
+  handleAdministradoraLogin(name = 'Administradora'): void { this.startObserverSession('administradora', name, 'Administradora', 'Inicio de sesión de contabilidad y auditoría (solo lectura)'); }
+
+  private startObserverSession(role: 'director_general' | 'administradora', name: string, label: string, detail: string): void {
+    const newSession: AuthSession = { role, userName: name };
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
-    recordLoginAudit('national', 'Coordinación Nacional', name, 'Director general', 'Inicio de sesión de supervisión ejecutiva');
-    this.activeView.set('general');
-    this.isAdminPreview.set(false);
-    this.toastService.toast.success(`Bienvenido ${name} (Director General)`, 'Sesión Iniciada');
+    recordLoginAudit('national', 'Coordinación Nacional', name, label, detail);
+    this.activeView.set('general'); this.isAdminPreview.set(false);
+    this.toastService.toast.success(`Bienvenido(a) ${name} (${label})`, 'Sesión Iniciada');
   }
 
   handleTeamLogin(team?: TeamSupervisionSummary, isNationalAdmin = false): void {

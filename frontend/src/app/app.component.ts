@@ -17,6 +17,7 @@ import type { MissionaryTeam } from '../features/auth/domain/auth.types';
         [allTeams]="dashboardService.allTeams()"
         (adminSuccess)="onAdminLogin($event)"
         (directorGeneralSuccess)="sessionService.handleDirectorGeneralLogin()"
+        (administradoraSuccess)="sessionService.handleAdministradoraLogin($event)"
         (teamSuccess)="onTeamLogin($event)"
         (memberSuccess)="sessionService.handleMemberLogin($event.team, $event.memberName)"
       />

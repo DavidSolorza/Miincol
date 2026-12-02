@@ -9,6 +9,8 @@ export function mapSystemRoleToBackend(role: SystemRoleId): string {
       return 'ROLE_NACIONAL';
     case 'director_general':
       return 'ROLE_DIRECTOR_GENERAL';
+    case 'administradora':
+      return 'ROLE_ADMINISTRADORA';
     case 'team_leader':
       return 'ROLE_LIDER';
     case 'team_member':
@@ -23,6 +25,8 @@ export function mapBackendRoleToSystem(role: string): SystemRoleId {
       return 'national_director';
     case 'ROLE_DIRECTOR_GENERAL':
       return 'director_general';
+    case 'ROLE_ADMINISTRADORA':
+      return 'administradora';
     case 'ROLE_LIDER':
       return 'team_leader';
     case 'ROLE_USUARIO':
