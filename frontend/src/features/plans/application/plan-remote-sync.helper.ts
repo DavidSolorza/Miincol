@@ -43,7 +43,7 @@ function matchesTeam(candidateTeamId: string, targetTeamId: string): boolean {
   const rawT = String(targetTeamId);
   const c = rawC.toLowerCase().replace(/^team-/, '');
   const t = rawT.toLowerCase().replace(/^team-/, '');
-  return c === t || rawC === rawT;
+  return c === t || rawC === rawT || c.startsWith(`${t}-phase-`);
 }
 
 function mapRemoteActivityToLocal(act: RemoteActivity, objNum: number): Activity {
@@ -107,23 +107,37 @@ export async function fetchRemotePlansForTeam(
         cloned[phaseKey].objectives = phaseObjs.map((o, idx) => {
           const objNum = idx + 1;
           const actsForObj = teamActs.filter(
-            (a) => a.objectiveId === o.id || a.objectiveId.includes(`phase-${phaseId}-obj-${objNum}`)
+            (a) => a.objectiveId === o.id || a.objectiveId.toLowerCase().includes(`phase-${phaseId}-obj-${objNum}`)
           );
-
           return {
-            id: o.id,
-            number: objNum,
-            title: o.title,
-            description: o.description || '',
-            essentialArea: o.essentialArea as EssentialArea | undefined,
-            stage: o.stage,
-            areaLevel: o.level,
-            shortTermGoal: o.shortTermGoal,
-            mediumTermGoal: o.mediumTermGoal,
-            longTermGoal: o.longTermGoal,
+            id: o.id, number: objNum, title: o.title, description: o.description || '',
+            essentialArea: o.essentialArea as EssentialArea | undefined, stage: o.stage, areaLevel: o.level,
+            shortTermGoal: o.shortTermGoal, mediumTermGoal: o.mediumTermGoal, longTermGoal: o.longTermGoal,
             activities: actsForObj.map((a) => mapRemoteActivityToLocal(a, objNum)),
           };
         });
+      } else {
+        const phaseActs = teamActs.filter((a) => a.objectiveId.toLowerCase().includes(`phase-${phaseId}-obj-`));
+        if (phaseActs.length > 0) {
+          const existing = cloned[phaseKey].objectives || [];
+          const byNum = new Map<number, RemoteActivity[]>();
+          for (const a of phaseActs) {
+            const match = a.objectiveId.match(/phase-[^-]+-obj-(\d+)/i);
+            const num = match ? Number(match[1]) : 1;
+            byNum.set(num, [...(byNum.get(num) || []), a]);
+          }
+          cloned[phaseKey].objectives = Array.from(byNum.entries())
+            .sort(([a], [b]) => a - b)
+            .map(([objNum, acts]) => {
+              const prev = existing.find((o) => o.number === objNum);
+              return {
+                id: prev?.id, number: objNum, title: prev?.title || `Objetivo Estratégico #${objNum}`,
+                description: prev?.description || '', essentialArea: prev?.essentialArea, stage: prev?.stage,
+                areaLevel: prev?.areaLevel, shortTermGoal: prev?.shortTermGoal, mediumTermGoal: prev?.mediumTermGoal,
+                longTermGoal: prev?.longTermGoal, activities: acts.map((a) => mapRemoteActivityToLocal(a, objNum)),
+              };
+            });
+        }
       }
     }
 

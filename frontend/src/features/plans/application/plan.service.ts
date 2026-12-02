@@ -55,7 +55,7 @@ export class PlanService {
     this.allPlans.set(initial);
 
     fetchRemotePlansForTeam(teamId, initial).then((remote) => {
-      if (remote && this.activeTeamId() === teamId) {
+      if (remote && this.activeTeamId() === teamId && this.outbox.pendingCount() === 0) {
         this.applyRemotePlans(remote);
       }
     }).catch(() => {});

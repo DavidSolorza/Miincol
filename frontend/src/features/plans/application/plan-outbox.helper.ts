@@ -46,6 +46,9 @@ export function queueActivityMutation(
     payload.responsible = data?.responsible || 'Líder Pastoral';
     if (data?.frequency) payload.frequency = data.frequency;
     if (data?.currentSituation) payload.currentSituation = data.currentSituation;
+    if (data?.shortTermGoal) payload.shortTermGoal = data.shortTermGoal;
+    if (data?.mediumTermGoal) payload.mediumTermGoal = data.mediumTermGoal;
+    if (data?.longTermGoal) payload.longTermGoal = data.longTermGoal;
   } else if (action === 'UPDATE' && data) {
     if (data.description !== undefined) payload.description = data.description;
     if (data.state !== undefined || (data as any).status !== undefined) payload.status = mapStatus(data.state || (data as any).status);
