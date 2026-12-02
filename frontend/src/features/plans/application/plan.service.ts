@@ -49,7 +49,7 @@ export class PlanService {
   loadTeamPlans(teamId: string, teamData?: Partial<TeamSupervisionSummary>): void {
     this.activeTeamId.set(teamId);
     this.activeLeader.set(teamData?.leader || 'Líder');
-    if (teamData?.totalBudget) this.teamTotalBudget.set(teamData.totalBudget);
+    if (teamData?.totalBudget !== undefined) this.teamTotalBudget.set(Number(teamData.totalBudget) || 0);
     const initial = getPlansForTeam(teamId, teamData);
     this.allPlans.set(initial);
 

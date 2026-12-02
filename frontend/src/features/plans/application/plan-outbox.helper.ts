@@ -27,10 +27,12 @@ export function queueActivityMutation(
   const method = action === 'CREATE' ? 'POST' : action === 'UPDATE' ? 'PATCH' : 'DELETE';
   const endpoint = action === 'CREATE' ? '/activities' : `/activities/${activityId}`;
 
+  const teamPrefix = teamId.startsWith('team-') ? teamId : `team-${teamId}`;
+  const objNum = data?.objectiveNumber || 1;
   const payload: Record<string, any> = {};
   if (action === 'CREATE') {
     const area = data?.essentialArea || 'Investigación';
-    payload.objectiveId = `team-${teamId}-phase-${phaseId}-obj-1`;
+    payload.objectiveId = `${teamPrefix}-phase-${phaseId}-obj-${objNum}`;
     payload.description = data?.description || 'Nueva actividad';
     payload.status = data?.status || 'Pendiente';
     payload.essentialArea = area;
@@ -77,8 +79,9 @@ export function queueObjectiveMutation(
   phaseId: PhaseType,
   data?: Partial<Objective>
 ): void {
+  const teamPrefix = teamId.startsWith('team-') ? teamId : `team-${teamId}`;
   const method = action === 'CREATE' ? 'POST' : action === 'UPDATE' ? 'PATCH' : 'DELETE';
-  const endpoint = action === 'CREATE' ? '/objectives' : `/objectives/team-${teamId}-phase-${phaseId}-obj-${objNum}`;
+  const endpoint = action === 'CREATE' ? '/objectives' : `/objectives/${teamPrefix}-phase-${phaseId}-obj-${objNum}`;
 
   const payload: Record<string, any> = {};
   if (action === 'CREATE') {

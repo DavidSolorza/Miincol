@@ -80,7 +80,20 @@ export const applyAddActivity = (
     totalBudget: unit * times,
   };
 
-  const updatedObjectives = currentPlan.objectives.map((obj) => {
+  const exists = currentPlan.objectives.some((obj) => obj.number === objectiveNumber);
+  const baseObjectives = exists
+    ? currentPlan.objectives
+    : [
+        ...currentPlan.objectives,
+        {
+          number: objectiveNumber,
+          title: `Objetivo Estratégico #${objectiveNumber}`,
+          description: 'Objetivo creado automáticamente al registrar actividad',
+          activities: [],
+        },
+      ];
+
+  const updatedObjectives = baseObjectives.map((obj) => {
     if (obj.number === objectiveNumber) {
       return { ...obj, activities: [createdActivity, ...obj.activities] };
     }

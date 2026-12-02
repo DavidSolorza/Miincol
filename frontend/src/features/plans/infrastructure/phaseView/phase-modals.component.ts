@@ -16,7 +16,7 @@ import { SpecialExpenseModalComponent } from '../specialExpense/special-expense-
       [isOpen]="isAddModalOpen()" [mode]="activityModalMode()" [activityToEdit]="editingActivity()"
       [defaultObjectiveNumber]="modalDefaultObjective()" [currentPillarArea]="currentPillarArea()"
       [defaultResponsible]="modalDefaultResponsible()"
-      [maxAllowedBudget]="maxAllowedBudget() ?? planService.remainingTeamBudget()"
+      [maxAllowedBudget]="maxAllowedBudget() ?? (planService.teamTotalBudget() > 0 ? planService.remainingTeamBudget() : undefined)"
       (closed)="closeActModal.emit()" (saved)="activityAdded.emit($event)" (updated)="activityUpdated.emit($event)"
     />
 
