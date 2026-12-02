@@ -130,7 +130,7 @@ export class TeamModalComponent implements OnChanges {
   handleSubmit(e: Event) {
     e.preventDefault();
     const f = this.formData();
-    if (!f.name.trim() || !f.ethnicity.trim() || !f.region.trim() || !f.department.trim() || !f.leader.trim() || !f.leaderEmail.trim()) {
+    if (!f.name.trim() || !f.ethnicity.trim() || !f.region.trim() || !f.department.trim() || !f.leader.trim() || !(f.leaderEmail || '').trim()) {
       this.showErrors.set(true);
       this.toastSvc.toast.error('Completa las casillas obligatorias marcadas en rojo.');
       scrollToFirstInvalidField();

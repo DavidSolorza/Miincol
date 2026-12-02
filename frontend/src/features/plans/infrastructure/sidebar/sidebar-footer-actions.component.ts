@@ -40,7 +40,13 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
           <button
             type="button"
             (click)="handleOpenMonthlyBudget()"
-            [class]="'w-full py-1.5 px-3 rounded-xl border shadow-2xs transition-all duration-200 ease-out flex items-center justify-center gap-2 cursor-pointer font-[\'Outfit\'] group ' + (activeView() === 'monthly-budget' ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white/90 hover:bg-stone-50 border-stone-200/80 hover:border-stone-300 text-stone-700 hover:text-stone-900')"
+            class="w-full py-1.5 px-3 rounded-xl border shadow-2xs transition-all duration-200 ease-out flex items-center justify-center gap-2 cursor-pointer font-['Outfit'] group"
+            [class.bg-stone-900]="activeView() === 'monthly-budget'"
+            [class.border-stone-900]="activeView() === 'monthly-budget'"
+            [class.text-white]="activeView() === 'monthly-budget'"
+            [class.bg-white]="activeView() !== 'monthly-budget'"
+            [class.border-stone-200]="activeView() !== 'monthly-budget'"
+            [class.text-stone-700]="activeView() !== 'monthly-budget'"
             title="Registrar lo gastado por mes frente al presupuesto pedido"
           >
             <app-icon name="coins" className="w-3.5 h-3.5 shrink-0" />
