@@ -6,7 +6,7 @@ export interface SystemUser {
   email: string;
   role: SystemRoleId;
   teamId?: string;
-  teamName: string;
+  teamName?: string;
   phone?: string;
   territory?: string;
   avatarSeed?: string;
@@ -17,7 +17,7 @@ export interface CreateSystemUserDto {
   email: string;
   role: SystemRoleId;
   teamId?: string;
-  teamName: string;
+  teamName?: string;
   territory?: string;
   phone?: string;
 }

@@ -5,6 +5,7 @@ import { AppSessionService } from './auth/app-session.service';
 import { LoginViewComponent } from '../features/auth/infrastructure/login-view.component';
 import { AppWorkspaceComponent } from './ui/app-workspace.component';
 import type { MissionaryTeam } from '../features/auth/domain/auth.types';
+import type { TeamSupervisionSummary } from '../features/admin/domain/admin.types';
 
 @Component({
   selector: 'app-root',

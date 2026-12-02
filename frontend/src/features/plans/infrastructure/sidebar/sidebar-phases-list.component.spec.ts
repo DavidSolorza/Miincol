@@ -15,7 +15,7 @@ describe('SidebarPhasesListComponent (Unit Tests)', () => {
     const mockPhasePlan: PhasePlan = {
       phaseId: 'entrenamiento',
       phaseName: '4. Entrenamiento',
-      year: 2026,
+      startDate: '2026-01-01',
       teamName: 'Misión Pastos',
       teamLeader: 'Hugo Solorza',
       teamMembers: ['Hugo Solorza', 'Diana Viera'],

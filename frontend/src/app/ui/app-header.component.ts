@@ -86,7 +86,7 @@ import type { AuthSession } from '../auth/appSession.types';
 export class AppHeaderComponent {
   readonly shouldShowSidebar = input.required<boolean>();
   readonly isSuperAdmin = input.required<boolean>();
-  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit'>();
+  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>();
   readonly mappedTeams = input.required<MissionaryTeam[]>();
   readonly activeTeamId = input.required<string>();
   readonly activeTeam = input.required<MissionaryTeam>();

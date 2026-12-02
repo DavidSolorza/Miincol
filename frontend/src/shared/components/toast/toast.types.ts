@@ -13,7 +13,10 @@ export interface ToastConfirmOptions {
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  confirmText?: string;
+  cancelText?: string;
   type?: 'warning' | 'danger' | 'info';
+  variant?: 'warning' | 'danger' | 'info' | 'default';
   duration?: number;
   onConfirm: () => void;
   onCancel?: () => void;

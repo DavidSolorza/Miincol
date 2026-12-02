@@ -4,7 +4,7 @@ import type { IconName } from './icon.types';
 import { ICON_PATHS_A } from './icon-paths-a';
 import { ICON_PATHS_B } from './icon-paths-b';
 
-const ALL_ICONS: Partial<Record<IconName, string>> = {
+const ALL_ICONS: Record<string, string> = {
   ...ICON_PATHS_A,
   ...ICON_PATHS_B,
 };
@@ -33,7 +33,7 @@ export class AppIconComponent {
   private readonly sanitizer = inject(DomSanitizer);
 
   // Nombre del ícono en el catálogo, clases CSS de tamaño/color y grosor del trazo
-  @Input({ required: true }) name!: IconName;
+  @Input({ required: true }) name!: IconName | (string & {});
   @Input() className = 'w-4 h-4';
   @Input() strokeWidth = 2;
 

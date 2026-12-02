@@ -103,9 +103,7 @@ describe('Simulacion de Uso Real: Viaje Completo de Mision Pastos (Presupuesto $
     // Limpieza de planes PDM para 2027 (mantiene estructura de objetivos con actividades en blanco)
     const cleanedPlans2027 = cleanPlansForNewYear(plans);
     expect(cleanedPlans2027.investigacion.objectives[0].activities).toHaveLength(0);
-    expect(cleanedPlans2027.investigacion.totalBudget).toBe(0);
     expect(cleanedPlans2027.entrenamiento.objectives[0].activities).toHaveLength(0);
-    expect(cleanedPlans2027.entrenamiento.totalBudget).toBe(0);
   });
 });
 

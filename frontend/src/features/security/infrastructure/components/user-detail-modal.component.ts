@@ -1,6 +1,5 @@
 import { Component, ChangeDetectionStrategy, input, output, computed, signal } from '@angular/core';
 import { ModalComponent } from '../../../../shared/components/modal.component';
-import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import { USER_ROLE_OPTIONS, type SystemUser } from '../../domain/security-users.types';
 import type { TeamSupervisionSummary } from '../../../admin/domain/admin.types';
 import { getAllStoredAuditLogs, formatTimeHour } from '../../../audit/application/auditStorage';
@@ -9,7 +8,7 @@ import type { Activity, PhasePlan } from '../../../plans/domain/plan.types';
 @Component({
   selector: 'app-user-detail-modal',
   standalone: true,
-  imports: [ModalComponent, AppIconComponent],
+  imports: [ModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal [isOpen]="!!user()" title="Detalle del Colaborador" [subtitle]="user()?.email || ''" maxWidth="2xl" (closed)="closed.emit()">

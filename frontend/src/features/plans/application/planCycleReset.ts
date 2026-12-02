@@ -6,10 +6,8 @@ export function cleanPlansForNewYear(currentPlans: Record<string, PhasePlan>): R
   Object.entries(currentPlans).forEach(([phaseKey, phase]) => {
     result[phaseKey] = {
       ...phase,
-      totalBudget: 0,
       objectives: phase.objectives.map((obj) => ({
         ...obj,
-        totalBudget: 0,
         activities: [],
       })),
     };

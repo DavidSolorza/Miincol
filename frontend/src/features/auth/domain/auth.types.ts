@@ -3,7 +3,7 @@
  */
 
 // Rol operativo dentro de la plataforma (administrador nacional o equipo territorial)
-export type UserRole = 'admin' | 'team' | 'member' | 'ROLE_NACIONAL' | 'ROLE_LIDER' | 'ROLE_USUARIO';
+export type UserRole = 'admin' | 'director_general' | 'administradora' | 'team' | 'member' | 'ROLE_NACIONAL' | 'ROLE_LIDER' | 'ROLE_USUARIO' | 'ROLE_ADMINISTRADORA';
 
 // Información estructural de un equipo misionero territorial
 export interface MissionaryTeam {

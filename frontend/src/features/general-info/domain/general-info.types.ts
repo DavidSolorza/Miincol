@@ -32,6 +32,13 @@ export interface FieldMinistryMetrics {
   regularBibleStudyParticipantsCount: number;
   personalMentorshipCount: number;
   newGroupsMeetingInYearCount: number;
+  ministerialTrainingCount?: number;
+  biblicalTrainingCount?: number;
+  pastoralPracticalTrainingCount?: number;
+  otherAreasTrainingCount?: number;
+  newGroupsWithChurchPerspectiveCount?: number;
+  finalChurchesCount?: number;
+  churchGenerationsCount?: number;
 }
 
 export interface MinisterialTrainingMetrics {

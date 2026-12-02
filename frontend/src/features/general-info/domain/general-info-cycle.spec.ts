@@ -60,22 +60,27 @@ describe('General Info Cycle & History Helpers', () => {
   it('debe limpiar las actividades de los planes PDM manteniendo los objetivos base para 2027', () => {
     const mockPlans: Record<string, PhasePlan> = {
       investigacion: {
-        id: 'p1',
-        title: 'Investigación',
-        phaseNumber: 1,
-        totalBudget: 500000,
+        phaseId: 'investigacion',
+        phaseName: '1. Investigación',
+        startDate: '2026-01-01',
+        teamName: 'Misión',
+        teamMembers: [],
+        teamLeader: 'Líder',
         objectives: [
           {
             id: 'obj-1',
             number: 1,
             title: 'Diagnóstico Territorial',
             description: 'Levantamiento de campo',
-            totalBudget: 500000,
             activities: [
               {
                 id: 'act-1',
                 objectiveNumber: 1,
+                stage: 'Contacto',
                 description: 'Censo poblacional',
+                currentSituation: '',
+                mediumTermGoal: '',
+                longTermGoal: '',
                 responsible: 'Líder',
                 frequency: 'Mensual',
                 timesPerYear: 1,
@@ -95,7 +100,6 @@ describe('General Info Cycle & History Helpers', () => {
 
     const cleaned = cleanPlansForNewYear(mockPlans);
 
-    expect(cleaned['investigacion'].totalBudget).toBe(0);
     expect(cleaned['investigacion'].objectives[0].activities).toHaveLength(0);
     expect(cleaned['investigacion'].objectives[0].title).toBe('Diagnóstico Territorial');
   });

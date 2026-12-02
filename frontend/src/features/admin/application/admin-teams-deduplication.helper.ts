@@ -51,7 +51,7 @@ export function mergeBackendTeams(
   const mapped = backendTeams.map((t) => {
     const existing = currentList.find((x) => x.id === t.id || x.slug === t.id || x.id === t.slug || x.name === t.name);
     if (existing && (pending.has(t.id) || (t.slug && pending.has(t.slug)))) return existing;
-    const [locDept, locReg] = (t.location || '').split(/\s*-\s*|\s*•\s*/);
+    const [locDept, locReg] = ((t as { location?: string }).location || '').split(/\s*-\s*|\s*•\s*/);
     const phaseMetrics = getTeamPhaseMetrics(t.id, t.currentPhaseId, t);
     const totalBudget = t.totalBudget !== undefined && t.totalBudget !== null
       ? Number(t.totalBudget)

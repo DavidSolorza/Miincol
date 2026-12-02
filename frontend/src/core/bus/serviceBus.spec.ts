@@ -23,7 +23,7 @@ describe('ServiceBus', () => {
     serviceBus.publish('team:updated', { teamId: 'team-pastos', updates: { name: 'Pastos Editada' } });
     serviceBus.publish('team:deleted', { teamId: 'team-pastos' });
 
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
 
     expect(received).toEqual([
       'created:team-pastos',
@@ -51,7 +51,7 @@ describe('ServiceBus', () => {
       updatedFields: { state: 'Completado' },
     });
 
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
 
     expect(switchedPhase).toBe('evangelizacion');
     expect(updatedActivityId).toBe('act-123');
@@ -64,12 +64,12 @@ describe('ServiceBus', () => {
     });
 
     serviceBus.publish('team:select', { teamId: 'team-1' });
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(callCount).toBe(1);
 
     sub.unsubscribe();
     serviceBus.publish('team:select', { teamId: 'team-2' });
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(callCount).toBe(1);
   });
 });

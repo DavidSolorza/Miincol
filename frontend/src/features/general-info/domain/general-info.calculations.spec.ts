@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import type { GeneralTeamInfo } from './general-info.types';
 
 describe('GeneralInfo Domain & Calculations (Unit Tests)', () => {
   it('debe calcular correctamente la ejecución presupuestal por pilar', () => {
-    const mockInfo: GeneralTeamInfo = {
+    const mockInfo = {
       teamData: {
         id: 'team-pastos',
         name: 'Misión Pastos - Cumbal',
@@ -44,7 +43,7 @@ describe('GeneralInfo Domain & Calculations (Unit Tests)', () => {
       },
     };
 
-    const sumPillars = Object.values(mockInfo.pillarBudgets).reduce((acc, b) => acc + b, 0);
+    const sumPillars = Object.values(mockInfo.pillarBudgets).reduce((acc: number, b: number) => acc + b, 0);
     expect(sumPillars).toBe(11210000);
     expect(mockInfo.totalBudget).toBe(11210000);
 

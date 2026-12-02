@@ -54,8 +54,8 @@ export class SecurityRolesViewComponent {
     const user = this.usersSvc.createUser(payload.data);
     if (payload.data.teamId && (payload.data.role === 'team_member' || payload.data.role === 'team_leader')) {
       const team = this.dashboardSvc.allTeams().find((t) => t.id === payload.data.teamId);
-      if (team && !team.members.includes(user.fullName)) {
-        this.dashboardSvc.handleUpdateTeam(team.id, { members: [...team.members, user.fullName] });
+      if (team && !(team.members || []).includes(user.fullName)) {
+        this.dashboardSvc.handleUpdateTeam(team.id, { members: [...(team.members || []), user.fullName] });
       }
     }
   }

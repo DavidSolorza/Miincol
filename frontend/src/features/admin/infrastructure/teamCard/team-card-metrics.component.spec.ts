@@ -16,7 +16,7 @@ describe('TeamCardMetricsComponent (Component Unit Tests)', () => {
       { id: 'act-1', name: 'Contacto Inicial', stage: 'Contacto', progress: 80 },
       { id: 'act-2', name: 'Traducción Oral', stage: 'Comunicar', progress: 50 },
     ],
-  };
+  } as unknown as TeamSupervisionSummary;
 
   it('debe calcular el porcentaje de presupuesto ejecutado correctamente', () => {
     const comp = new TeamCardMetricsComponent();

@@ -15,7 +15,7 @@ describe('security-users-provision.helper', () => {
     leaderPhone: '+57 312 000 0000',
     members: ['Hugo', 'Diana'],
     currentPhaseId: 'investigacion',
-  };
+  } as unknown as TeamSupervisionSummary;
 
   const wayuuTeam: TeamSupervisionSummary = {
     id: 'team-wayuu',
@@ -28,7 +28,7 @@ describe('security-users-provision.helper', () => {
     leaderPhone: '+57 310 000 0000',
     members: ['Pr. David Morales'],
     currentPhaseId: 'investigacion',
-  };
+  } as unknown as TeamSupervisionSummary;
 
   it('debe asignar el rol más alto (national_director) a Hugo como Coordinador de equipos y líder', () => {
     const existingUsers: SystemUser[] = [];

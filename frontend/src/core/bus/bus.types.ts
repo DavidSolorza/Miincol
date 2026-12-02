@@ -30,7 +30,7 @@ export interface AppEventMap {
     duration?: number;
   };
   'ui:view_change': {
-    view: 'dashboard' | 'phases' | 'supervision' | 'team-space' | 'reports' | 'security' | 'general' | 'plans' | 'superadmin';
+    view: 'dashboard' | 'phases' | 'supervision' | 'team-space' | 'reports' | 'security' | 'general' | 'plans' | 'superadmin' | 'audit';
   };
   'ui:modal': {
     modal: 'team' | 'notes' | 'audit' | 'report' | 'special_expense';
@@ -45,6 +45,7 @@ export interface AppEventMap {
     title: string;
     detail: string;
     phaseId?: string;
+    userEmail?: string;
   };
   'network:status': { isOnline: boolean; effectiveType?: string };
   'offline:sync_reconcile': { timestamp: string; syncedCount: number };

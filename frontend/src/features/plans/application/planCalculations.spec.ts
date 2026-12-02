@@ -4,10 +4,9 @@ import type { PhasePlan } from '../domain/plan.types';
 
 describe('planCalculations (Frontend Unit Tests)', () => {
   it('debe calcular métricas y presupuestos de un plan ministerial con precisión', () => {
-    const mockPlan: PhasePlan = {
+    const mockPlan = {
       phaseId: 'entrenamiento',
       phaseName: '4. Entrenamiento',
-      year: 2026,
       objectives: [
         {
           id: 'obj-1',
@@ -19,7 +18,7 @@ describe('planCalculations (Frontend Unit Tests)', () => {
             {
               id: 'act-1',
               objectiveNumber: 1,
-              title: 'Actividad 1',
+              description: 'Actividad 1',
               state: 'Completado',
               totalBudget: 500000,
               unitBudget: 50000,
@@ -32,7 +31,7 @@ describe('planCalculations (Frontend Unit Tests)', () => {
             {
               id: 'act-2',
               objectiveNumber: 1,
-              title: 'Actividad 2',
+              description: 'Actividad 2',
               state: 'En Proceso',
               totalBudget: 3300000,
               unitBudget: 300000,
@@ -45,7 +44,7 @@ describe('planCalculations (Frontend Unit Tests)', () => {
           ],
         },
       ],
-    };
+    } as unknown as PhasePlan;
 
     const metrics = calculatePlanMetrics(mockPlan);
 
@@ -61,7 +60,10 @@ describe('planCalculations (Frontend Unit Tests)', () => {
     const emptyPlan: PhasePlan = {
       phaseId: 'investigacion',
       phaseName: '1. Investigación',
-      year: 2026,
+      startDate: '2026-01-01',
+      teamName: 'Misión',
+      teamMembers: [],
+      teamLeader: 'Líder',
       objectives: [],
     };
 

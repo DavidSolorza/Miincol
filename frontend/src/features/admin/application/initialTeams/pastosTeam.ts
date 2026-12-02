@@ -54,4 +54,6 @@ export const pastosTeam: TeamSupervisionSummary = {
       stage: 'Evangelización',
     },
   ],
+  healthStatus: 'Optimo',
+  lastUpdate: '2026-01-15',
 };
