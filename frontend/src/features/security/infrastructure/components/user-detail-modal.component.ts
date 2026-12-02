@@ -90,8 +90,8 @@ export class UserDetailModalComponent {
   readonly userMemberships = computed(() => {
     const u = this.user();
     if (!u) return [];
-    const email = u.email.toLowerCase();
-    const matches = this.allUsers().filter((x) => x.email.toLowerCase() === email);
+    const email = String(u.email ?? '').toLowerCase();
+    const matches = this.allUsers().filter((x) => String(x.email ?? '').toLowerCase() === email);
     const list = matches.length > 0 ? matches : [u];
     return list.map((m) => {
       const team = this.teams().find((t) => t.id === m.teamId || t.slug === m.teamId);
@@ -104,7 +104,7 @@ export class UserDetailModalComponent {
   readonly userActivities = computed(() => {
     const u = this.user();
     if (!u || typeof localStorage === 'undefined') return [];
-    const name = u.fullName.toLowerCase().trim();
+    const name = String(u.fullName ?? '').toLowerCase().trim();
     const teamIds = new Set(this.userMemberships().map((m) => m.teamId));
     const acts: Activity[] = [];
     for (const tid of teamIds) {
@@ -113,7 +113,7 @@ export class UserDetailModalComponent {
         if (!raw) continue;
         const plans = JSON.parse(raw) as Record<string, PhasePlan>;
         Object.values(plans).forEach((p) => (p.objectives || []).forEach((o) => (o.activities || []).forEach((a) => {
-          if ((a.responsible || '').toLowerCase().includes(name)) acts.push(a);
+          if (String(a.responsible ?? '').toLowerCase().includes(name)) acts.push(a);
         })));
       } catch { /* ignore */ }
     }
@@ -123,10 +123,10 @@ export class UserDetailModalComponent {
   readonly userAudit = computed(() => {
     const u = this.user();
     if (!u) return [];
-    const name = u.fullName.toLowerCase();
-    const email = u.email.toLowerCase();
+    const name = String(u.fullName ?? '').toLowerCase();
+    const email = String(u.email ?? '').toLowerCase();
     return getAllStoredAuditLogs()
-      .filter((l) => (l.userName || '').toLowerCase().includes(name) || (l.detail || '').toLowerCase().includes(email))
+      .filter((l) => String(l.userName ?? '').toLowerCase().includes(name) || String(l.detail ?? '').toLowerCase().includes(email))
       .slice(0, 15);
   });
 

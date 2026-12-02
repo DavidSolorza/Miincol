@@ -17,7 +17,7 @@ export {
 
 export const normalizeText = (text?: string): string => { // Normaliza texto a minúsculas sin tildes para búsquedas flexibles
   if (!text) return '';
-  return text
+  return String(text ?? '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

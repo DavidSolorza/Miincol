@@ -89,10 +89,11 @@ export function resolveTeamUsersToProvision(
       }
     });
   } else if (team.members && team.members.length > 0) {
-    team.members.forEach((memName, idx) => {
+    team.members.forEach((rawMem, idx) => {
+      const memName = typeof rawMem === 'string' ? rawMem : String((rawMem as { fullName?: string; name?: string })?.fullName || (rawMem as { name?: string })?.name || '');
       if (!memName || (cleanLeader && memName.toLowerCase() === cleanLeader)) return;
-      const exists = current.some((u) => u.fullName.toLowerCase() === memName.toLowerCase());
-      if (!exists && !toAdd.some((u) => u.fullName.toLowerCase() === memName.toLowerCase())) {
+      const exists = current.some((u) => String(u.fullName ?? '').toLowerCase() === memName.toLowerCase());
+      if (!exists && !toAdd.some((u) => String(u.fullName ?? '').toLowerCase() === memName.toLowerCase())) {
         toAdd.push({
           id: 'usr-' + Date.now() + '-m' + idx,
           fullName: memName,

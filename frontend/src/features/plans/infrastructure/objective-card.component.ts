@@ -119,13 +119,14 @@ export class ObjectiveCardComponent {
 
   readonly filteredActivities = computed(() => {
     const fState = this.filterState();
-    const query = this.searchTerm().toLowerCase();
+    const query = String(this.searchTerm() ?? '').toLowerCase();
     return this.objective().activities.filter((act) => {
       const matchesState = fState === 'ALL' || act.state === fState;
       const matchesSearch =
-        act.description.toLowerCase().includes(query) ||
-        act.responsible.toLowerCase().includes(query) ||
-        act.stage.toLowerCase().includes(query);
+        !query ||
+        String(act.description ?? '').toLowerCase().includes(query) ||
+        String(act.responsible ?? '').toLowerCase().includes(query) ||
+        String(act.stage ?? '').toLowerCase().includes(query);
       return matchesState && matchesSearch;
     });
   });

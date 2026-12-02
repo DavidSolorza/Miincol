@@ -102,7 +102,7 @@ export class ColombiaMapCardComponent {
         normalizeText(t.department).includes(normalizeText(dept));
       const matchStatus = status === 'ALL' || t.healthStatus === status;
       const matchPhase = phase === 'ALL' || t.currentPhaseId === phase;
-      const matchEth = eth === 'ALL' || t.ethnicity.toLowerCase().includes(eth.toLowerCase());
+      const matchEth = eth === 'ALL' || String(t.ethnicity ?? '').toLowerCase().includes(String(eth ?? '').toLowerCase());
       return matchDept && matchStatus && matchPhase && matchEth;
     });
   }

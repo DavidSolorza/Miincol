@@ -19,8 +19,8 @@ function getAuthHeaders(): Record<string, string> {
 }
 
 export function syncTeamCreatedToBackend(team: TeamSupervisionSummary, dto: CreateTeamDto, outbox?: OutboxQueueService): void {
-  const leaderEmail = dto.leaderEmail?.trim().toLowerCase() ||
-    `${team.leader.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '')}@misincol.org`;
+  const leaderEmail = String(dto.leaderEmail ?? '').trim().toLowerCase() ||
+    `${String(team.leader ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '')}@misincol.org`;
   const membersWithAccounts = (dto.membersWithAccounts || team.membersWithAccounts || []).map((m) => ({
     fullName: m.fullName?.trim() || '', email: m.email?.trim().toLowerCase() || '',
     roleInTeam: m.roleInTeam?.trim() || 'Misionero de Campo',

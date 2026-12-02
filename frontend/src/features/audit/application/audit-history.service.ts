@@ -32,7 +32,7 @@ export class AuditHistoryService {
   }
 
   readonly filteredLogs = computed(() => {
-    const q = this.searchTerm().trim().toLowerCase();
+    const q = String(this.searchTerm() ?? '').trim().toLowerCase();
     const tid = this.selectedTeamId();
     const act = this.selectedActionType();
 
@@ -41,12 +41,12 @@ export class AuditHistoryService {
       const matchAct = act === 'ALL' || l.actionType === act;
       const matchSearch =
         !q ||
-        l.userName.toLowerCase().includes(q) ||
-        (l.teamName && l.teamName.toLowerCase().includes(q)) ||
-        l.title.toLowerCase().includes(q) ||
-        l.detail.toLowerCase().includes(q) ||
-        (l.fieldModified && l.fieldModified.toLowerCase().includes(q)) ||
-        (l.newValue && l.newValue.toLowerCase().includes(q));
+        String(l.userName ?? '').toLowerCase().includes(q) ||
+        String(l.teamName ?? '').toLowerCase().includes(q) ||
+        String(l.title ?? '').toLowerCase().includes(q) ||
+        String(l.detail ?? '').toLowerCase().includes(q) ||
+        String(l.fieldModified ?? '').toLowerCase().includes(q) ||
+        String(l.newValue ?? '').toLowerCase().includes(q);
 
       return matchTeam && matchAct && matchSearch;
     });

@@ -115,10 +115,10 @@ export class SecurityUsersTableComponent {
   readonly roleOptions = USER_ROLE_OPTIONS;
 
   readonly filteredUsers = computed(() => {
-    const q = this.searchTerm().trim().toLowerCase(), r = this.selectedRole();
+    const q = String(this.searchTerm() ?? '').trim().toLowerCase(), r = this.selectedRole();
     let list = this.users();
     if (r !== 'all') list = list.filter((u) => u.role === r);
-    if (q) list = list.filter((u) => u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || (u.teamName || '').toLowerCase().includes(q) || (u.territory && u.territory.toLowerCase().includes(q)));
+    if (q) list = list.filter((u) => String(u.fullName ?? '').toLowerCase().includes(q) || String(u.email ?? '').toLowerCase().includes(q) || String(u.teamName ?? '').toLowerCase().includes(q) || String(u.territory ?? '').toLowerCase().includes(q));
     return [...list].sort((a, b) => (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || a.fullName.localeCompare(b.fullName));
   });
 
