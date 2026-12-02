@@ -1,121 +1,102 @@
-import { Component, ChangeDetectionStrategy, input, output, inject, computed, signal } from '@angular/core';
-import { GeneralInfoService } from '../../../general-info/application/general-info.service';
+import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
+import { formatCurrencyCOP } from '../../../../shared/utils/formatters';
+
+const FREQUENCY_TO_TIMES: Record<string, number> = {
+  Semanal: 52, Quincenal: 24, Mensual: 12, Bimensual: 6,
+  Trimestral: 4, Semestral: 2, Anual: 1, 'Única vez': 1,
+};
 
 @Component({
   selector: 'app-activity-schedule-fields',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div>
-        <div class="flex items-center justify-between mb-1">
-          <label class="font-bold text-stone-700 text-[11px]">Responsable</label>
-          <span class="text-[9.5px] text-stone-400 font-medium">Asignar de Equipo</span>
+    <div class="space-y-2">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="font-bold text-stone-700 block mb-1 text-[11px]">Costo Actividad (COP)</label>
+          <input
+            type="number"
+            [value]="unitBudget() || ''"
+            (input)="onUnitBudgetInput($event)"
+            min="0"
+            step="1000"
+            placeholder="ej. 50000"
+            class="w-full p-2.5 rounded-xl border border-stone-200 bg-white hover:border-stone-300 focus:border-[#E67324] focus:ring-2 focus:ring-[#E67324]/20 focus:outline-hidden transition-all text-xs font-mono font-bold text-stone-900"
+          />
         </div>
-        <div class="relative">
+
+        <div>
+          <label class="font-bold text-stone-700 block mb-1 text-[11px]">Frecuencia de la Actividad</label>
           <select
-            (change)="onMemberSelect($event)"
-            class="w-full p-2.5 rounded-xl border border-stone-200 bg-white hover:border-stone-300 focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50 focus:outline-hidden transition-all text-xs text-stone-800 font-medium cursor-pointer"
+            [value]="frequency()"
+            (change)="onFrequencyChange($event)"
+            class="w-full p-2.5 rounded-xl border border-stone-200 bg-white hover:border-stone-300 focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50 focus:outline-hidden transition-all text-xs font-medium text-stone-800 cursor-pointer"
           >
-            <option value="" [selected]="!responsible()">-- Seleccionar integrante --</option>
-            @if (leader(); as l) {
-              <option [value]="l" [selected]="responsible() === l">{{ l }} (Líder Pastoral)</option>
-            }
-            @for (m of members(); track m.id) {
-              <option [value]="m.name" [selected]="responsible() === m.name">{{ m.name }} ({{ m.role }})</option>
-            }
-            <option value="__custom__" [selected]="isCustom() || (!isKnownMember(responsible()) && !!responsible())">
-              Otro / Escribir manualmente...
-            </option>
+            <option value="Semanal">Semanal</option>
+            <option value="Quincenal">Quincenal</option>
+            <option value="Mensual">Mensual</option>
+            <option value="Bimensual">Bimensual</option>
+            <option value="Trimestral">Trimestral</option>
+            <option value="Semestral">Semestral</option>
+            <option value="Anual">Anual</option>
+            <option value="Única vez">Única vez</option>
           </select>
         </div>
 
-        @if (isCustom() || (!isKnownMember(responsible()) && !!responsible())) {
+        <div>
+          <label class="font-bold text-stone-700 block mb-1 text-[11px]">Repeticiones / Año</label>
           <input
-            type="text"
-            [value]="responsible()"
-            (input)="onResponsibleInput($event)"
-            placeholder="Nombre del responsable..."
-            class="w-full mt-1.5 p-2 rounded-xl border border-stone-200 bg-white text-xs focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50 focus:outline-hidden"
+            type="number"
+            [value]="timesPerYear()"
+            (input)="onTimesInput($event)"
+            min="1"
+            max="365"
+            class="w-full p-2.5 rounded-xl border border-stone-200 bg-white hover:border-stone-300 focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50 focus:outline-hidden transition-all text-xs font-bold text-stone-800"
             required
           />
-        }
+        </div>
       </div>
 
-      <div>
-        <label class="font-bold text-stone-700 block mb-1 text-[11px]">Frecuencia de la Actividad</label>
-        <select
-          [value]="frequency()"
-          (change)="onFrequencyChange($event)"
-          class="w-full p-2.5 rounded-xl border border-stone-200 bg-white hover:border-stone-300 focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50 focus:outline-hidden transition-all text-xs font-medium text-stone-800 cursor-pointer"
-        >
-          <option value="Semanal">Semanal</option>
-          <option value="Quincenal">Quincenal</option>
-          <option value="Mensual">Mensual</option>
-          <option value="Bimensual">Bimensual</option>
-          <option value="Trimestral">Trimestral</option>
-          <option value="Semestral">Semestral</option>
-          <option value="Anual">Anual</option>
-          <option value="Única vez">Única vez</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="font-bold text-stone-700 block mb-1 text-[11px]">Repeticiones / Año</label>
-        <input
-          type="number"
-          [value]="timesPerYear()"
-          (input)="onTimesInput($event)"
-          min="1"
-          max="365"
-          class="w-full p-2.5 rounded-xl border border-stone-200 bg-white hover:border-stone-300 focus:border-stone-400 focus:ring-2 focus:ring-stone-200/50 focus:outline-hidden transition-all text-xs font-bold text-stone-800"
-          required
-        />
+      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/90 border border-stone-200/80 text-[11px]">
+        <span class="text-stone-500 font-medium">
+          Cálculo anual: <strong class="font-mono text-stone-700">{{ formatCOP(unitBudget()) }}</strong> × <strong>{{ timesPerYear() }}</strong>
+        </span>
+        <span class="font-mono font-black text-[#8B251E]">Total: {{ formatCOP(annualTotal()) }}</span>
       </div>
     </div>
   `,
 })
 export class ActivityScheduleFieldsComponent {
-  private readonly generalInfoService = inject(GeneralInfoService);
-
-  readonly responsible = input<string>('');
+  readonly unitBudget = input<number>(0);
   readonly frequency = input<string>('Mensual');
   readonly timesPerYear = input<number>(12);
 
-  readonly responsibleChanged = output<string>();
+  readonly unitBudgetChanged = output<number>();
   readonly frequencyChanged = output<string>();
   readonly timesPerYearChanged = output<number>();
 
-  readonly isCustom = signal(false);
-  readonly members = computed(() => this.generalInfoService.currentInfo().teamData.members);
-  readonly leader = computed(() => this.generalInfoService.currentInfo().teamData.teamLeader);
+  readonly annualTotal = computed(() => (Number(this.unitBudget()) || 0) * (Number(this.timesPerYear()) || 0));
 
-  isKnownMember(name: string): boolean {
-    if (!name) return false;
-    if (name === this.leader()) return true;
-    return this.members().some((m) => m.name === name);
+  formatCOP(val: number): string {
+    return formatCurrencyCOP(val);
   }
 
-  onMemberSelect(event: Event): void {
-    const val = (event.target as HTMLSelectElement).value;
-    if (val === '__custom__') {
-      this.isCustom.set(true);
-    } else {
-      this.isCustom.set(false);
-      this.responsibleChanged.emit(val);
-    }
-  }
-
-  onResponsibleInput(event: Event): void {
-    this.responsibleChanged.emit((event.target as HTMLInputElement).value);
+  onUnitBudgetInput(event: Event): void {
+    const val = Math.max(0, Number((event.target as HTMLInputElement).value) || 0);
+    this.unitBudgetChanged.emit(val);
   }
 
   onFrequencyChange(event: Event): void {
-    this.frequencyChanged.emit((event.target as HTMLSelectElement).value);
+    const freq = (event.target as HTMLSelectElement).value;
+    this.frequencyChanged.emit(freq);
+    if (FREQUENCY_TO_TIMES[freq]) {
+      this.timesPerYearChanged.emit(FREQUENCY_TO_TIMES[freq]);
+    }
   }
 
   onTimesInput(event: Event): void {
-    this.timesPerYearChanged.emit(Number((event.target as HTMLInputElement).value));
+    const val = Math.max(1, Number((event.target as HTMLInputElement).value) || 1);
+    this.timesPerYearChanged.emit(val);
   }
 }
-

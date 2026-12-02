@@ -32,11 +32,11 @@ type ActivityFormState = ReturnType<typeof getInitialFormValues>;
         <app-activity-basic-fields
           [objectiveNumber]="form().objectiveNumber" [state]="form().state" [description]="form().description"
           [responsible]="form().responsible" [frequency]="form().frequency" [timesPerYear]="form().timesPerYear"
-          [stage]="form().stage" [essentialArea]="form().essentialArea"
+          [unitBudget]="form().unitBudget" [stage]="form().stage" [essentialArea]="form().essentialArea"
           (objectiveNumberChanged)="patchField('objectiveNumber', $event)" (stateChanged)="patchField('state', $event)"
           (stageChanged)="patchField('stage', $event)" (descriptionChanged)="patchField('description', $event)"
           (responsibleChanged)="patchField('responsible', $event)" (frequencyChanged)="patchField('frequency', $event)"
-          (timesPerYearChanged)="patchField('timesPerYear', $event)"
+          (timesPerYearChanged)="patchField('timesPerYear', $event)" (unitBudgetChanged)="patchField('unitBudget', $event)"
         />
 
         <app-activity-budget-dates-fields
@@ -81,12 +81,13 @@ export class ActivityModalComponent {
   readonly form = signal<ActivityFormState>(getInitialFormValues('create', null, 1));
 
   readonly calculatedTotal = computed(() => {
+    const unitTotal = (Number(this.form().unitBudget) || 0) * (Number(this.form().timesPerYear) || 0);
+    if (unitTotal > 0) return unitTotal;
     const mb = this.form().monthlyBudget;
     if (mb && Object.keys(mb).length > 0) {
-      const sum = Object.values(mb).reduce((a, b) => a + (Number(b) || 0), 0);
-      if (sum > 0) return sum;
+      return Object.values(mb).reduce((a, b) => a + (Number(b) || 0), 0);
     }
-    return (this.form().unitBudget || 0) * (this.form().timesPerYear || 0);
+    return 0;
   });
 
   constructor() {

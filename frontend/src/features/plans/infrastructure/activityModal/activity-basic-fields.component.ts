@@ -1,11 +1,12 @@
 import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
 import { type ActivityState, type EssentialArea, STAGES_BY_AREA } from '../../domain/plan.types';
 import { ActivityScheduleFieldsComponent } from './activity-schedule-fields.component';
+import { ActivityResponsibleSelectComponent } from './activity-responsible-select.component';
 
 @Component({
   selector: 'app-activity-basic-fields',
   standalone: true,
-  imports: [ActivityScheduleFieldsComponent],
+  imports: [ActivityScheduleFieldsComponent, ActivityResponsibleSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bg-[#FAF7F2]/70 p-4 sm:p-5 rounded-2xl border border-stone-200/70 space-y-3.5">
@@ -69,13 +70,18 @@ import { ActivityScheduleFieldsComponent } from './activity-schedule-fields.comp
             <option value="Completado">Completado</option>
           </select>
         </div>
+
+        <app-activity-responsible-select
+          [responsible]="responsible()"
+          (responsibleChanged)="responsibleChanged.emit($event)"
+        />
       </div>
 
       <app-activity-schedule-fields
-        [responsible]="responsible()"
+        [unitBudget]="unitBudget()"
         [frequency]="frequency()"
         [timesPerYear]="timesPerYear()"
-        (responsibleChanged)="responsibleChanged.emit($event)"
+        (unitBudgetChanged)="unitBudgetChanged.emit($event)"
         (frequencyChanged)="frequencyChanged.emit($event)"
         (timesPerYearChanged)="timesPerYearChanged.emit($event)"
       />
@@ -91,6 +97,7 @@ export class ActivityBasicFieldsComponent {
   readonly responsible = input.required<string>();
   readonly frequency = input.required<string>();
   readonly timesPerYear = input.required<number>();
+  readonly unitBudget = input.required<number>();
 
   readonly objectiveNumberChanged = output<1 | 2 | 3 | 4>();
   readonly stateChanged = output<ActivityState>();
@@ -99,6 +106,7 @@ export class ActivityBasicFieldsComponent {
   readonly responsibleChanged = output<string>();
   readonly frequencyChanged = output<string>();
   readonly timesPerYearChanged = output<number>();
+  readonly unitBudgetChanged = output<number>();
 
   readonly availableStages = computed(() => {
     const area = this.essentialArea() || 'Investigación';

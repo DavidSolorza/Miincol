@@ -6,7 +6,7 @@ import type {
 import { createDefaultGeneralInfo } from '../domain/general-info-defaults';
 import { archiveYearCycle, backupPdmPlansSnapshot } from '../domain/general-info-history.helper';
 import { createCleanCycleState } from '../domain/general-info-reset.helper';
-import { syncGlobalMinisterialYear } from '../domain/general-info-year.helper';
+import { syncGlobalMinisterialYear, getStoredGlobalYear } from '../domain/general-info-year.helper';
 import { computePillarBudgetsFromPlans } from '../domain/general-pillar-budget.helper';
 import { syncGeneralInfoToBackend, fetchRemoteGeneralInfo } from './general-info-sync.helper';
 import { serviceBus } from '../../../core/bus';
@@ -14,21 +14,30 @@ import { serviceBus } from '../../../core/bus';
 const STORAGE_PREFIX = 'misincol_general_info_v3_';
 const GLOBAL_YEAR_KEY = 'misincol_global_ministerial_year';
 
-function getStoredGlobalYear(): number {
-  try {
-    const s = typeof localStorage !== 'undefined' ? localStorage.getItem(GLOBAL_YEAR_KEY) : null;
-    if (s) {
-      const parsed = parseInt(s, 10);
-      if (!isNaN(parsed) && parsed >= 2024 && parsed <= 2040) return parsed;
-    }
-  } catch { /* ignore */ }
-  return 2026;
-}
-
 @Injectable({ providedIn: 'root' })
 export class GeneralInfoService {
-  readonly activeGlobalYear = signal<number>(getStoredGlobalYear());
+  readonly activeGlobalYear = signal<number>(getStoredGlobalYear(GLOBAL_YEAR_KEY));
   readonly currentInfo = signal<TeamGeneralInfo>(this.createInitialInfo());
+
+  constructor() {
+    const refresh = () => this.refreshDynamicBudget();
+    serviceBus.subscribe('pdm:plan_persisted', refresh);
+    serviceBus.subscribe('activity:created', refresh);
+    serviceBus.subscribe('activity:updated', refresh);
+    serviceBus.subscribe('activity:deleted', refresh);
+    serviceBus.subscribe('offline:sync_reconcile', refresh);
+  }
+
+  private refreshDynamicBudget(): void {
+    const tid = this.currentInfo().teamId;
+    if (!tid || tid === 'nacional') return;
+    const dynamicBudget = computePillarBudgetsFromPlans(tid);
+    this.currentInfo.update((prev) => {
+      const next = { ...prev, budgetBreakdown: dynamicBudget };
+      this.persist(tid, next);
+      return next;
+    });
+  }
 
   private createInitialInfo(): TeamGeneralInfo {
     const info = createDefaultGeneralInfo('nacional');
@@ -67,7 +76,9 @@ export class GeneralInfoService {
     this.currentInfo.set(initial);
     this.persist(teamId, initial);
     fetchRemoteGeneralInfo(teamId, this.activeGlobalYear()).then((r) => {
-      if (r && this.currentInfo().teamId === teamId) this.updateAndPersist(r);
+      if (r && this.currentInfo().teamId === teamId) {
+        this.updateAndPersist({ ...r, budgetBreakdown: computePillarBudgetsFromPlans(teamId) });
+      }
     }).catch(() => {});
   }
 
@@ -81,20 +92,14 @@ export class GeneralInfoService {
   setActiveYear(year: number): void {
     this.activeGlobalYear.set(year);
     try { localStorage.setItem(GLOBAL_YEAR_KEY, year.toString()); } catch { /* ignore */ }
-    const cur = this.currentInfo();
-    this.updateAndPersist({ teamData: { ...cur.teamData, year, isYearClosed: false } });
-    serviceBus.publish('ui:toast', {
-      title: `Año Ministerial Ajustado a ${year}`,
-      message: `El ciclo activo de la misión ahora es ${year}.`,
-      type: 'info', duration: 3000,
-    });
+    this.updateAndPersist({ teamData: { ...this.currentInfo().teamData, year, isYearClosed: false } });
+    serviceBus.publish('ui:toast', { title: `Año Ministerial Ajustado a ${year}`, message: `El ciclo activo de la misión ahora es ${year}.`, type: 'info', duration: 3000 });
   }
 
   setGlobalActiveYear(year: number): void {
     this.activeGlobalYear.set(year);
     try { localStorage.setItem(GLOBAL_YEAR_KEY, year.toString()); } catch { /* ignore */ }
-    syncGlobalMinisterialYear(STORAGE_PREFIX, year);
-    this.setActiveYear(year);
+    syncGlobalMinisterialYear(STORAGE_PREFIX, year); this.setActiveYear(year);
   }
 
   closeYear(): void {
