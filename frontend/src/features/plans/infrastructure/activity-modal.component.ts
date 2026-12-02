@@ -42,9 +42,8 @@ type ActivityFormState = ReturnType<typeof getInitialFormValues>;
         />
 
         <app-activity-budget-dates-fields
-          [unitBudget]="form().unitBudget" [calculatedTotal]="calculatedTotal()" [startDate]="form().startDate"
-          [endDate]="form().endDate" [monthlyBudget]="form().monthlyBudget || {}" [maxAllowedBudget]="maxAllowedBudget()"
-          (unitBudgetChanged)="patchField('unitBudget', $event)" (monthlyBudgetChanged)="patchField('monthlyBudget', $event)"
+          [calculatedTotal]="calculatedTotal()" [startDate]="form().startDate"
+          [endDate]="form().endDate" [maxAllowedBudget]="maxAllowedBudget()"
           (startDateChanged)="patchField('startDate', $event)" (endDateChanged)="patchField('endDate', $event)"
         />
 
@@ -82,15 +81,9 @@ export class ActivityModalComponent {
   readonly updated = output<{ activityId: string; updatedFields: Partial<Activity> }>();
   readonly form = signal<ActivityFormState>(getInitialFormValues('create', null, 1));
 
-  readonly calculatedTotal = computed(() => {
-    const unitTotal = (Number(this.form().unitBudget) || 0) * (Number(this.form().timesPerYear) || 0);
-    if (unitTotal > 0) return unitTotal;
-    const mb = this.form().monthlyBudget;
-    if (mb && Object.keys(mb).length > 0) {
-      return Object.values(mb).reduce((a, b) => a + (Number(b) || 0), 0);
-    }
-    return 0;
-  });
+  readonly calculatedTotal = computed(() =>
+    (Number(this.form().unitBudget) || 0) * (Number(this.form().timesPerYear) || 0)
+  );
 
   readonly showErrors = signal(false);
 

@@ -17,6 +17,7 @@ import { ReportModalComponent } from '../../features/reports/infrastructure/repo
 import { TeamNotesModalComponent } from '../../features/notes/infrastructure/team-notes-modal.component';
 import { TeamSelectorComponent } from '../../features/auth/infrastructure/team-selector.component';
 import { ReferenceDocumentsModalComponent } from '../../features/documents/infrastructure/reference-documents-modal.component';
+import { MonthlyBudgetViewComponent } from '../../features/plans/infrastructure/monthly-budget-view.component';
 
 @Component({
   selector: 'app-workspace',
@@ -25,7 +26,7 @@ import { ReferenceDocumentsModalComponent } from '../../features/documents/infra
     PlanSidebarComponent, AppHeaderSectionComponent, SuperAdminViewComponent,
     PhaseViewComponent, GeneralInfoViewComponent, ReportModalComponent,
     TeamNotesModalComponent, TeamSelectorComponent, SecurityRolesViewComponent, AuditHistoryViewComponent,
-    ReferenceDocumentsModalComponent,
+    ReferenceDocumentsModalComponent, MonthlyBudgetViewComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -66,6 +67,8 @@ import { ReferenceDocumentsModalComponent } from '../../features/documents/infra
             <app-audit-history-view (backToDashboard)="onGoToSuperAdmin()" />
           } @else if (sessionSvc.activeView() === 'general') {
             <app-general-info-view [activeTeam]="activeTeam()" [isAdmin]="isSuperAdmin()" (assignTask)="onAssignTaskToMember($event)" />
+          } @else if (sessionSvc.activeView() === 'monthly-budget') {
+            <app-monthly-budget-view (backToPlans)="sessionSvc.activeView.set('plans')" />
           } @else {
             <app-phase-view
               [plan]="planService.plan()" [activeObjectiveNumber]="activeObjectiveNumber()" [activeTeam]="activeTeam()"

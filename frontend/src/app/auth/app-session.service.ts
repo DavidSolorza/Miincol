@@ -12,7 +12,7 @@ export class AppSessionService {
   readonly session = signal<AuthSession | null>(this.loadInitialSession());
   readonly activeTeamId = signal<string>(this.session()?.teamId || 'team-wayuu');
   readonly isAdminPreview = signal<boolean>(false);
-  readonly activeView = signal<'plans' | 'general' | 'superadmin' | 'security' | 'audit'>(
+  readonly activeView = signal<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>(
     this.session()?.role === 'admin' ? 'superadmin' : 'general'
   );
 

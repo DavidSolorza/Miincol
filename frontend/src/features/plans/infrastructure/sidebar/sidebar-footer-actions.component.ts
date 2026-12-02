@@ -12,6 +12,14 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         <div class="space-y-1.5 pt-1 flex flex-col items-center">
           <button
             type="button"
+            (click)="handleOpenMonthlyBudget()"
+            class="w-9 h-9 rounded-xl bg-white border border-stone-200 text-[#8B251E] hover:bg-orange-50 flex items-center justify-center shadow-xs transition cursor-pointer"
+            title="Control Mensual de Gastos"
+          >
+            <app-icon name="coins" className="w-5 h-5 text-[#8B251E]" />
+          </button>
+          <button
+            type="button"
             (click)="handleOpenDocs()"
             class="w-9 h-9 rounded-xl bg-white border border-stone-200 text-[#8B251E] hover:bg-orange-50 flex items-center justify-center shadow-xs transition cursor-pointer"
             title="Documentos Base PDF"
@@ -29,6 +37,16 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         </div>
       } @else {
         <div class="space-y-1.5 pt-0.5 select-none">
+          <button
+            type="button"
+            (click)="handleOpenMonthlyBudget()"
+            [class]="'w-full py-1.5 px-3 rounded-xl border shadow-2xs transition-all duration-200 ease-out flex items-center justify-center gap-2 cursor-pointer font-[\'Outfit\'] group ' + (activeView() === 'monthly-budget' ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white/90 hover:bg-stone-50 border-stone-200/80 hover:border-stone-300 text-stone-700 hover:text-stone-900')"
+            title="Registrar lo gastado por mes frente al presupuesto pedido"
+          >
+            <app-icon name="coins" className="w-3.5 h-3.5 shrink-0" />
+            <span class="font-semibold text-xs">Control Mensual</span>
+          </button>
+
           <button
             type="button"
             (click)="handleOpenDocs()"
@@ -59,15 +77,21 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
 })
 // Botones de acción en la barra lateral para abrir documentos de referencia e informe ejecutivo
 export class SidebarFooterActionsComponent {
-  readonly activeView = input.required<'plans' | 'general' | 'superadmin'>();
+  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>();
   readonly isTeamRestricted = input.required<boolean>();
   readonly isCollapsed = input.required<boolean>();
   readonly isOpenMobile = input.required<boolean>();
   readonly whatsappUrl = input<string | null | undefined>(null);
 
   readonly closeMobile = output<void>();
+  readonly openMonthlyBudget = output<void>();
   readonly openReportModal = output<void>();
   readonly openDocsModal = output<void>();
+
+  handleOpenMonthlyBudget(): void {
+    this.openMonthlyBudget.emit();
+    if (this.isOpenMobile()) this.closeMobile.emit();
+  }
 
   handleOpenDocs(): void {
     this.openDocsModal.emit();

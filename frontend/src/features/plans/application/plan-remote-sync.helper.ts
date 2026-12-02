@@ -27,6 +27,7 @@ export interface RemoteActivity {
   unitBudget?: number;
   timesPerYear?: number;
   totalBudget?: number;
+  monthlyBudget?: number[] | Record<number, number>;
   frequency?: string;
   startDate?: string;
   endDate?: string;
@@ -50,28 +51,19 @@ function mapRemoteActivityToLocal(act: RemoteActivity, objNum: number): Activity
   const unitBudget = Number(act.unitBudget) || 0;
   const times = Number(act.timesPerYear) || 1;
   const total = act.totalBudget !== undefined ? Number(act.totalBudget) : unitBudget * times;
+  const monthlyBudget = Array.isArray(act.monthlyBudget)
+    ? act.monthlyBudget.reduce((acc, v, i) => ({ ...acc, [i + 1]: Number(v) || 0 }), {} as Record<number, number>)
+    : (act.monthlyBudget || {});
 
   return {
-    id: act.id,
-    state: act.status as ActivityState,
-    stage: act.stage || 'General',
-    objectiveNumber: objNum,
-    description: act.description || 'Sin descripción',
-    currentSituation: act.currentSituation || '',
-    essentialArea: act.essentialArea as EssentialArea | undefined,
-    areaLevel: act.areaLevel,
-    shortTermGoal: act.shortTermGoal || '',
-    mediumTermGoal: act.mediumTermGoal || '',
-    longTermGoal: act.longTermGoal || '',
-    responsible: act.responsible || 'Responsable',
-    frequency: act.frequency || 'Mensual',
-    timesPerYear: times,
-    startDate: act.startDate || '2026-01-01',
-    endDate: act.endDate || '2026-12-31',
-    totalWeeks: 52,
-    remainingWeeks: 52,
-    unitBudget,
-    totalBudget: total,
+    id: act.id, state: act.status as ActivityState, stage: act.stage || 'General',
+    objectiveNumber: objNum, description: act.description || 'Sin descripción',
+    currentSituation: act.currentSituation || '', essentialArea: act.essentialArea as EssentialArea | undefined,
+    areaLevel: act.areaLevel, shortTermGoal: act.shortTermGoal || '',
+    mediumTermGoal: act.mediumTermGoal || '', longTermGoal: act.longTermGoal || '',
+    responsible: act.responsible || 'Responsable', frequency: act.frequency || 'Mensual',
+    timesPerYear: times, startDate: act.startDate || '2026-01-01', endDate: act.endDate || '2026-12-31',
+    totalWeeks: 52, remainingWeeks: 52, unitBudget, totalBudget: total, monthlyBudget,
   };
 }
 

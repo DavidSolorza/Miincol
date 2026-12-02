@@ -63,6 +63,9 @@ export function queueActivityMutation(
     if (data.startDate !== undefined) payload.startDate = data.startDate;
     if (data.endDate !== undefined) payload.endDate = data.endDate;
     if (data.responsible !== undefined) payload.responsible = data.responsible;
+    if (data.monthlyBudget !== undefined) {
+      payload.monthlyBudget = Array.from({ length: 12 }, (_, i) => Number(data.monthlyBudget?.[i + 1]) || 0);
+    }
   }
 
   outbox.enqueue({
