@@ -23,7 +23,7 @@ const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', '
         <div class="flex items-center gap-3 shrink-0 text-right font-mono">
           <div>
             <span class="block text-[9.5px] font-sans font-bold uppercase text-stone-400">Pedido</span>
-            <span class="text-xs font-extrabold text-stone-900">{{ formatCOP(activity().totalBudget) }}</span>
+            <span class="text-xs font-extrabold text-stone-900">{{ formatCOP(requestedBudget()) }}</span>
           </div>
           <div>
             <span class="block text-[9.5px] font-sans font-bold uppercase text-stone-400">Gastado</span>
@@ -63,12 +63,18 @@ export class MonthlyBudgetRowComponent {
   readonly phaseName = input.required<string>();
   readonly budgetChanged = output<Record<number, number>>();
 
+  readonly requestedBudget = computed(() => {
+    const unit = Number(this.activity().unitBudget) || 0;
+    const times = Number(this.activity().timesPerYear) || 1;
+    return unit > 0 ? unit * times : (Number(this.activity().totalBudget) || 0);
+  });
+
   readonly totalSpent = computed(() => {
     const mb = this.activity().monthlyBudget || {};
     return Object.values(mb).reduce((acc, v) => acc + (Number(v) || 0), 0);
   });
 
-  readonly remaining = computed(() => (Number(this.activity().totalBudget) || 0) - this.totalSpent());
+  readonly remaining = computed(() => this.requestedBudget() - this.totalSpent());
 
   formatCOP(val: number): string {
     return formatCurrencyCOP(val);

@@ -50,7 +50,7 @@ function matchesTeam(candidateTeamId: string, targetTeamId: string): boolean {
 function mapRemoteActivityToLocal(act: RemoteActivity, objNum: number): Activity {
   const unitBudget = Number(act.unitBudget) || 0;
   const times = Number(act.timesPerYear) || 1;
-  const total = act.totalBudget !== undefined ? Number(act.totalBudget) : unitBudget * times;
+  const total = unitBudget > 0 ? unitBudget * times : (Number(act.totalBudget) || 0);
   const monthlyBudget = Array.isArray(act.monthlyBudget)
     ? act.monthlyBudget.reduce((acc, v, i) => ({ ...acc, [i + 1]: Number(v) || 0 }), {} as Record<number, number>)
     : (act.monthlyBudget || {});

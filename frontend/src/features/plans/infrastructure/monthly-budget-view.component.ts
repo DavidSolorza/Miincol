@@ -114,7 +114,11 @@ export class MonthlyBudgetViewComponent {
   });
 
   readonly totalRequested = computed(() =>
-    this.filteredRows().reduce((acc, r) => acc + (Number(r.activity.totalBudget) || 0), 0)
+    this.filteredRows().reduce((acc, r) => {
+      const unit = Number(r.activity.unitBudget) || 0;
+      const times = Number(r.activity.timesPerYear) || 1;
+      return acc + (unit > 0 ? unit * times : (Number(r.activity.totalBudget) || 0));
+    }, 0)
   );
 
   readonly totalSpent = computed(() =>
