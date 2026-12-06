@@ -98,7 +98,15 @@ export class SyncCoordinatorService {
     await this.outbox.markSyncing(mutation.id);
     try {
       if (mutation.method === 'POST') {
-        await httpClient.post(mutation.endpoint, mutation.payload);
+        const res = await httpClient.post<{ id?: string }>(mutation.endpoint, mutation.payload);
+        if (mutation.action === 'CREATE' && res?.id && res.id !== mutation.entityId) {
+          await this.outbox.remapEntityId?.(mutation.entityId, res.id);
+          serviceBus.publish('offline:entity_id_mapped', {
+            entityType: mutation.entityType,
+            localId: mutation.entityId,
+            remoteId: res.id,
+          });
+        }
       } else if (mutation.method === 'PATCH') {
         await httpClient.patch(mutation.endpoint, mutation.payload);
       } else if (mutation.method === 'PUT') {
@@ -120,6 +128,11 @@ export class SyncCoordinatorService {
       );
       if (isPermanent) {
         await this.outbox.markFailed(mutation.id, message, true);
+        serviceBus.publish('ui:toast', {
+          title: 'Error al Guardar en Servidor',
+          message: `No se pudo guardar un cambio (${mutation.endpoint}): ${message}`,
+          type: 'error',
+        });
       } else {
         await this.outbox.markFailed(mutation.id, message);
       }

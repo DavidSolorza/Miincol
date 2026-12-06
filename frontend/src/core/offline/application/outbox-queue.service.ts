@@ -91,5 +91,17 @@ export class OutboxQueueService {
       return new Set();
     }
   }
+
+  async remapEntityId(localId: string, remoteId: string): Promise<void> {
+    if (!localId || !remoteId || localId === remoteId) return;
+    const pending = await this.getPending();
+    for (const m of pending) {
+      let changed = false;
+      if (m.entityId === localId) { m.entityId = remoteId; changed = true; }
+      if (m.endpoint.includes(localId)) { m.endpoint = m.endpoint.replace(localId, remoteId); changed = true; }
+      if (m.payload && m.payload['objectiveId'] === localId) { m.payload = { ...m.payload, objectiveId: remoteId }; changed = true; }
+      if (changed) await this.db.put('outbox', m);
+    }
+  }
 }
 

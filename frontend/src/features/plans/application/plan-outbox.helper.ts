@@ -1,5 +1,5 @@
 import type { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
-import type { Activity, Objective, PhaseType } from '../domain/plan.types';
+import type { Activity, Objective, PhasePlan, PhaseType } from '../domain/plan.types';
 
 const VALID_STAGES_BY_AREA: Record<string, string[]> = {
   Investigación: ['Contacto'],
@@ -119,10 +119,27 @@ export function queueObjectiveMutation(
 
   outbox.enqueue({
     entityType: 'objective',
-    entityId: `obj-${teamId}-${phaseId}-${objNum}`,
+    entityId: objId,
     action,
     endpoint,
     method,
     payload,
   }).catch(() => {});
+}
+
+export function applyMappedEntityId(plans: Record<string, PhasePlan>, entityType: string, localId: string, remoteId: string): Record<string, PhasePlan> | null {
+  let changed = false;
+  const next: Record<string, PhasePlan> = { ...plans };
+  for (const pk of Object.keys(next)) {
+    next[pk] = {
+      ...next[pk],
+      objectives: (next[pk].objectives || []).map((o) => {
+        const hitObj = entityType === 'objective' && (o.id === localId || localId.endsWith(`-phase-${pk}-obj-${o.number}`));
+        if (hitObj) changed = true;
+        const activities = (o.activities || []).map((a) => (entityType === 'activity' && a.id === localId ? ((changed = true), { ...a, id: remoteId }) : a));
+        return { ...(hitObj ? { ...o, id: remoteId } : o), activities };
+      }),
+    };
+  }
+  return changed ? next : null;
 }

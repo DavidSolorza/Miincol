@@ -18,6 +18,7 @@ const GLOBAL_YEAR_KEY = 'misincol_global_ministerial_year';
 export class GeneralInfoService {
   readonly activeGlobalYear = signal<number>(getStoredGlobalYear(GLOBAL_YEAR_KEY));
   readonly currentInfo = signal<TeamGeneralInfo>(this.createInitialInfo());
+  private syncTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     const refresh = () => this.refreshDynamicBudget();
@@ -60,14 +61,9 @@ export class GeneralInfoService {
     let initial: TeamGeneralInfo;
     try {
       const saved = localStorage.getItem(key);
-      if (saved) {
-        initial = JSON.parse(saved) as TeamGeneralInfo;
-        if (!initial.annualMetricsHistory) initial.annualMetricsHistory = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers).annualMetricsHistory;
-        if (!initial.teamData?.year) initial.teamData.year = this.activeGlobalYear();
-      } else {
-        initial = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers);
-        initial.teamData.year = this.activeGlobalYear();
-      }
+      initial = saved ? (JSON.parse(saved) as TeamGeneralInfo) : createDefaultGeneralInfo(teamId, teamName, leader, teamMembers);
+      if (!initial.annualMetricsHistory) initial.annualMetricsHistory = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers).annualMetricsHistory;
+      if (!initial.teamData?.year) initial.teamData.year = this.activeGlobalYear();
     } catch {
       initial = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers);
       initial.teamData.year = this.activeGlobalYear();
@@ -76,8 +72,8 @@ export class GeneralInfoService {
     this.currentInfo.set(initial);
     this.persist(teamId, initial);
     fetchRemoteGeneralInfo(teamId, this.activeGlobalYear()).then((r) => {
-      if (r && this.currentInfo().teamId === teamId) {
-        this.updateAndPersist({ ...r, budgetBreakdown: computePillarBudgetsFromPlans(teamId) });
+      if (r && this.currentInfo().teamId === teamId && !this.syncTimer) {
+        this.updateAndPersist({ ...r, budgetBreakdown: computePillarBudgetsFromPlans(teamId) }, false);
       }
     }).catch(() => {});
   }
@@ -136,10 +132,14 @@ export class GeneralInfoService {
     syncGeneralInfoToBackend(cur).catch(() => {});
   }
 
-  private updateAndPersist(partial: Partial<TeamGeneralInfo>): void {
+  private updateAndPersist(partial: Partial<TeamGeneralInfo>, syncRemote = true): void {
     this.currentInfo.update((prev) => {
       const next = { ...prev, ...partial, updatedAt: new Date().toISOString() };
       this.persist(prev.teamId, next);
+      if (syncRemote) {
+        if (this.syncTimer) clearTimeout(this.syncTimer);
+        this.syncTimer = setTimeout(() => { this.syncTimer = null; syncGeneralInfoToBackend(this.currentInfo()).catch(() => {}); }, 600);
+      }
       return next;
     });
   }

@@ -10,7 +10,7 @@ import { logPlanAudit, logActivityUpdateAudit } from './planAuditHelper';
 import { cleanPlansForNewYear } from './planCycleReset';
 import { serviceBus } from '../../../core/bus';
 import { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
-import { queueActivityMutation, queueObjectiveMutation } from './plan-outbox.helper';
+import { queueActivityMutation, queueObjectiveMutation, applyMappedEntityId } from './plan-outbox.helper';
 import { fetchRemotePlansForTeam } from './plan-remote-sync.helper';
 
 @Injectable({ providedIn: 'root' })
@@ -39,6 +39,10 @@ export class PlanService {
           }
         }).catch(() => {});
       }
+    });
+    serviceBus.subscribe('offline:entity_id_mapped', ({ entityType, localId, remoteId }) => {
+      const remapped = applyMappedEntityId(this.allPlans(), entityType, localId, remoteId);
+      if (remapped) this.applyRemotePlans(remapped);
     });
   }
 

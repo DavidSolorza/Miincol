@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { applyAddActivity, applyUpdateActivity } from './planActivityActions';
 import { INITIAL_PLANS_BY_PHASE } from './mockPlanData';
-import { queueActivityMutation } from './plan-outbox.helper';
+import { queueActivityMutation, applyMappedEntityId } from './plan-outbox.helper';
 import { fetchRemotePlansForTeam } from './plan-remote-sync.helper';
 import { httpClient } from '../../../core/http/httpClient';
 
@@ -54,5 +54,8 @@ describe('Auditoría de Guardado de Actividades', () => {
     const syncedAct = synced?.['investigacion'].objectives[0].activities[0];
     expect(syncedAct?.totalBudget).toBe(24000);
     expect(syncedAct?.monthlyBudget?.[1]).toBe(5000);
+
+    const mapped = applyMappedEntityId(synced!, 'activity', 'act-1', 'server-uuid-99');
+    expect(mapped?.['investigacion'].objectives[0].activities[0].id).toBe('server-uuid-99');
   });
 });
