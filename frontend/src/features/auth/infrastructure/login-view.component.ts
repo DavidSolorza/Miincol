@@ -102,17 +102,18 @@ export class LoginViewComponent implements OnInit, OnDestroy {
         const tok = res.accessToken || res.token;
         if (tok && typeof localStorage !== 'undefined') localStorage.setItem('misincol_auth_token', tok);
 
-        if (res.view === 'ADMIN_DASHBOARD') {
+        if (res.user?.role === 'ROLE_ADMINISTRADORA') { this.administradoraSuccess.emit(res.user?.fullName || 'Administradora'); this.loading.set(false); return; }
+        if (res.user?.role === 'ROLE_DIRECTOR_GENERAL') { this.directorGeneralSuccess.emit(); this.loading.set(false); return; }
+        if (res.view === 'ADMIN_DASHBOARD' || res.user?.role === 'ROLE_NACIONAL') {
           const matched = res.user?.teamId ? this.allTeams.find((t) => t.id === res.user?.teamId || t.slug === res.user?.teamId) : undefined;
           this.adminSuccess.emit(matched); this.loading.set(false); return;
         }
-        if (res.view === 'TEAM_VIEW') {
+        if (res.view === 'TEAM_VIEW' || res.user) {
           const teamId = res.user?.teamId || 'team-pastos', cleanUser = identifier.toLowerCase();
           const matched = this.allTeams.find((t) => t.id === teamId || t.slug === teamId) ||
             this.allTeams.find((t) => t.leaderEmail?.toLowerCase() === cleanUser) ||
             this.allTeams[0] || buildFallbackTeam(teamId, res.user, identifier);
-          if (res.user?.role === 'ROLE_ADMINISTRADORA') this.administradoraSuccess.emit(res.user?.fullName || 'Administradora');
-          else if (res.user?.role === 'ROLE_USUARIO') this.memberSuccess.emit({ team: matched, memberName: res.user?.fullName || identifier });
+          if (res.user?.role === 'ROLE_USUARIO') this.memberSuccess.emit({ team: matched, memberName: res.user?.fullName || identifier });
           else this.teamSuccess.emit({ team: matched, isNationalAdmin: false });
           this.loading.set(false); return;
         }

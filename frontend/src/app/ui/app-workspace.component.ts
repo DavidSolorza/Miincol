@@ -113,12 +113,17 @@ export class AppWorkspaceComponent {
   readonly shouldShowSidebar = computed(() => !this.isSuperAdmin() || (this.sessionSvc.activeView() !== 'superadmin' && this.sessionSvc.activeView() !== 'security' && this.sessionSvc.activeView() !== 'audit'));
   readonly whatsappUrl = computed(() => null);
 
+  private lastLoadedTeamId = '';
+
   constructor() {
     effect(() => {
       const team = this.activeTeam();
       const summary = this.activeTeamSummary();
-      this.planService.loadTeamPlans(team.id, summary);
-      if (summary?.currentPhaseId) this.planService.switchPhase(summary.currentPhaseId);
+      if (team.id !== this.lastLoadedTeamId) {
+        this.lastLoadedTeamId = team.id;
+        this.planService.loadTeamPlans(team.id, summary);
+        if (summary?.currentPhaseId) this.planService.switchPhase(summary.currentPhaseId);
+      }
     });
   }
 

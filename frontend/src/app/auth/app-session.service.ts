@@ -70,6 +70,7 @@ export class AppSessionService {
     if (teamContext?.id) this.activeTeamId.set(teamContext.id);
     this.activeView.set('superadmin');
     this.isAdminPreview.set(false);
+    serviceBus.publish('auth:login', { role: 'admin', teamId: teamContext?.id });
     this.toastService.toast.success(
       teamContext ? `Bienvenido ${teamContext.leader} (Acceso Nacional)` : 'Sesión iniciada como Coordinador de Equipos',
       'Bienvenido'
@@ -106,9 +107,8 @@ export class AppSessionService {
       isNationalAdmin ? 'Coordinador de equipos' : 'Líder equipo',
       `Inicio de sesión territorial de ${team.leader}${isNationalAdmin ? ' (Rol Nacional)' : ''}`
     );
-    this.activeTeamId.set(team.id);
-    this.activeView.set('general');
-    this.isAdminPreview.set(false);
+    this.activeTeamId.set(team.id); this.activeView.set('general'); this.isAdminPreview.set(false);
+    serviceBus.publish('auth:login', { role: isNationalAdmin ? 'admin' : 'team', teamId: team.id });
     this.toastService.toast.success(
       isNationalAdmin ? `Bienvenido ${team.leader} (Misión ${team.name} • Rol Nacional)` : `Bienvenido equipo ${team.name}`,
       'Sesión Iniciada'
@@ -121,9 +121,8 @@ export class AppSessionService {
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
     recordLoginAudit(team.id, team.name, memberName, 'Usuario equipo', `Inicio de sesión de usuario de campo en ${team.name}`);
-    this.activeTeamId.set(team.id);
-    this.activeView.set('general');
-    this.isAdminPreview.set(false);
+    this.activeTeamId.set(team.id); this.activeView.set('general'); this.isAdminPreview.set(false);
+    serviceBus.publish('auth:login', { role: 'team', teamId: team.id });
     this.toastService.toast.success(`Bienvenido(a) ${memberName} (Usuario de Equipo)`, 'Sesión Iniciada');
   }
 

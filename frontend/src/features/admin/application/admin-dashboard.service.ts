@@ -7,6 +7,8 @@ import { SecurityUsersService } from '../../security/application/security-users.
 import { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
 import { syncTeamCreatedToBackend, syncTeamUpdatedToBackend, syncTeamDeletedToBackend } from './admin-teams-sync.helper';
 import { mergeBackendTeams, sanitizeLoadedStorageTeams } from './admin-teams-deduplication.helper';
+import { enrichTeamsWithRemoteActivities } from './admin-remote-metrics.helper';
+import type { RemoteObjective, RemoteActivity } from '../../plans/application/plan-remote-sync.helper';
 import { httpClient } from '../../../core/http/httpClient';
 import { INITIAL_NATIONAL_TEAMS } from './initialTeams';
 import { serviceBus } from '../../../core/bus';
@@ -53,11 +55,15 @@ export class AdminDashboardService {
   public async syncFromBackend(): Promise<void> {
     if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return;
     try {
-      const teams = await httpClient.get<TeamSupervisionSummary[]>('/teams');
+      const [teams, objs, acts] = await Promise.all([
+        httpClient.get<TeamSupervisionSummary[]>('/teams'),
+        httpClient.get<RemoteObjective[]>('/objectives').catch(() => [] as RemoteObjective[]),
+        httpClient.get<RemoteActivity[]>('/activities').catch(() => [] as RemoteActivity[]),
+      ]);
       if (Array.isArray(teams)) {
         const pending = this.outbox ? await this.outbox.getPendingEntityIds('team') : new Set<string>();
         const merged = mergeBackendTeams(teams, this.allTeams(), pending);
-        this.allTeams.set(merged);
+        this.allTeams.set(enrichTeamsWithRemoteActivities(merged, objs || [], acts || []));
       }
     } catch { /* Usar estado local si el backend no responde */ }
   }
