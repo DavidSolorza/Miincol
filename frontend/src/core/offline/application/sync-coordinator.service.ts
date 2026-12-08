@@ -21,9 +21,14 @@ export class SyncCoordinatorService {
   private initAutoSync(): void {
     if (typeof window === 'undefined') return;
 
+    this.outbox.requeueFailedMutations?.().then((n) => {
+      if (n > 0 && this.network.isOnline()) this.syncNow().catch(() => {});
+    }).catch(() => {});
+
     window.addEventListener('online', async () => {
       const reachable = await this.network.checkServerHealth();
       if (reachable) {
+        await this.outbox.requeueFailedMutations?.();
         this.syncNow().catch(() => {});
       }
     });

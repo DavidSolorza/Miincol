@@ -103,5 +103,22 @@ export class OutboxQueueService {
       if (changed) await this.db.put('outbox', m);
     }
   }
+
+  async requeueFailedMutations(): Promise<number> {
+    try {
+      const all = await this.db.getAll<OutboxMutation>('outbox');
+      let count = 0;
+      for (const m of all) {
+        if ((m.status === 'failed' || m.status === 'dead_letter') && m.action !== 'DELETE') {
+          m.status = 'pending';
+          m.attempts = 0;
+          await this.db.put('outbox', m);
+          count++;
+        }
+      }
+      if (count > 0) await this.refreshPendingCount();
+      return count;
+    } catch { return 0; }
+  }
 }
 

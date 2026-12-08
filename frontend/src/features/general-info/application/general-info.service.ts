@@ -8,7 +8,7 @@ import { archiveYearCycle, backupPdmPlansSnapshot } from '../domain/general-info
 import { createCleanCycleState } from '../domain/general-info-reset.helper';
 import { syncGlobalMinisterialYear, getStoredGlobalYear } from '../domain/general-info-year.helper';
 import { computePillarBudgetsFromPlans } from '../domain/general-pillar-budget.helper';
-import { syncGeneralInfoToBackend, fetchRemoteGeneralInfo } from './general-info-sync.helper';
+import { syncGeneralInfoToBackend, fetchRemoteGeneralInfo, resyncAndMergeGeneralInfo } from './general-info-sync.helper';
 import { serviceBus } from '../../../core/bus';
 
 const STORAGE_PREFIX = 'misincol_general_info_v3_';
@@ -40,11 +40,7 @@ export class GeneralInfoService {
     });
   }
 
-  private createInitialInfo(): TeamGeneralInfo {
-    const info = createDefaultGeneralInfo('nacional');
-    info.teamData.year = this.activeGlobalYear();
-    return info;
-  }
+  private createInitialInfo(): TeamGeneralInfo { const info = createDefaultGeneralInfo('nacional'); info.teamData.year = this.activeGlobalYear(); return info; }
 
   readonly totalBudget = computed(() => {
     const b = this.currentInfo().budgetBreakdown;
@@ -71,9 +67,12 @@ export class GeneralInfoService {
     initial.budgetBreakdown = dynamicBudget;
     this.currentInfo.set(initial);
     this.persist(teamId, initial);
+    const hasLocal = typeof localStorage !== 'undefined' && !!localStorage.getItem(key);
+    resyncAndMergeGeneralInfo(teamId, initial, hasLocal, null);
     fetchRemoteGeneralInfo(teamId, this.activeGlobalYear()).then((r) => {
       if (r && this.currentInfo().teamId === teamId && !this.syncTimer) {
-        this.updateAndPersist({ ...r, budgetBreakdown: computePillarBudgetsFromPlans(teamId) }, false);
+        const merged = resyncAndMergeGeneralInfo(teamId, this.currentInfo(), hasLocal, r);
+        if (merged) this.updateAndPersist({ ...merged, budgetBreakdown: computePillarBudgetsFromPlans(teamId) }, false);
       }
     }).catch(() => {});
   }
@@ -144,7 +143,5 @@ export class GeneralInfoService {
     });
   }
 
-  private persist(teamId: string, info: TeamGeneralInfo): void {
-    try { localStorage.setItem(`${STORAGE_PREFIX}${teamId}`, JSON.stringify(info)); } catch { /* ignore */ }
-  }
+  private persist(teamId: string, info: TeamGeneralInfo): void { try { localStorage.setItem(`${STORAGE_PREFIX}${teamId}`, JSON.stringify(info)); } catch { /* ignore */ } }
 }

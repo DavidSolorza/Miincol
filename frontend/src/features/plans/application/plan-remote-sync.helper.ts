@@ -1,5 +1,6 @@
-import type { PhasePlan, Objective, Activity, PhaseType, EssentialArea, ActivityState } from '../domain/plan.types';
+import type { PhasePlan, Activity, EssentialArea, ActivityState } from '../domain/plan.types';
 import { httpClient } from '../../../core/http/httpClient';
+import { mergeRemoteWithLocalPlans } from './plan-local-recovery.helper';
 
 export interface RemoteObjective {
   id: string;
@@ -133,7 +134,7 @@ export async function fetchRemotePlansForTeam(
       }
     }
 
-    return cloned;
+    return mergeRemoteWithLocalPlans(cloned, basePlans);
   } catch (err) {
     console.warn('[PlanRemoteSync] No fue posible sincronizar planes remotos:', err);
     return null;

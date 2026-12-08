@@ -12,6 +12,7 @@ import { serviceBus } from '../../../core/bus';
 import { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
 import { queueActivityMutation, queueObjectiveMutation, applyMappedEntityId } from './plan-outbox.helper';
 import { fetchRemotePlansForTeam } from './plan-remote-sync.helper';
+import { resyncLocalPlansFromMachine } from './plan-local-recovery.helper';
 
 @Injectable({ providedIn: 'root' })
 export class PlanService {
@@ -57,6 +58,7 @@ export class PlanService {
     if (teamData?.totalBudget !== undefined) this.teamTotalBudget.set(Number(teamData.totalBudget) || 0);
     const initial = getPlansForTeam(teamId, teamData);
     this.allPlans.set(initial);
+    resyncLocalPlansFromMachine(teamId, this.activePhaseId(), initial, this.outbox).catch(() => {});
 
     fetchRemotePlansForTeam(teamId, initial).then((remote) => {
       if (remote && this.activeTeamId() === teamId && this.outbox.pendingCount() === 0) {

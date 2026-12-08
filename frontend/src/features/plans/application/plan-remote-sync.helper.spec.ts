@@ -22,6 +22,7 @@ describe('fetchRemotePlansForTeam', () => {
     });
 
     const base = JSON.parse(JSON.stringify(INITIAL_PLANS_BY_PHASE));
+    base['investigacion'].objectives = [];
     const result = await fetchRemotePlansForTeam('team-pastos', base);
     expect(result?.['investigacion'].objectives[0].activities).toHaveLength(1);
     expect(result?.['investigacion'].objectives[0].activities[0].description).toBe('Visita pastoral');

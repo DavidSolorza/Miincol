@@ -123,3 +123,21 @@ export async function fetchRemoteGeneralInfo(
     return null;
   }
 }
+
+export function resyncAndMergeGeneralInfo(
+  teamId: string,
+  localInfo: TeamGeneralInfo,
+  hasLocalSaved: boolean,
+  remote: Partial<TeamGeneralInfo> | null
+): Partial<TeamGeneralInfo> | null {
+  const giFlag = `misincol_gi_resync_v2_${teamId}`;
+  if (hasLocalSaved && typeof localStorage !== 'undefined' && !localStorage.getItem(giFlag) && localStorage.getItem('misincol_auth_token')) {
+    syncGeneralInfoToBackend(localInfo).then(() => { try { localStorage.setItem(giFlag, '1'); } catch { /* ignore */ } }).catch(() => {});
+  }
+  if (!remote) return null;
+  return {
+    fieldMetrics: { ...localInfo.fieldMetrics, ...remote.fieldMetrics },
+    churchDevelopment: { ...localInfo.churchDevelopment, ...remote.churchDevelopment, secondGenChurchesCount: localInfo.churchDevelopment.secondGenChurchesCount, thirdGenChurchesCount: localInfo.churchDevelopment.thirdGenChurchesCount },
+    ministerialTraining: { ...localInfo.ministerialTraining, ...remote.ministerialTraining, otherAreasTrainingCount: localInfo.ministerialTraining.otherAreasTrainingCount, pastoralPracticalTrainingCount: localInfo.ministerialTraining.pastoralPracticalTrainingCount, biblicalTrainingCount: localInfo.ministerialTraining.biblicalTrainingCount, newChurchesPlantingTrainingCount: localInfo.ministerialTraining.newChurchesPlantingTrainingCount },
+  };
+}
