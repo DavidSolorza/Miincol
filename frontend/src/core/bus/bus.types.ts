@@ -50,6 +50,7 @@ export interface AppEventMap {
   'network:status': { isOnline: boolean; effectiveType?: string };
   'offline:sync_reconcile': { timestamp: string; syncedCount: number };
   'offline:entity_id_mapped': { entityType: string; localId: string; remoteId: string };
+  'outbox:enqueued': { entityType: string; entityId: string };
   'sync:status': { isSyncing: boolean; message?: string };
   'cycle:year_changed': { teamId: string; closingYear: number; nextYear: number };
 }

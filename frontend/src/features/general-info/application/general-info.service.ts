@@ -1,4 +1,5 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
 import type {
   TeamGeneralInfo, TeamMemberContact, GeneralTeamData, FieldMinistryMetrics,
   MinisterialTrainingMetrics, ChurchDevelopmentMetrics, PillarBudgetBreakdown,
@@ -16,6 +17,7 @@ const GLOBAL_YEAR_KEY = 'misincol_global_ministerial_year';
 
 @Injectable({ providedIn: 'root' })
 export class GeneralInfoService {
+  private readonly outbox = inject(OutboxQueueService, { optional: true });
   readonly activeGlobalYear = signal<number>(getStoredGlobalYear(GLOBAL_YEAR_KEY));
   readonly currentInfo = signal<TeamGeneralInfo>(this.createInitialInfo());
   private syncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -128,7 +130,7 @@ export class GeneralInfoService {
   saveCurrentInfo(): void {
     const cur = this.currentInfo();
     this.persist(cur.teamId, cur);
-    syncGeneralInfoToBackend(cur).catch(() => {});
+    syncGeneralInfoToBackend(cur, this.outbox || undefined).catch(() => {});
   }
 
   private updateAndPersist(partial: Partial<TeamGeneralInfo>, syncRemote = true): void {
@@ -137,7 +139,7 @@ export class GeneralInfoService {
       this.persist(prev.teamId, next);
       if (syncRemote) {
         if (this.syncTimer) clearTimeout(this.syncTimer);
-        this.syncTimer = setTimeout(() => { this.syncTimer = null; syncGeneralInfoToBackend(this.currentInfo()).catch(() => {}); }, 600);
+        this.syncTimer = setTimeout(() => { this.syncTimer = null; syncGeneralInfoToBackend(this.currentInfo(), this.outbox || undefined).catch(() => {}); }, 600);
       }
       return next;
     });

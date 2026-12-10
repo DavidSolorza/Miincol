@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { IndexedDbService } from '../infrastructure/indexed-db.service';
 import type { OutboxMutation } from '../domain/offline.types';
+import { serviceBus } from '../../bus';
 
 @Injectable({ providedIn: 'root' })
 export class OutboxQueueService {
@@ -34,6 +35,7 @@ export class OutboxQueueService {
 
     await this.db.put('outbox', mutation);
     await this.refreshPendingCount();
+    serviceBus.publish('outbox:enqueued', { entityType: data.entityType, entityId: data.entityId });
     return mutation;
   }
 

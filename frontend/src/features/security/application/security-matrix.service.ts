@@ -4,6 +4,7 @@ import { DEFAULT_ROLE_PERMISSIONS_MATRIX } from './securityDefaults';
 import { getRolePermissionConstraint, normalizeRolePermissions } from '../domain/security-constraints.helper';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { serviceBus } from '../../../core/bus';
+import { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
 import { httpClient } from '../../../core/http/httpClient';
 
 const STORAGE_KEY = 'misincol_security_matrix_v1';
@@ -11,6 +12,7 @@ const STORAGE_KEY = 'misincol_security_matrix_v1';
 @Injectable({ providedIn: 'root' })
 export class SecurityMatrixService {
   private readonly toast = inject(ToastService);
+  private readonly outbox = inject(OutboxQueueService, { optional: true });
   readonly matrix = signal<RolePermissionsMatrix>(this.loadMatrix());
   readonly isSaving = signal<boolean>(false);
 
@@ -88,7 +90,16 @@ export class SecurityMatrixService {
       this.toast.toast.success('Matriz guardada con éxito en el servidor y almacenamiento local', 'Seguridad');
       return true;
     } catch (err: any) {
-      this.toast.toast.warning('Guardado localmente. (Servidor no disponible: ' + (err.message || 'error') + ')', 'Aviso');
+      const normalized = normalizeRolePermissions(this.matrix());
+      this.outbox?.enqueue({
+        entityType: 'user',
+        entityId: 'security-matrix',
+        action: 'UPDATE',
+        endpoint: '/security/matrix',
+        method: 'PUT',
+        payload: { matrix: normalized },
+      }).catch(() => {});
+      this.toast.toast.warning('Guardado localmente. Se sincronizará al volver la conexión.', 'Aviso');
       return false;
     } finally {
       this.isSaving.set(false);

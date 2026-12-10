@@ -1,5 +1,6 @@
 import type { TeamGeneralInfo } from '../domain/general-info.types';
 import { httpClient } from '../../../core/http/httpClient';
+import type { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
 
 export interface RemoteFieldReport {
   id: string;
@@ -21,7 +22,7 @@ export interface RemoteFieldReport {
   ministerialTrainingCount?: number;
 }
 
-export async function syncGeneralInfoToBackend(info: TeamGeneralInfo): Promise<void> {
+export async function syncGeneralInfoToBackend(info: TeamGeneralInfo, outbox?: OutboxQueueService): Promise<void> {
   const token = typeof localStorage !== 'undefined' ? localStorage.getItem('misincol_auth_token') : null;
   if (!token) return;
 
@@ -58,7 +59,10 @@ export async function syncGeneralInfoToBackend(info: TeamGeneralInfo): Promise<v
       await httpClient.post('/reports', reportPayload);
     }
   } catch (err) {
-    console.warn('[GeneralInfoSync] Advertencia sincronizando informe de campo:', err);
+    if (outbox) {
+      await outbox.enqueue({ entityType: 'report', entityId: `${teamId}-${year}`, action: 'CREATE', endpoint: '/reports', method: 'POST', payload: reportPayload }).catch(() => {});
+    }
+    console.warn('[GeneralInfoSync] Encolado offline para sincronización:', err);
   }
 
   try {

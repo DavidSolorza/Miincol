@@ -13,6 +13,7 @@ export class SyncCoordinatorService {
 
   readonly isSyncing = signal<boolean>(false);
   readonly lastSyncAt = signal<string | null>(null);
+  private syncQueuedDuringRun = false;
 
   constructor() {
     this.initAutoSync();
@@ -33,11 +34,13 @@ export class SyncCoordinatorService {
       }
     });
 
-    serviceBus.subscribe('pdm:plan_persisted', () => {
-      if (this.network.isOnline() && !this.isSyncing()) {
-        setTimeout(() => this.syncNow().catch(() => {}), 150);
-      }
-    });
+    const scheduleSync = () => {
+      if (!this.network.isOnline()) return;
+      if (this.isSyncing()) { this.syncQueuedDuringRun = true; return; }
+      setTimeout(() => this.syncNow().catch(() => {}), 150);
+    };
+    serviceBus.subscribe('pdm:plan_persisted', scheduleSync);
+    serviceBus.subscribe('outbox:enqueued', scheduleSync);
 
     window.addEventListener('focus', () => this.triggerLivePull());
     document.addEventListener('visibilitychange', () => {
@@ -95,6 +98,10 @@ export class SyncCoordinatorService {
       });
     } finally {
       this.isSyncing.set(false);
+      if (this.syncQueuedDuringRun && this.network.isOnline()) {
+        this.syncQueuedDuringRun = false;
+        setTimeout(() => this.syncNow().catch(() => {}), 100);
+      }
     }
     return syncedCount;
   }
@@ -106,38 +113,21 @@ export class SyncCoordinatorService {
         const res = await httpClient.post<{ id?: string }>(mutation.endpoint, mutation.payload);
         if (mutation.action === 'CREATE' && res?.id && res.id !== mutation.entityId) {
           await this.outbox.remapEntityId?.(mutation.entityId, res.id);
-          serviceBus.publish('offline:entity_id_mapped', {
-            entityType: mutation.entityType,
-            localId: mutation.entityId,
-            remoteId: res.id,
-          });
+          serviceBus.publish('offline:entity_id_mapped', { entityType: mutation.entityType, localId: mutation.entityId, remoteId: res.id });
         }
-      } else if (mutation.method === 'PATCH') {
-        await httpClient.patch(mutation.endpoint, mutation.payload);
-      } else if (mutation.method === 'PUT') {
-        await httpClient.put(mutation.endpoint, mutation.payload);
-      } else if (mutation.method === 'DELETE') {
-        await httpClient.delete(mutation.endpoint);
-      }
+      } else if (mutation.method === 'PATCH') await httpClient.patch(mutation.endpoint, mutation.payload);
+      else if (mutation.method === 'PUT') await httpClient.put(mutation.endpoint, mutation.payload);
+      else if (mutation.method === 'DELETE') await httpClient.delete(mutation.endpoint);
       await this.outbox.markSuccess(mutation.id);
       return 'SUCCESS';
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error de sincronización';
       const statusCode = (err as Record<string, unknown>)?.statusCode || (err as Record<string, unknown>)?.status;
       const isPermanent = typeof statusCode === 'number' && statusCode >= 400 && statusCode < 500 && statusCode !== 408 && statusCode !== 429;
-      AppLogger.logOperationalError(
-        'Sincronización Outbox',
-        message,
-        'Verificar conectividad o datos de la entidad en outbox',
-        { mutationId: mutation.id, endpoint: mutation.endpoint, method: mutation.method }
-      );
+      AppLogger.logOperationalError('Sincronización Outbox', message, 'Verificar conectividad o datos en outbox', { mutationId: mutation.id, endpoint: mutation.endpoint });
       if (isPermanent) {
         await this.outbox.markFailed(mutation.id, message, true);
-        serviceBus.publish('ui:toast', {
-          title: 'Error al Guardar en Servidor',
-          message: `No se pudo guardar un cambio (${mutation.endpoint}): ${message}`,
-          type: 'error',
-        });
+        serviceBus.publish('ui:toast', { title: 'Error al Guardar en Servidor', message: `No se pudo guardar (${mutation.endpoint}): ${message}`, type: 'error' });
       } else {
         await this.outbox.markFailed(mutation.id, message);
       }
