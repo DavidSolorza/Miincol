@@ -29,12 +29,14 @@ export class PlanService {
     serviceBus.subscribe('pdm:phase_switch', (evt) => {
       if (evt.phaseId) this.switchPhase(evt.phaseId as PhaseType);
     });
-    const pull = () => {
-      if (this.outbox.pendingCount() > 0) return;
+    const pull = async () => {
       const teamId = this.activeTeamId();
-      if (teamId) fetchRemotePlansForTeam(teamId, this.allPlans()).then((r) => { if (r && this.activeTeamId() === teamId) this.applyRemotePlans(r); }).catch(() => {});
+      if (!teamId) return;
+      const [pActs, pObjs] = await Promise.all([this.outbox.getPendingEntityIds('activity'), this.outbox.getPendingEntityIds('objective')]);
+      if (pActs.size > 0 || pObjs.size > 0) return;
+      fetchRemotePlansForTeam(teamId, this.allPlans()).then((r) => { if (r && this.activeTeamId() === teamId) this.applyRemotePlans(r); }).catch(() => {});
     };
-    serviceBus.subscribe('offline:sync_reconcile', pull);
+    serviceBus.subscribe('offline:sync_reconcile', () => { pull(); });
     serviceBus.subscribe('auth:login', (evt) => {
       if (evt?.teamId && evt.teamId !== 'national') this.activeTeamId.set(evt.teamId);
       pull();
@@ -57,8 +59,9 @@ export class PlanService {
     const initial = getPlansForTeam(teamId, teamData);
     this.allPlans.set(initial);
 
-    fetchRemotePlansForTeam(teamId, initial).then((remote) => {
-      if (remote && this.activeTeamId() === teamId && this.outbox.pendingCount() === 0) {
+    fetchRemotePlansForTeam(teamId, initial).then(async (remote) => {
+      const [pActs, pObjs] = await Promise.all([this.outbox.getPendingEntityIds('activity'), this.outbox.getPendingEntityIds('objective')]);
+      if (remote && this.activeTeamId() === teamId && pActs.size === 0 && pObjs.size === 0) {
         this.applyRemotePlans(remote);
       }
     }).catch(() => {});
