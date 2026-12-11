@@ -10,6 +10,7 @@ import { OutboxQueueService } from '../../../core/offline/application/outbox-que
 import { httpClient } from '../../../core/http/httpClient';
 import { serviceBus } from '../../../core/bus';
 import { logSecurityAudit } from './security-users-audit.helper';
+import { markUserAsDeleted, clearDeletedUser, filterDeletedUsers } from './security-deleted-users.helper';
 
 const STORAGE_KEY = 'misincol_system_users_v1';
 const ROLE_NAMES: Record<SystemRoleId, string> = { national_director: 'Coordinador de equipos', director_general: 'Director general', administradora: 'Administradora', team_leader: 'Líder equipo', team_member: 'Usuario equipo' };
@@ -33,11 +34,11 @@ export class SecurityUsersService {
       const res = await httpClient.get<any[]>('/users');
       if (Array.isArray(res) && res.length > 0) {
         const pending = this.outbox ? await this.outbox.getPendingEntityIds('user') : new Set<string>();
-        const remote: SystemUser[] = res.map((u: any) => ({
+        const remote: SystemUser[] = filterDeletedUsers(res.map((u: any) => ({
           id: u.id || `usr-${Date.now()}`, fullName: u.fullName || u.name || 'Usuario', email: u.email?.trim().toLowerCase(),
           role: mapBackendRoleToSystem(u.role), teamId: u.teamId || undefined, teamName: u.teamName || undefined,
           territory: u.territory || (u.role === 'ROLE_NACIONAL' ? 'Nacional • Colombia' : ''), phone: u.phone || '',
-        }));
+        })));
         const current = this.users();
         const merged = remote.map((r) => {
           const loc = current.find((l) => l.id === r.id || (l.email === r.email && l.teamId === r.teamId && l.role === r.role));
@@ -75,12 +76,8 @@ export class SecurityUsersService {
   }
 
   createUser(dto: CreateSystemUserDto): SystemUser {
-    const newUser: SystemUser = {
-      id: 'usr-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-      fullName: dto.fullName.trim(), email: dto.email.trim().toLowerCase(),
-      role: dto.role, teamId: dto.teamId, teamName: dto.teamName,
-      territory: dto.territory || '', phone: dto.phone || '',
-    };
+    clearDeletedUser(dto.email, dto.teamId, dto.role);
+    const newUser: SystemUser = { id: `usr-${Date.now()}-${Math.floor(Math.random() * 1000)}`, fullName: dto.fullName.trim(), email: dto.email.trim().toLowerCase(), role: dto.role, teamId: dto.teamId, teamName: dto.teamName, territory: dto.territory || '', phone: dto.phone || '' };
     this.persist([newUser, ...this.users()]);
     this.toastSvc.toast.success(`Colaborador ${newUser.fullName} registrado`, 'Usuario Creado');
     logSecurityAudit(newUser.teamId || 'national', newUser.teamName || 'Coordinación Nacional', 'user_create', 'Usuario Registrado', `Se creó cuenta para ${newUser.fullName} (${newUser.email})`, { fieldModified: 'Nuevo Usuario', newValue: newUser.fullName });
@@ -108,9 +105,11 @@ export class SecurityUsersService {
     const prev = this.users();
     const target = prev.find((u) => u.id === userId);
     if (!target) return;
+    markUserAsDeleted(target);
     const remaining = prev.filter((u) => u.id !== userId);
     this.persist(remaining);
     this.toastSvc.toast.info(`Colaborador ${target.fullName} eliminado`, 'Usuario Removido');
+    httpClient.delete(`/users/${userId}`).catch(() => {});
     syncUserUpdateToBackend(target, {}, remaining, this.outbox || undefined);
     logSecurityAudit(target.teamId || 'national', target.teamName || 'Coordinación Nacional', 'user_delete', 'Usuario Eliminado', `Se eliminó la cuenta de ${target.fullName}`, { fieldModified: 'Usuario Eliminado', previousValue: target.fullName });
   }

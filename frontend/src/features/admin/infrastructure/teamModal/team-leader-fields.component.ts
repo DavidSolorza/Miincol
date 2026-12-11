@@ -141,7 +141,7 @@ export class TeamLeaderFieldsComponent {
     const names = list.map((m) => m.fullName.trim()).filter(Boolean);
     this.updateChange.emit({
       membersWithAccounts: list,
-      members: names.length > 0 ? names : this.formData.members,
+      members: names,
     });
   }
 }
