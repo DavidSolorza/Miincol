@@ -24,10 +24,10 @@ export interface RemoteFieldReport {
 
 export async function syncGeneralInfoToBackend(info: TeamGeneralInfo, outbox?: OutboxQueueService): Promise<void> {
   const token = typeof localStorage !== 'undefined' ? localStorage.getItem('misincol_auth_token') : null;
-  if (!token) return;
+  const teamId = String(info.teamId || '').trim();
+  if (!token || !teamId || teamId === 'nacional') return;
 
   const year = Number(info.teamData?.year) || 2026;
-  const teamId = info.teamId;
 
   const reportPayload = {
     teamId,
@@ -129,15 +129,11 @@ export async function fetchRemoteGeneralInfo(
 }
 
 export function resyncAndMergeGeneralInfo(
-  teamId: string,
+  _teamId: string,
   localInfo: TeamGeneralInfo,
-  hasLocalSaved: boolean,
+  _hasLocalSaved: boolean,
   remote: Partial<TeamGeneralInfo> | null
 ): Partial<TeamGeneralInfo> | null {
-  const giFlag = `misincol_gi_resync_v2_${teamId}`;
-  if (hasLocalSaved && typeof localStorage !== 'undefined' && !localStorage.getItem(giFlag) && localStorage.getItem('misincol_auth_token')) {
-    syncGeneralInfoToBackend(localInfo).then(() => { try { localStorage.setItem(giFlag, '1'); } catch { /* ignore */ } }).catch(() => {});
-  }
   if (!remote) return null;
   return {
     fieldMetrics: { ...localInfo.fieldMetrics, ...remote.fieldMetrics },

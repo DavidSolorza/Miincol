@@ -27,7 +27,8 @@ export function queueActivityMutation(
   const method = action === 'CREATE' ? 'POST' : action === 'UPDATE' ? 'PUT' : 'DELETE';
   const endpoint = action === 'CREATE' ? '/activities' : `/activities/${activityId}`;
 
-  const teamPrefix = teamId.startsWith('team-') ? teamId : `team-${teamId}`;
+  const cleanTeam = String(teamId || '').replace(/^team-/i, '');
+  const teamPrefix = cleanTeam ? `team-${cleanTeam}` : 'team-default';
   const objNum = data?.objectiveNumber || 1;
   const mapStatus = (st?: string) => (st === 'Iniciado' ? 'En Proceso' : (st || 'Pendiente'));
   const payload: Record<string, any> = {};
@@ -86,7 +87,8 @@ export function queueObjectiveMutation(
   phaseId: PhaseType,
   data?: Partial<Objective>
 ): void {
-  const teamPrefix = teamId.startsWith('team-') ? teamId : `team-${teamId}`;
+  const cleanTeam = String(teamId || '').replace(/^team-/i, '');
+  const teamPrefix = cleanTeam ? `team-${cleanTeam}` : 'team-default';
   const objId = data?.id || `${teamPrefix}-phase-${phaseId}-obj-${objNum}`;
   const method = action === 'CREATE' ? 'POST' : action === 'UPDATE' ? 'PUT' : 'DELETE';
   const endpoint = action === 'CREATE' ? '/objectives' : `/objectives/${objId}`;

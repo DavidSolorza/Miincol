@@ -20,6 +20,9 @@ export class OutboxQueueService {
     method: OutboxMutation['method'];
     payload: Record<string, unknown>;
   }): Promise<OutboxMutation> {
+    if (!data.endpoint || data.endpoint.endsWith('/')) {
+      throw new Error(`Endpoint inválido para Outbox: ${data.endpoint}`);
+    }
     const mutation: OutboxMutation = {
       id: `outbox-${crypto.randomUUID()}`,
       entityType: data.entityType,

@@ -19,6 +19,7 @@ function getAuthHeaders(): Record<string, string> {
 }
 
 export function syncTeamCreatedToBackend(team: TeamSupervisionSummary, dto: CreateTeamDto, outbox?: OutboxQueueService): void {
+  if (!team?.id?.trim() || !team?.name?.trim()) return;
   const leaderEmail = String(dto.leaderEmail ?? '').trim().toLowerCase() ||
     `${String(team.leader ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '')}@misincol.org`;
   const membersWithAccounts = (dto.membersWithAccounts || team.membersWithAccounts || []).map((m) => ({
@@ -59,6 +60,8 @@ export function syncTeamUpdatedToBackend(
   updates: Partial<TeamSupervisionSummary> & Partial<CreateTeamDto>,
   outbox?: OutboxQueueService
 ): void {
+  const cleanId = String(teamId || '').trim();
+  if (!cleanId) return;
   const headers = getAuthHeaders();
   const payload: Record<string, any> = {};
   for (const [k, v] of Object.entries(updates)) {
@@ -103,6 +106,7 @@ export function syncTeamUpdatedToBackend(
 }
 
 export function syncTeamDeletedToBackend(team: TeamSupervisionSummary, outbox?: OutboxQueueService): void {
+  if (!team?.id || !team.id.trim()) return;
   const headers = getAuthHeaders();
   if (outbox) {
     outbox.enqueue({ entityType: 'team', entityId: team.id, action: 'DELETE', endpoint: `/teams/${team.id}`, method: 'DELETE', payload: {} })
