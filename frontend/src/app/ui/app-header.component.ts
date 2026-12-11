@@ -55,6 +55,11 @@ import type { AuthSession } from '../auth/appSession.types';
               <span class="hidden md:inline">Historial</span>
             </button>
 
+            <button type="button" (click)="openNotesModal.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Notas y observaciones por equipo">
+              <app-icon name="file-text" className="w-3.5 h-3.5 text-[#E67324]" />
+              <span class="hidden md:inline">Notas</span>
+            </button>
+
             <button type="button" (click)="openReportModal.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Descargar informe consolidado nacional">
               <app-icon name="file-down" className="w-3.5 h-3.5 text-[#E67324]" />
               <span class="hidden sm:inline">Informe Consolidado</span>
@@ -99,6 +104,7 @@ export class AppHeaderComponent {
   readonly goToAudit = output<void>();
   readonly logout = output<void>();
   readonly openReportModal = output<void>();
+  readonly openNotesModal = output<void>();
 
   dispatchOpenCreateTeam(): void {
     window.dispatchEvent(new CustomEvent('misincol:open-create-team'));

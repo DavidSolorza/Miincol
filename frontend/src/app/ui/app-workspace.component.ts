@@ -55,7 +55,7 @@ import { MonthlyBudgetViewComponent } from '../../features/plans/infrastructure/
           [mappedTeams]="mappedTeams()" [activeTeamId]="sessionSvc.activeTeamId()" [session]="sessionSvc.session()!"
           (backToAdmin)="sessionSvc.handleBackToAdmin()" (openMobileSidebar)="isMobileSidebarOpen.set(true)"
           (selectTeam)="onSelectTeam($event)" (goToSuperAdmin)="onGoToSuperAdmin()" (goToSecurity)="onGoToSecurity()"
-          (goToAudit)="onGoToAudit()" (logout)="sessionSvc.handleLogout()" (openReportModal)="isReportModalOpen.set(true)"
+          (goToAudit)="onGoToAudit()" (logout)="sessionSvc.handleLogout()" (openReportModal)="isReportModalOpen.set(true)" (openNotesModal)="isNotesModalOpen.set(true)"
         />
 
         <main [class]="'flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 ' + (sessionSvc.activeView() === 'superadmin' ? 'flex flex-col min-h-0 max-w-[1680px] py-2 sm:py-2.5' : (sessionSvc.activeView() === 'security' || sessionSvc.activeView() === 'audit' ? 'max-w-[1680px] py-2.5 sm:py-3 pb-24' : 'max-w-[1600px] py-3.5 sm:py-4 pb-16'))">

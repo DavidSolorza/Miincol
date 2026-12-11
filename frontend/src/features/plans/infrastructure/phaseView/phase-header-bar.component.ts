@@ -1,6 +1,7 @@
-import { Component, ChangeDetectionStrategy, input, output, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, inject, signal } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
+import { SyncCoordinatorService } from '../../../../core/offline/application/sync-coordinator.service';
 
 @Component({
   selector: 'app-phase-header-bar',
@@ -30,11 +31,13 @@ import { ToastService } from '../../../../shared/components/toast/toast.service'
         @if (canEdit()) {
           <button
             type="button"
-            (click)="handleReset()"
-            class="w-8 h-8 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 border border-transparent hover:border-stone-200 flex items-center justify-center transition cursor-pointer"
-            title="Restablecer datos originales"
+            (click)="handleSave()"
+            [disabled]="saving()"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#8B251E] hover:bg-[#721F19] text-white transition-all cursor-pointer active:scale-95 shadow-2xs disabled:opacity-60 font-['Outfit']"
+            title="Guardar y sincronizar cambios de la fase"
           >
-            <app-icon name="rotate-ccw" className="w-4.5 h-4.5" />
+            <app-icon name="check" className="w-3.5 h-3.5 text-white" />
+            <span>{{ saving() ? 'Guardando...' : 'Guardar' }}</span>
           </button>
 
           @if (!hasMaxObjectives()) {
@@ -55,29 +58,28 @@ import { ToastService } from '../../../../shared/components/toast/toast.service'
 })
 export class PhaseHeaderBarComponent {
   private readonly toastService = inject(ToastService);
+  private readonly syncCoordinator = inject(SyncCoordinatorService, { optional: true });
+  readonly saving = signal(false);
 
   readonly phaseName = input.required<string>();
   readonly objectivesCount = input.required<number>();
   readonly hasMaxObjectives = input.required<boolean>();
   readonly canEdit = input<boolean>(true);
 
-  readonly toggleMobileMenu = output<void>(); // Emite para abrir el menú lateral en pantallas móviles
-  readonly resetToDefaults = output<void>(); // Emite para restaurar las actividades predeterminadas de la fase
-  readonly openCreateObjective = output<void>(); // Emite para abrir el modal de creación de objetivo
+  readonly toggleMobileMenu = output<void>();
+  readonly resetToDefaults = output<void>();
+  readonly openCreateObjective = output<void>();
 
-  // Pide confirmación al usuario antes de restablecer los datos originales de prueba
-  handleReset(): void {
-    this.toastService.confirmAction({
-      title: '¿Restablecer Actividades de Prueba?',
-      message: '¿Deseas restablecer las actividades de esta fase a sus valores originales de prueba?',
-      confirmLabel: 'Restablecer',
-      cancelLabel: 'Cancelar',
-      type: 'warning',
-      onConfirm: () => {
-        this.resetToDefaults.emit();
-        this.toastService.toast.info('Actividades restablecidas a valores originales', 'Datos Iniciales');
-      },
-    });
+  async handleSave(): Promise<void> {
+    this.saving.set(true);
+    try {
+      await this.syncCoordinator?.syncNow();
+      this.toastService.toast.success(`Cambios de ${this.phaseName()} guardados y sincronizados`, 'Guardado');
+    } catch {
+      this.toastService.toast.info('Cambios guardados localmente. Se sincronizarán al recuperar conexión.', 'Guardado Local');
+    } finally {
+      this.saving.set(false);
+    }
   }
 }
 

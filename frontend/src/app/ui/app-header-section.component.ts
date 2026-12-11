@@ -47,6 +47,7 @@ import type { AuthSession } from '../auth/appSession.types';
           (goToAudit)="goToAudit.emit()"
           (logout)="logout.emit()"
           (openReportModal)="openReportModal.emit()"
+          (openNotesModal)="openNotesModal.emit()"
         />
       }
     </div>
@@ -71,5 +72,6 @@ export class AppHeaderSectionComponent {
   readonly goToAudit = output<void>();
   readonly logout = output<void>();
   readonly openReportModal = output<void>();
+  readonly openNotesModal = output<void>();
 }
 
