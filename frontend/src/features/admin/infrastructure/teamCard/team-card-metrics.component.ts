@@ -14,64 +14,51 @@ export interface StageWorkSummary {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-2.5 pt-2 border-t border-stone-100 text-left">
-      <!-- Avance de Plan -->
-      <div>
-        <div class="flex items-center justify-between text-xs mb-1">
-          <span class="text-[10px] font-black uppercase tracking-wider text-stone-500 font-['Outfit']">Avance de Plan</span>
-          <span class="text-xs font-black text-stone-900 font-['Outfit']">
-            {{ team.progressPercentage }}%
-            <span class="text-[10px] font-semibold text-stone-400 ml-1">({{ team.completedActivities }}/{{ team.totalActivities }})</span>
-          </span>
-        </div>
-        <div class="w-full bg-stone-100 rounded-full h-2 overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-500" [style.width.%]="team.progressPercentage" [style.backgroundColor]="themeColor"></div>
-        </div>
-      </div>
-
-      <!-- Números Clave de Actividades -->
+      <!-- Resumen Numérico de Actividades -->
       <div class="grid grid-cols-4 gap-1.5 text-center">
-        <div class="rounded-lg bg-stone-50 border border-stone-200/70 py-1 px-1">
+        <div class="rounded-xl bg-stone-50 border border-stone-200/70 py-1.5 px-1">
           <div class="text-xs font-black text-stone-900 leading-tight">{{ team.totalActivities }}</div>
           <div class="text-[9px] font-bold text-stone-400 uppercase">Total</div>
         </div>
-        <div class="rounded-lg bg-emerald-50/70 border border-emerald-200/70 py-1 px-1">
+        <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/70 py-1.5 px-1">
           <div class="text-xs font-black text-emerald-700 leading-tight">{{ team.completedActivities }}</div>
           <div class="text-[9px] font-bold text-emerald-600 uppercase">Listas</div>
         </div>
-        <div class="rounded-lg bg-amber-50/70 border border-amber-200/70 py-1 px-1">
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200/70 py-1.5 px-1">
           <div class="text-xs font-black text-amber-700 leading-tight">{{ team.inProgressActivities }}</div>
           <div class="text-[9px] font-bold text-amber-600 uppercase">Curso</div>
         </div>
-        <div class="rounded-lg bg-stone-50 border border-stone-200/70 py-1 px-1">
+        <div class="rounded-xl bg-stone-50 border border-stone-200/70 py-1.5 px-1">
           <div class="text-xs font-black text-stone-600 leading-tight">{{ team.pendingActivities }}</div>
           <div class="text-[9px] font-bold text-stone-400 uppercase">Pend.</div>
         </div>
       </div>
 
-      <!-- Barra de Presupuesto -->
-      <div>
-        <div class="flex items-center justify-between text-xs mb-1">
-          <span class="text-[10px] font-black uppercase tracking-wider text-stone-500 font-['Outfit']">Uso Presupuesto ({{ budgetPercentage }}%)</span>
-          <span class="text-[11px] font-bold font-mono text-stone-700">{{ formattedBudget }}</span>
+      <!-- Resumen Numérico de Presupuesto (sin barras) -->
+      <div class="grid grid-cols-3 gap-1.5">
+        <div class="rounded-xl bg-stone-50 border border-stone-200/70 px-2 py-1.5 min-w-0">
+          <div class="text-[9px] font-bold text-stone-400 uppercase">Asignado</div>
+          <div class="text-[11px] font-black font-mono text-stone-900 truncate">{{ formattedBudget }}</div>
         </div>
-        <div class="w-full bg-stone-100 rounded-full h-2 overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-500" [class]="progressColorClass" [style.width.%]="budgetPercentage"></div>
+        <div class="rounded-xl bg-rose-50/60 border border-rose-200/70 px-2 py-1.5 min-w-0">
+          <div class="text-[9px] font-bold text-[#8B251E] uppercase">Usado</div>
+          <div class="text-[11px] font-black font-mono text-[#8B251E] truncate">{{ formattedExecuted }}</div>
         </div>
-        <div class="flex items-center justify-between text-[9.5px] font-mono text-stone-500 pt-1">
-          <span>Usado: <strong class="text-[#8B251E] font-bold">{{ formattedExecuted }}</strong></span>
-          <span>Lo que queda: <strong class="text-emerald-700 font-bold">{{ formattedRemaining }}</strong></span>
+        <div class="rounded-xl bg-emerald-50/60 border border-emerald-200/70 px-2 py-1.5 min-w-0">
+          <div class="text-[9px] font-bold text-emerald-700 uppercase">Disponible</div>
+          <div class="text-[11px] font-black font-mono text-emerald-700 truncate">{{ formattedRemaining }}</div>
         </div>
       </div>
 
       <!-- Lista de Etapas en Trabajo -->
-      <div class="pt-1.5 border-t border-stone-100 space-y-1">
-        <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-black uppercase tracking-wider text-stone-400">Etapas en Trabajo ({{ workingStagesSummary.length }})</span>
-        </div>
+      <div class="pt-1 border-t border-stone-100 space-y-1">
+        <span class="text-[9.5px] font-black uppercase tracking-wider text-stone-400 block">
+          Etapas en Trabajo ({{ workingStagesSummary.length }})
+        </span>
         @if (workingStagesSummary.length > 0) {
           <ul class="space-y-1 max-h-24 overflow-y-auto pr-0.5">
             @for (item of workingStagesSummary; track item.stage) {
-              <li class="flex items-center justify-between text-[10.5px] px-2 py-1 rounded-lg bg-stone-50 border border-stone-200/70">
+              <li class="flex items-center justify-between text-[10.5px] px-2.5 py-1 rounded-lg bg-stone-50 border border-stone-200/70">
                 <span class="font-bold text-stone-800 truncate">• {{ item.stage }}</span>
                 <span class="font-mono text-[10px] text-stone-600 shrink-0 ml-2">{{ item.completed }}/{{ item.total }} act.</span>
               </li>
