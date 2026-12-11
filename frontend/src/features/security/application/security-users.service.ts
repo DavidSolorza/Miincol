@@ -3,7 +3,7 @@ import type { SystemRoleId } from '../domain/security.types';
 import type { SystemUser, CreateSystemUserDto } from '../domain/security-users.types';
 import type { TeamSupervisionSummary, CreateTeamDto } from '../../admin/domain/admin.types';
 import { ToastService } from '../../../shared/components/toast/toast.service';
-import { INITIAL_SYSTEM_USERS } from './security-users.helpers';
+import { INITIAL_SYSTEM_USERS, NATIONAL_ROLES, dedupeUsersList } from './security-users.helpers';
 import { resolveTeamUsersToProvision } from './security-users-provision.helper';
 import { mapBackendRoleToSystem, syncUserCreateToBackend, syncNewUsersToBackend, syncUserRoleToBackend, syncUserUpdateToBackend } from './security-users-sync.helper';
 import { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
@@ -49,10 +49,10 @@ export class SecurityUsersService {
           return loc ? { ...loc, ...r, role: r.role || loc.role } : r;
         });
         current.forEach((loc) => {
-          const exists = merged.some((r) => r.email === loc.email && r.teamId === loc.teamId && r.role === loc.role);
-          if (!exists && (pending.has(loc.id) || merged.some((r) => r.email === loc.email))) merged.push(loc);
+          const exists = merged.some((r) => r.email === loc.email && r.role === loc.role && (NATIONAL_ROLES.has(r.role) || r.teamId === loc.teamId));
+          if (!exists && pending.has(loc.id)) merged.push(loc);
         });
-        this.persist(merged);
+        this.persist(dedupeUsersList(merged));
       }
     } catch { /* Usar respaldo de localStorage */ }
   }
@@ -61,15 +61,7 @@ export class SecurityUsersService {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       const list: SystemUser[] = stored ? JSON.parse(stored) : INITIAL_SYSTEM_USERS;
-      const seen = new Set<string>(), deduped: SystemUser[] = [];
-      list.forEach((u) => {
-        const key = u.email ? `${u.email.trim().toLowerCase()}::${u.teamId || 'national'}::${u.role}` : u.id;
-        if (seen.has(key)) return;
-        seen.add(key);
-        const isHugo = (u.teamId === 'team-pastos' || u.fullName.toLowerCase().includes('hugo')) && u.role === 'team_leader';
-        deduped.push({ ...u, role: isHugo ? ('national_director' as const) : u.role });
-      });
-      return deduped;
+      return dedupeUsersList(list);
     } catch { return INITIAL_SYSTEM_USERS; }
   }
 

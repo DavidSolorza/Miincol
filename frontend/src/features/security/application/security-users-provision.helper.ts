@@ -15,11 +15,12 @@ function formatEmail(text: string): string {
 }
 
 function isLeaderMatch(u: SystemUser, team: TeamSupervisionSummary, leaderEmail: string, cleanLeader: string): boolean {
+  if (u.role === 'national_director' && leaderEmail && u.email.toLowerCase() !== leaderEmail) return false;
   if (u.teamId && u.teamId !== team.id && u.role !== 'national_director') return false;
   if (leaderEmail && u.email.toLowerCase() === leaderEmail) return true;
   if (u.teamId === team.id && (u.role === 'team_leader' || u.role === 'national_director' || u.role === 'director_general')) return true;
   const uName = u.fullName.trim().toLowerCase();
-  if (cleanLeader && (uName === cleanLeader || (cleanLeader.includes('hugo') && uName.includes('hugo')))) return true;
+  if (cleanLeader && uName === cleanLeader) return true;
   return false;
 }
 

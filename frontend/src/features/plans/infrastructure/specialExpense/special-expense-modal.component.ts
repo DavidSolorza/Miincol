@@ -8,6 +8,7 @@ import type { SpecialExpense, EssentialArea } from '../../domain/plan.types';
   standalone: true,
   imports: [AppIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'isOpen() && closed.emit()' },
   template: `
     @if (isOpen()) {
       <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs select-none animate-fadeIn" (click)="closed.emit()">

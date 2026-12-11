@@ -11,10 +11,11 @@ import { PdfNotesPanelComponent } from './pdf-notes-panel.component';
   standalone: true,
   imports: [AppIconComponent, PdfNotesPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'doc() && closed.emit()' },
   template: `
     @if (doc()) {
-      <div class="fixed inset-0 z-110 bg-stone-950/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 font-['Outfit']">
-        <div class="bg-white w-full max-w-6xl h-[92vh] rounded-2xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden">
+      <div class="fixed inset-0 z-110 bg-stone-950/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 font-['Outfit']" (click)="closed.emit()">
+        <div class="bg-white w-full max-w-6xl h-[92vh] rounded-2xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden" (click)="$event.stopPropagation()">
           <div class="px-4 py-3 bg-stone-900 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
               <button type="button" (click)="closed.emit()" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0">

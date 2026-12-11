@@ -95,7 +95,7 @@ const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, directo
     </div>
 
     <app-create-user-modal [isOpen]="isCreateModalOpen()" [userToEdit]="userToEdit()" [teams]="teams()" (closed)="closeModal()" (saved)="userSaved.emit($event)" />
-    <app-user-detail-modal [user]="detailUser()" [allUsers]="users()" [teams]="teams()" (closed)="detailUser.set(null)" />
+    <app-user-detail-modal [user]="detailUser()" [allUsers]="users()" [teams]="teams()" (closed)="detailUser.set(null)" (editRequested)="openEdit($event)" />
   `,
 })
 export class SecurityUsersTableComponent {
