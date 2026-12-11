@@ -52,7 +52,7 @@ import type { ReportObjectiveSummary } from '../../application/report-data.helpe
           <span class="text-[10px] text-stone-400 block">{{ teamName() }}</span>
         </div>
         <div class="border-t border-stone-400 pt-2">
-          <span class="font-bold text-stone-800 block">Comité Pastoral Nacional</span>
+          <span class="font-bold text-stone-800 block">Coordinación Nacional</span>
           <span class="text-[11px] text-stone-500">Supervisión y Acompañamiento PDM</span>
           <span class="text-[10px] text-stone-400 block">MISINCOL Colombia</span>
         </div>

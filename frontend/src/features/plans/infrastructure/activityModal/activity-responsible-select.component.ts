@@ -18,7 +18,7 @@ import { GeneralInfoService } from '../../../general-info/application/general-in
       >
         <option value="" [selected]="!responsible()">-- Seleccionar integrante --</option>
         @if (leader(); as l) {
-          <option [value]="l" [selected]="responsible() === l">{{ l }} (Líder Pastoral)</option>
+          <option [value]="l" [selected]="responsible() === l">{{ l }} (Líder)</option>
         }
         @for (m of members(); track m.id) {
           <option [value]="m.name" [selected]="responsible() === m.name">{{ m.name }} ({{ m.role }})</option>

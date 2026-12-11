@@ -32,7 +32,7 @@ import type { TeamSupervisionSummary } from '../../../admin/domain/admin.types';
           <div class="p-5 space-y-3.5 text-xs font-['Outfit']">
             <div>
               <label class="block font-bold text-stone-700 mb-1">Nombre Completo *</label>
-              <input type="text" [value]="fullName()" (input)="fullName.set($any($event.target).value)" placeholder="Ej. Pr. Samuel Mendoza" class="w-full p-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-400" />
+              <input type="text" [value]="fullName()" (input)="fullName.set($any($event.target).value)" placeholder="Ej. Samuel Mendoza" class="w-full p-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-400" />
             </div>
 
             <div>

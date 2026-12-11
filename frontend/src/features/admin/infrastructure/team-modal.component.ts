@@ -31,7 +31,7 @@ const DEFAULT_FORM: CreateTeamDto = {
       [isOpen]="isOpen"
       (close)="close.emit()"
       [title]="initialData ? 'Editar Misión: ' + initialData.name : 'Registrar Nueva Misión Territorial'"
-      [subtitle]="initialData ? 'Actualice la información territorial, liderazgo pastoral y configuración de acceso' : 'Complete el formulario para desplegar una nueva misión indígena en el territorio nacional'"
+      [subtitle]="initialData ? 'Actualice la información territorial, liderazgo y configuración de acceso' : 'Complete el formulario para registrar un nuevo equipo en el territorio nacional'"
       maxWidth="3xl"
     >
       <form novalidate (submit)="handleSubmit($event)" class="space-y-4 px-1 py-1">

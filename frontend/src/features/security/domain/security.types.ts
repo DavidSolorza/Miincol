@@ -52,8 +52,8 @@ export const SYSTEM_ROLES: SystemRoleDef[] = [
     name: 'Líder equipo',
     badge: 'Territorial',
     badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
-    description: 'Pastor a cargo del PDM de la misión local.',
-    targetUser: 'Líder Pastoral',
+    description: 'Líder a cargo del PDM del equipo local.',
+    targetUser: 'Líder de Equipo',
   },
   {
     id: 'director_general',

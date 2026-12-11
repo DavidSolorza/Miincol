@@ -11,15 +11,15 @@ import { TeamMemberInputRowComponent } from './team-member-input-row.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-3 pt-2 border-t border-stone-100 font-['Outfit']">
-      <h4 class="text-xs font-bold text-stone-700 uppercase tracking-wider">Liderazgo y Acceso Pastoral</h4>
+      <h4 class="text-xs font-bold text-stone-700 uppercase tracking-wider">Liderazgo y Acceso del Equipo</h4>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1">Pastor / Líder Ministerial *</label>
+          <label class="block text-xs font-bold text-stone-600 mb-1">Líder del Equipo *</label>
           <input
             type="text"
             [value]="formData.leader"
             (input)="updateChange.emit({ leader: $any($event.target).value })"
-            placeholder="ej. Pr. David Morales"
+            placeholder="ej. David Morales"
             [attr.data-invalid]="isInvalid(formData.leader) ? 'true' : null"
             [class]="inputClass(formData.leader)"
             required
@@ -32,7 +32,7 @@ import { TeamMemberInputRowComponent } from './team-member-input-row.component';
             list="leader-users-datalist"
             [value]="formData.leaderEmail || ''"
             (input)="onLeaderEmailChange($any($event.target).value)"
-            placeholder="pastor@misincol.org"
+            placeholder="lider@misincol.org"
             [attr.data-invalid]="isInvalid(formData.leaderEmail) ? 'true' : null"
             [class]="inputClass(formData.leaderEmail)"
             required
@@ -46,7 +46,7 @@ import { TeamMemberInputRowComponent } from './team-member-input-row.component';
       </div>
 
       <div class="text-[11px] text-stone-500 bg-stone-100/60 p-2.5 rounded-xl border border-stone-200/60">
-        <span>El pastor líder y los integrantes ingresan a la plataforma utilizando su correo institucional y la clave compartida de su equipo.</span>
+        <span>El líder del equipo y los integrantes ingresan a la plataforma utilizando su correo institucional y la clave compartida de su equipo.</span>
       </div>
 
       <div class="pt-2 border-t border-stone-100 space-y-2">

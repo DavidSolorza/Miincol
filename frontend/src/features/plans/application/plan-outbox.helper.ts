@@ -44,7 +44,7 @@ export function queueActivityMutation(
     payload.timesPerYear = Number(data?.timesPerYear) || 1;
     payload.startDate = data?.startDate || '2026-01-01';
     payload.endDate = data?.endDate || '2026-12-31';
-    payload.responsible = data?.responsible || 'Líder Pastoral';
+    payload.responsible = data?.responsible || 'Líder';
     if (data?.frequency) payload.frequency = data.frequency;
     if (data?.currentSituation) payload.currentSituation = data.currentSituation;
     if (data?.shortTermGoal) payload.shortTermGoal = data.shortTermGoal;

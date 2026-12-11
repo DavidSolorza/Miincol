@@ -17,7 +17,7 @@ export const createCustomPlanForTeam = (
   teamData?: Partial<TeamSupervisionSummary>
 ): Record<string, PhasePlan> => {
   const teamName = teamData?.name || `Misión ${teamId}`;
-  const teamLeader = teamData?.leader || 'Pastor Líder';
+  const teamLeader = teamData?.leader || 'Líder';
   const teamMembers =
     teamData?.members && teamData.members.length > 0
       ? teamData.members

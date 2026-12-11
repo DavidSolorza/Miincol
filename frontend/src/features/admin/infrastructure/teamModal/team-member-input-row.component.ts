@@ -76,7 +76,7 @@ import type { TeamMemberAccount } from '../../domain/admin.types';
           type="text"
           [value]="member.roleInTeam || ''"
           (input)="onFieldChange('roleInTeam', $any($event.target).value)"
-          placeholder="ej. Misionero de Campo / Promotora de Salud"
+          placeholder="ej. Usuario de Equipo / Coordinador Local"
           class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white focus:outline-hidden focus:border-stone-400 text-stone-800"
         />
       </div>

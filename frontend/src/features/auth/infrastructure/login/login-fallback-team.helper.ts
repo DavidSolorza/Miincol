@@ -22,7 +22,7 @@ export function buildFallbackTeam(
     leaderPhone: '+57 ',
     membersCount: 1,
     members: [leaderName],
-    membersWithAccounts: [{ fullName: leaderName, email: leaderEmail, roleInTeam: 'Líder Pastoral' }],
+    membersWithAccounts: [{ fullName: leaderName, email: leaderEmail, roleInTeam: 'Líder' }],
     currentPhaseId: 'investigacion',
     currentPhaseName: '1. Investigación',
     progressPercentage: 0,
