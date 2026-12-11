@@ -87,6 +87,7 @@ export class AppSessionService {
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
     recordLoginAudit('national', 'Coordinación Nacional', name, label, detail);
     this.activeView.set('general'); this.isAdminPreview.set(false);
+    serviceBus.publish('auth:login', { role: 'admin', teamId: 'national' });
     this.toastService.toast.success(`Bienvenido(a) ${name} (${label})`, 'Sesión Iniciada');
   }
 

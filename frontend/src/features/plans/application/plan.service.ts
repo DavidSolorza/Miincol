@@ -30,17 +30,13 @@ export class PlanService {
     serviceBus.subscribe('pdm:phase_switch', (evt) => {
       if (evt.phaseId) this.switchPhase(evt.phaseId as PhaseType);
     });
-    serviceBus.subscribe('offline:sync_reconcile', () => {
+    const pull = () => {
       if (this.outbox.pendingCount() > 0) return;
       const teamId = this.activeTeamId();
-      if (teamId) {
-        fetchRemotePlansForTeam(teamId, this.allPlans()).then((remote) => {
-          if (remote && this.activeTeamId() === teamId) {
-            this.applyRemotePlans(remote);
-          }
-        }).catch(() => {});
-      }
-    });
+      if (teamId) fetchRemotePlansForTeam(teamId, this.allPlans()).then((r) => { if (r && this.activeTeamId() === teamId) this.applyRemotePlans(r); }).catch(() => {});
+    };
+    serviceBus.subscribe('offline:sync_reconcile', pull);
+    serviceBus.subscribe('auth:login', pull);
     serviceBus.subscribe('offline:entity_id_mapped', ({ entityType, localId, remoteId }) => {
       const remapped = applyMappedEntityId(this.allPlans(), entityType, localId, remoteId);
       if (remapped) this.applyRemotePlans(remapped);

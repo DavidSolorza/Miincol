@@ -24,11 +24,10 @@ export class GeneralInfoService {
 
   constructor() {
     const refresh = () => this.refreshDynamicBudget();
-    serviceBus.subscribe('pdm:plan_persisted', refresh);
-    serviceBus.subscribe('activity:created', refresh);
-    serviceBus.subscribe('activity:updated', refresh);
-    serviceBus.subscribe('activity:deleted', refresh);
-    serviceBus.subscribe('offline:sync_reconcile', refresh);
+    const pull = () => { refresh(); this.pullRemoteInfo(this.currentInfo().teamId); };
+    serviceBus.subscribe('pdm:plan_persisted', refresh); serviceBus.subscribe('activity:created', refresh);
+    serviceBus.subscribe('activity:updated', refresh); serviceBus.subscribe('activity:deleted', refresh);
+    serviceBus.subscribe('offline:sync_reconcile', pull); serviceBus.subscribe('auth:login', pull);
   }
 
   private refreshDynamicBudget(): void {
@@ -71,6 +70,11 @@ export class GeneralInfoService {
     this.persist(teamId, initial);
     const hasLocal = typeof localStorage !== 'undefined' && !!localStorage.getItem(key);
     resyncAndMergeGeneralInfo(teamId, initial, hasLocal, null);
+    this.pullRemoteInfo(teamId, hasLocal);
+  }
+
+  private pullRemoteInfo(teamId: string, hasLocal = true): void {
+    if (!teamId || teamId === 'nacional' || this.syncTimer) return;
     fetchRemoteGeneralInfo(teamId, this.activeGlobalYear()).then((r) => {
       if (r && this.currentInfo().teamId === teamId && !this.syncTimer) {
         const merged = resyncAndMergeGeneralInfo(teamId, this.currentInfo(), hasLocal, r);
@@ -117,15 +121,8 @@ export class GeneralInfoService {
     serviceBus.publish('ui:toast', { title: `Ciclo ${nextYear} Inicializado`, message: 'Período limpio listo para nueva planificación.', type: 'success', duration: 3000 });
   }
 
-  addMember(member: Omit<TeamMemberContact, 'id'>): void {
-    const members = [...this.currentInfo().teamData.members, { ...member, id: `m_${Date.now()}` }];
-    this.updateTeamData({ members });
-  }
-
-  removeMember(memberId: string): void {
-    const members = this.currentInfo().teamData.members.filter((m) => m.id !== memberId);
-    this.updateTeamData({ members });
-  }
+  addMember(member: Omit<TeamMemberContact, 'id'>): void { this.updateTeamData({ members: [...this.currentInfo().teamData.members, { ...member, id: `m_${Date.now()}` }] }); }
+  removeMember(memberId: string): void { this.updateTeamData({ members: this.currentInfo().teamData.members.filter((m) => m.id !== memberId) }); }
 
   saveCurrentInfo(): void {
     const cur = this.currentInfo();

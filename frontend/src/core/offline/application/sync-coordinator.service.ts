@@ -41,6 +41,7 @@ export class SyncCoordinatorService {
     };
     serviceBus.subscribe('pdm:plan_persisted', scheduleSync);
     serviceBus.subscribe('outbox:enqueued', scheduleSync);
+    serviceBus.subscribe('auth:login', () => this.syncNow().catch(() => {}));
 
     window.addEventListener('focus', () => this.triggerLivePull());
     document.addEventListener('visibilitychange', () => {
@@ -54,7 +55,7 @@ export class SyncCoordinatorService {
       } else if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
         this.triggerLivePull();
       }
-    }, 8000);
+    }, 4000);
   }
 
   private triggerLivePull(): void {

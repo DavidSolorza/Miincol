@@ -17,10 +17,10 @@ import type { TeamSupervisionSummary } from '../features/admin/domain/admin.type
       <app-login-view
         [allTeams]="dashboardService.allTeams()"
         (adminSuccess)="onAdminLogin($event)"
-        (directorGeneralSuccess)="sessionService.handleDirectorGeneralLogin()"
-        (administradoraSuccess)="sessionService.handleAdministradoraLogin($event)"
+        (directorGeneralSuccess)="onDirectorGeneralLogin()"
+        (administradoraSuccess)="onAdministradoraLogin($event)"
         (teamSuccess)="onTeamLogin($event)"
-        (memberSuccess)="sessionService.handleMemberLogin($event.team, $event.memberName)"
+        (memberSuccess)="onMemberLogin($event)"
       />
     } @else {
       <app-workspace
@@ -59,14 +59,13 @@ export class AppComponent {
     const id = this.sessionService.activeTeamId();
     const teams = this.mappedTeams();
     return (
-      teams.find((t) => t.id === id) ||
-      teams[0] || {
-        id: '',
-        name: 'Coordinación Nacional',
-        ethnicity: 'Nacional',
+      teams.find((t) => t.id === id || t.slug === id) || {
+        id: id || '',
+        name: 'Cargando misión...',
+        ethnicity: 'Misión',
         region: 'Colombia',
-        leader: 'Hugo Solorza',
-        members: ['Hugo Solorza'],
+        leader: this.sessionService.session()?.userName || 'Líder',
+        members: [],
         themeColor: '#8B251E',
       }
     );
@@ -81,4 +80,13 @@ export class AppComponent {
     this.sessionService.handleTeamLogin(event.team, event.isNationalAdmin);
     this.dashboardService.syncFromBackend();
   }
+
+  onMemberLogin(event: { team: TeamSupervisionSummary; memberName: string }): void {
+    this.sessionService.handleMemberLogin(event.team, event.memberName);
+    this.dashboardService.syncFromBackend();
+  }
+
+  onDirectorGeneralLogin(): void { this.sessionService.handleDirectorGeneralLogin(); this.dashboardService.syncFromBackend(); }
+
+  onAdministradoraLogin(name?: string): void { this.sessionService.handleAdministradoraLogin(name); this.dashboardService.syncFromBackend(); }
 }

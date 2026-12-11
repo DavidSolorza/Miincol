@@ -112,7 +112,7 @@ export class LoginViewComponent implements OnInit, OnDestroy {
           const teamId = res.user?.teamId || 'team-pastos', cleanUser = identifier.toLowerCase();
           const matched = this.allTeams.find((t) => t.id === teamId || t.slug === teamId) ||
             this.allTeams.find((t) => t.leaderEmail?.toLowerCase() === cleanUser) ||
-            this.allTeams[0] || buildFallbackTeam(teamId, res.user, identifier);
+            buildFallbackTeam(teamId, res.user, identifier);
           if (res.user?.role === 'ROLE_USUARIO') this.memberSuccess.emit({ team: matched, memberName: res.user?.fullName || identifier });
           else this.teamSuccess.emit({ team: matched, isNationalAdmin: false });
           this.loading.set(false); return;
