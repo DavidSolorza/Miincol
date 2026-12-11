@@ -16,25 +16,35 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
             <app-icon name="dollar-sign" className="w-4 h-4" />
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-black text-stone-900 tracking-tight">Presupuesto por Pilar Estratégico</h3>
-            <p class="text-[11px] text-stone-500">Distribución de recursos en las 5 dimensiones ministeriales</p>
+            <h3 class="text-sm sm:text-base font-black text-stone-900 tracking-tight">Resumen de Presupuesto y Avance</h3>
+            <p class="text-[11px] text-stone-500">Proyección financiera y etapas activas del equipo</p>
           </div>
         </div>
 
-        <div class="text-right bg-[#FAF7F2] px-3.5 py-1.5 rounded-xl border border-stone-200/80">
-          <span class="text-[10px] uppercase font-bold tracking-wider text-stone-400 block">Presupuesto Inicial Asignado</span>
-          <span class="text-base sm:text-lg font-black text-[#8B251E] font-mono">{{ formatCurrency(totalBudget()) }}</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="text-right bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200/80">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-stone-400 block">Avance del Plan</span>
+            <span class="text-sm sm:text-base font-black text-emerald-700 font-mono">{{ planProgressPercentage() }}%</span>
+          </div>
+          <div class="text-right bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200/80">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-stone-400 block">Objetivos vs. Actividades</span>
+            <span class="text-sm sm:text-base font-black text-stone-900 font-mono">{{ objectivesCount() }} Obj / {{ activitiesCount() }} Act</span>
+          </div>
+          <div class="text-right bg-[#FAF7F2] px-3.5 py-1.5 rounded-xl border border-stone-200/80">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-stone-400 block">Presupuesto Asignado</span>
+            <span class="text-base sm:text-lg font-black text-[#8B251E] font-mono">{{ formatCurrency(totalBudget()) }}</span>
+          </div>
         </div>
       </div>
 
-      <!-- Barra de porcentaje y desglose monetario (Gastado vs Restante) -->
+      <!-- Barra de porcentaje y desglose monetario (Usado vs Lo que queda) -->
       <div class="bg-stone-50 p-3 rounded-xl border border-stone-200/80 space-y-2">
         <div class="flex items-center justify-between text-xs">
           <span class="font-extrabold text-stone-700 text-[11px] uppercase tracking-wider">
-            Ejecución Presupuestal Global
+            Consumo Presupuestal Global
           </span>
           <span class="font-black text-stone-900 text-xs sm:text-sm">
-            {{ budgetPercentage() }}% Ejecutado
+            {{ budgetPercentage() }}% Usado
           </span>
         </div>
 
@@ -48,22 +58,31 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
 
         <div class="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-stone-200/70">
           <span class="text-stone-600 font-bold">
-            Monto Usado: <strong class="text-[#8B251E] font-extrabold">{{ formatCurrency(executedBudget()) }}</strong> ({{ budgetPercentage() }}%)
+            Usado: <strong class="text-[#8B251E] font-extrabold">{{ formatCurrency(executedBudget()) }}</strong> ({{ budgetPercentage() }}%)
           </span>
           <span class="text-stone-600 font-bold">
-            Saldo Disponible: <strong class="text-emerald-700 font-extrabold">{{ formatCurrency(remainingBudget) }}</strong> ({{ remainingPercentage }}%)
+            Lo que queda: <strong class="text-emerald-700 font-extrabold">{{ formatCurrency(remainingBudget) }}</strong> ({{ remainingPercentage }}%)
           </span>
         </div>
       </div>
 
-      <!-- Cuadrícula de Pilares -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-1">
-        @for (pillar of pillars; track pillar.key) {
-          <div class="p-3 rounded-xl bg-stone-50/70 border border-stone-200/80 hover:bg-stone-50 transition">
-            <span class="text-[10px] uppercase font-bold text-stone-500 block truncate">{{ pillar.label }}</span>
-            <span class="text-xs sm:text-sm font-black text-stone-900 font-mono block mt-1">
-              {{ formatCurrency(getBudgetAmount(pillar.key)) }}
-            </span>
+      <!-- Etapas Activas hacia abajo -->
+      <div class="space-y-2 pt-1">
+        <span class="text-[10px] uppercase font-extrabold tracking-wider text-stone-500 block">Etapas Activas</span>
+        @if (activeStages().length === 0) {
+          <p class="text-xs text-stone-400 italic">No hay etapas activas registradas aún.</p>
+        } @else {
+          <div class="flex flex-col gap-2">
+            @for (st of activeStages(); track st.stage) {
+              <div class="px-3 py-2 rounded-xl bg-stone-50/80 border border-stone-200/80 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#E67324]"></span>
+                  <span class="text-xs font-bold text-stone-800">{{ st.stage }}</span>
+                  <span class="text-[10px] font-semibold text-stone-500 bg-white px-2 py-0.5 rounded-md border border-stone-200/70">{{ st.count }} act.</span>
+                </div>
+                <span class="text-xs font-black text-stone-900 font-mono">{{ formatCurrency(st.budget) }}</span>
+              </div>
+            }
           </div>
         }
       </div>
@@ -75,6 +94,10 @@ export class GeneralBudgetTopComponent {
   readonly totalBudget = input.required<number>();
   readonly budgetPercentage = input.required<number>();
   readonly executedBudget = input<number>(0);
+  readonly planProgressPercentage = input<number>(0);
+  readonly objectivesCount = input<number>(0);
+  readonly activitiesCount = input<number>(0);
+  readonly activeStages = input<Array<{ stage: string; count: number; budget: number }>>([]);
 
   readonly pillars = [
     { key: 'investigacionBudget' as const, label: '1. Inv. y Diagnóstico' },

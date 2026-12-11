@@ -1,4 +1,4 @@
-import type { PhasePlan, PlanMetrics, Objective, Activity } from './plan.types';
+import { type PhasePlan, type PlanMetrics, type Objective, getActivityProgress } from './plan.types';
 
 // Calculador jerarquico con POO y metodos puros para agregacion de metricas de planes PDM
 export class HierarchicalPlanCalculator {
@@ -25,21 +25,19 @@ export class HierarchicalPlanCalculator {
     pending: number;
     progressPercentage: number;
   } {
-    let total = 0;
-    let completed = 0;
-    let inProgress = 0;
-    let pending = 0;
+    let total = 0, completed = 0, inProgress = 0, pending = 0, weightedSum = 0;
 
     phase.objectives.forEach((obj) => {
       obj.activities.forEach((act) => {
         total += 1;
-        if (act.state === 'Completado') completed += 1;
-        else if (act.state === 'En Proceso') inProgress += 1;
+        weightedSum += getActivityProgress(act.state);
+        if (act.state === 'Terminado' || act.state === 'Completado') completed += 1;
+        else if (act.state === 'Iniciado' || act.state === 'En Proceso' || act.state === 'Consolidado') inProgress += 1;
         else pending += 1;
       });
     });
 
-    const progressPercentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+    const progressPercentage = total > 0 ? Math.round(weightedSum / total) : 0;
     return { total, completed, inProgress, pending, progressPercentage };
   }
 

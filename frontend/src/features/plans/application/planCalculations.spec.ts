@@ -53,7 +53,7 @@ describe('planCalculations (Frontend Unit Tests)', () => {
     expect(metrics.inProgressActivities).toBe(1);
     expect(metrics.pendingActivities).toBe(0);
     expect(metrics.totalBudget).toBe(3800000);
-    expect(metrics.progressPercentage).toBe(50);
+    expect(metrics.progressPercentage).toBe(75);
   });
 
   it('debe retornar 0% de avance si el plan no tiene actividades registradas', () => {

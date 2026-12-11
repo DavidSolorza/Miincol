@@ -54,6 +54,8 @@ import { ColombiaMapTooltipComponent } from './colombia-map-tooltip.component';
 
         <app-colombia-map-tooltip
           [team]="activeTeam"
+          [regionTeams]="regionTeams"
+          (selectRegionTeam)="selectTeamId.emit($event)"
           (close)="selectTeamId.emit(null); hoveredTeam.set(null)"
           (inspect)="inspectTeam.emit($event)"
         />
@@ -109,7 +111,15 @@ export class ColombiaMapCardComponent {
 
   // Devuelve el equipo activo para mostrar en el tooltip inferior (seleccionado o en hover)
   get activeTeam(): TeamSupervisionSummary | null {
-    return this.teams.find((t) => t.id === this.selectedTeamId) || this.hoveredTeam();
+    return this.teams.find((t) => t.id === this.selectedTeamId) || this.hoveredTeam() || this.regionTeams[0] || null;
+  }
+
+  get regionTeams(): TeamSupervisionSummary[] {
+    const active = this.teams.find((t) => t.id === this.selectedTeamId) || this.hoveredTeam();
+    const dept = active ? resolveTeamLocation(active).departmentName : (this.selectedDept() !== 'ALL' ? this.selectedDept() : null);
+    if (!dept) return [];
+    const norm = normalizeText(dept);
+    return this.filteredTeams.filter((t) => normalizeText(resolveTeamLocation(t).departmentName) === norm);
   }
 
   // Determina el nombre del departamento a mostrar en la insignia superior izquierda

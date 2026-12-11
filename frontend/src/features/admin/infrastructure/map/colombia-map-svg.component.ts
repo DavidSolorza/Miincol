@@ -67,9 +67,9 @@ const DEPARTMENTS = departmentsData as DepartmentPath[]; // Geometrías SVG de l
       </g>
 
       <g class="map-markers cursor-pointer">
-        @for (team of teams; track team.id) {
+        @for (team of teams; track team.id; let idx = $index) {
           <g
-            [attr.transform]="'translate(' + getLoc(team).x + ', ' + getLoc(team).y + ')'"
+            [attr.transform]="'translate(' + getMarkerPos(team, idx).x + ', ' + getMarkerPos(team, idx).y + ')'"
             (click)="onMarkerClick($event, team)"
             (mouseenter)="hoverTeam.emit(team)"
             (mouseleave)="hoverTeam.emit(null)"
@@ -104,45 +104,41 @@ export class ColombiaMapSvgComponent {
   @Output() hoverDept = new EventEmitter<string | null>(); // Emite nombre del departamento bajo el cursor
   @Output() selectDept = new EventEmitter<string>(); // Emite departamento al hacer clic en su silueta
   readonly departments = DEPARTMENTS; // Lista de trazos departamentales
-  getLoc(team: TeamSupervisionSummary): ResolvedLocation { return resolveTeamLocation(team); } // Coordenadas SVG del equipo
+  getLoc(team: TeamSupervisionSummary): ResolvedLocation { return resolveTeamLocation(team); }
+  getMarkerPos(team: TeamSupervisionSummary, idx: number): { x: number; y: number } {
+    const loc = this.getLoc(team);
+    const sameDept = this.teams.filter((t) => normalizeText(this.getLoc(t).departmentName) === normalizeText(loc.departmentName));
+    if (sameDept.length <= 1) return { x: loc.x, y: loc.y };
+    const pos = Math.max(0, sameDept.findIndex((t) => t.id === team.id));
+    const angle = (2 * Math.PI * pos) / sameDept.length;
+    return { x: Math.round(loc.x + Math.cos(angle) * 13), y: Math.round(loc.y + Math.sin(angle) * 13) };
+  }
   getTeamColor(team: TeamSupervisionSummary): string { return team.themeColor || this.getLoc(team).accentColor || '#8B251E'; } // Color del marcador
-  // Busca si algún equipo misionero pertenece al departamento indicado
   private getMatchingTeam(deptName: string): TeamSupervisionSummary | undefined {
     const norm = normalizeText(deptName);
     return this.teams.find((t) => normalizeText(this.getLoc(t).departmentName) === norm);
   }
-
-  // Calcula relleno, borde y sombra del departamento según selección o presencia misionera
   getDeptStyle(dept: DepartmentPath) {
-    const normDeptName = normalizeText(dept.name);
-    const matchingTeam = this.getMatchingTeam(dept.name);
+    const normDeptName = normalizeText(dept.name), matchingTeam = this.getMatchingTeam(dept.name);
     const deptInfo = COLOMBIA_DEPARTMENTS.find((d) => d.id === dept.id);
     const activeSelectedTeam = this.teams.find((t) => t.id === this.selectedTeamId);
     const selectedDeptFromTeam = activeSelectedTeam ? this.getLoc(activeSelectedTeam).departmentName : null;
-    const isSelected =
-      (this.selectedDeptName && this.selectedDeptName !== 'ALL' && normalizeText(this.selectedDeptName) === normDeptName) ||
+    const isSelected = (this.selectedDeptName && this.selectedDeptName !== 'ALL' && normalizeText(this.selectedDeptName) === normDeptName) ||
       (selectedDeptFromTeam && normalizeText(selectedDeptFromTeam) === normDeptName);
     const themeColor = matchingTeam?.themeColor || deptInfo?.accentColor || '#8B251E';
-
     if (isSelected) return { fill: `${themeColor}40`, stroke: themeColor, strokeWidth: 3.2, filter: 'url(#active-dept-glow)' };
     if (matchingTeam) return { fill: `${themeColor}22`, stroke: themeColor, strokeWidth: 1.8, filter: null };
     return { fill: '#FAF8F4', stroke: '#D1CBC3', strokeWidth: 0.9, filter: null };
   }
 
-  // Genera el texto emergente nativo (<title>) para cada departamento
   getDeptTitle(dept: DepartmentPath): string {
     const m = this.getMatchingTeam(dept.name);
-    return m ? `${dept.name} • Misión Activa: ${m.name} (${m.ethnicity})` : dept.name;
+    return m ? `${dept.name} • Equipo Activo: ${m.name} (${m.ethnicity})` : dept.name;
   }
-
-  // Selecciona el departamento al hacer clic y, si tiene misión asignada, también selecciona el equipo
   onDeptClick(e: Event, dept: DepartmentPath) {
-    e.stopPropagation();
-    this.selectDept.emit(dept.name);
+    e.stopPropagation(); this.selectDept.emit(dept.name);
     const m = this.getMatchingTeam(dept.name);
     if (m) this.selectTeam.emit(m);
   }
-
-  // Selecciona directamente un equipo al hacer clic en su marcador circular
   onMarkerClick(e: Event, team: TeamSupervisionSummary) { e.stopPropagation(); this.selectTeam.emit(team); }
 }

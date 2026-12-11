@@ -57,14 +57,33 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
             <app-icon name="arrow-right" className="w-3 h-3" />
           </button>
         </div>
+
+        @if (regionTeams.length > 1) {
+          <div class="mt-2 pt-2 border-t border-stone-100 space-y-1">
+            <span class="text-[9.5px] font-bold uppercase text-stone-400 block">Equipos en {{ team.department }} ({{ regionTeams.length }})</span>
+            <div class="flex flex-wrap gap-1">
+              @for (rt of regionTeams; track rt.id) {
+                <button
+                  type="button"
+                  (click)="selectRegionTeam.emit(rt.id)"
+                  [class]="'px-2 py-0.5 rounded-md text-[10px] font-bold border transition cursor-pointer ' + (rt.id === team.id ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100')"
+                >
+                  {{ rt.name }}
+                </button>
+              }
+            </div>
+          </div>
+        }
       </div>
     }
   `,
 })
 export class ColombiaMapTooltipComponent {
-  @Input() team: TeamSupervisionSummary | null = null; // Equipo activo a mostrar en el tooltip
-  @Output() close = new EventEmitter<void>(); // Emite para cerrar el tooltip y limpiar selección
-  @Output() inspect = new EventEmitter<string>(); // Emite el ID del equipo al pulsar "Supervisar"
+  @Input() team: TeamSupervisionSummary | null = null;
+  @Input() regionTeams: TeamSupervisionSummary[] = [];
+  @Output() selectRegionTeam = new EventEmitter<string>();
+  @Output() close = new EventEmitter<void>();
+  @Output() inspect = new EventEmitter<string>();
 
   // Devuelve el color institucional de la misión activa
   get color(): string {

@@ -14,7 +14,7 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
             type="button"
             (click)="handleOpenMonthlyBudget()"
             class="w-9 h-9 rounded-xl bg-white border border-stone-200 text-[#8B251E] hover:bg-orange-50 flex items-center justify-center shadow-xs transition cursor-pointer"
-            title="Control Mensual de Gastos"
+            title="Historial de Gastos"
           >
             <app-icon name="coins" className="w-5 h-5 text-[#8B251E]" />
           </button>
@@ -50,7 +50,7 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
             title="Registrar lo gastado por mes frente al presupuesto pedido"
           >
             <app-icon name="coins" className="w-3.5 h-3.5 shrink-0" />
-            <span class="font-semibold text-xs">Control Mensual</span>
+            <span class="font-semibold text-xs">Historial de Gasto</span>
           </button>
 
           <button

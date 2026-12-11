@@ -30,7 +30,7 @@ export function queueActivityMutation(
   const cleanTeam = String(teamId || '').replace(/^team-/i, '');
   const teamPrefix = cleanTeam ? `team-${cleanTeam}` : 'team-default';
   const objNum = data?.objectiveNumber || 1;
-  const mapStatus = (st?: string) => (st === 'Iniciado' ? 'En Proceso' : (st || 'Pendiente'));
+  const mapStatus = (st?: string) => (st === 'Terminado' || st === 'Completado' ? 'Completado' : (st === 'Iniciado' || st === 'En Proceso' || st === 'Consolidado' ? 'En Proceso' : 'Pendiente'));
   const payload: Record<string, any> = {};
   if (action === 'CREATE') {
     const area = data?.essentialArea || 'Investigación';

@@ -65,10 +65,11 @@ import { ActivityResponsibleSelectComponent } from './activity-responsible-selec
             (change)="onStateChange($event)"
             class="w-full p-2.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-800 focus:outline-hidden focus:ring-2 focus:ring-stone-200/50 focus:border-stone-400 cursor-pointer"
           >
-            <option value="Pendiente">Pendiente</option>
-            <option value="Iniciado">Iniciado</option>
-            <option value="En Proceso">En Proceso</option>
-            <option value="Completado">Completado</option>
+            <option value="Pendiente">Pendiente (0%)</option>
+            <option value="Iniciado">Iniciado (25%)</option>
+            <option value="En Proceso">En Proceso (50%)</option>
+            <option value="Consolidado">Consolidado (75%)</option>
+            <option value="Terminado">Terminado (100%)</option>
           </select>
         </div>
 

@@ -49,17 +49,9 @@ import type { MissionaryTeam } from '../../../auth/domain/auth.types';
             </div>
           }
         } @else {
-          <div class="p-1.5 rounded-lg bg-[#FAF7F2] border border-[#EBDDCF]/70 space-y-0.5">
-            <div class="flex items-center gap-1">
-              <app-icon name="calendar" className="w-2.5 h-2.5 text-[#8B251E] shrink-0" />
-              <span class="text-[9.5px] font-bold text-[#8B251E] uppercase font-['Outfit']">
-                Jueves • 7:00 PM
-              </span>
-            </div>
-            <p class="text-[10.5px] font-semibold text-stone-800 leading-tight font-['Outfit']">
-              Reunión de Enlace Territorial
-            </p>
-          </div>
+          <p class="text-[10px] text-stone-400 italic py-1 font-['Outfit']">
+            Sin avisos o recordatorios pendientes.
+          </p>
         }
 
         <button

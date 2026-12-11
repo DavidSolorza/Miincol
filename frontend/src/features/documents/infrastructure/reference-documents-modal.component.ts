@@ -48,6 +48,11 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
           <app-add-document-form (documentAdded)="onDocumentAdded($event)" />
         }
 
+        @if (librarySvc.documents().length === 0) {
+          <div class="p-6 rounded-2xl border border-dashed border-stone-200 text-center text-stone-400">
+            No hay documentos publicados aún en la biblioteca.
+          </div>
+        }
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           @for (doc of librarySvc.documents(); track doc.id) {
             <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-2xs hover:border-[#E67324]/50 transition flex flex-col justify-between space-y-3">
@@ -65,16 +70,15 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
               </div>
 
               <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
-                <a
-                  [href]="doc.pdfUrl"
-                  target="_blank"
-                  [attr.download]="doc.pdfUrl.startsWith('data:') ? (doc.title + '.pdf') : null"
-                  class="flex-1 py-1.5 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-[11px] text-center transition flex items-center justify-center gap-1.5 shadow-2xs"
+                <button
+                  type="button"
+                  (click)="openDocument(doc.pdfUrl, doc.title)"
+                  class="flex-1 py-1.5 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-[11px] text-center transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                 >
                   <app-icon name="external-link" className="w-3.5 h-3.5 text-[#E67324]" />
                   <span>Abrir Documento</span>
-                </a>
-                @if (canUpload() && !doc.isDefault) {
+                </button>
+                @if (canUpload()) {
                   <button
                     type="button"
                     (click)="librarySvc.removeDocument(doc.id)"
@@ -116,5 +120,21 @@ export class ReferenceDocumentsModalComponent {
     this.librarySvc.addDocument({ ...doc, uploadedBy: this.sessionSvc.session()?.userName });
     this.showUploadForm.set(false);
     this.toastSvc.toast.success(`Material "${doc.title}" publicado en la biblioteca`, 'Biblioteca');
+  }
+
+  openDocument(pdfUrl: string, title: string): void {
+    if (!pdfUrl || pdfUrl === '#') { this.toastSvc.toast.warning('El archivo no tiene una URL válida.'); return; }
+    if (!pdfUrl.startsWith('data:')) { window.open(pdfUrl, '_blank', 'noopener'); return; }
+    try {
+      const [header, b64] = pdfUrl.split(',');
+      const mime = header.match(/data:([^;]+)/)?.[1] || 'application/pdf';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blobUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+      const win = window.open(blobUrl, '_blank');
+      if (!win) { const a = document.createElement('a'); a.href = blobUrl; a.download = `${title || 'documento'}.pdf`; a.click(); }
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch { this.toastSvc.toast.error('No se pudo abrir el documento en este dispositivo.'); }
   }
 }

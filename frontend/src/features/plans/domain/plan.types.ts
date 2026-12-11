@@ -1,5 +1,9 @@
 export type PhaseType = 'investigacion' | 'encarnacion' | 'evangelizacion' | 'entrenamiento' | 'autocuidado';
-export type ActivityState = 'Pendiente' | 'Iniciado' | 'En Proceso' | 'Completado';
+export type ActivityState = 'Pendiente' | 'Iniciado' | 'En Proceso' | 'Consolidado' | 'Terminado' | 'Completado';
+export const ACTIVITY_STATE_WEIGHTS: Record<string, number> = {
+  Pendiente: 0, Iniciado: 25, 'En Proceso': 50, Consolidado: 75, Terminado: 100, Completado: 100,
+};
+export const getActivityProgress = (state?: string): number => ACTIVITY_STATE_WEIGHTS[state || 'Pendiente'] ?? 0;
 export type EssentialArea = 'Investigación' | 'Encarnación' | 'Evangelización' | 'Entrenamiento' | 'Autocuidado';
 export type AreaLevel = string;
 

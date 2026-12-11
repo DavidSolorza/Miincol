@@ -1,12 +1,11 @@
 import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import { type EssentialArea, STAGES_BY_AREA } from '../../domain/plan.types';
-import { ObjectiveGoalsFieldsComponent } from './objective-goals-fields.component';
 
 @Component({
   selector: 'app-objective-form-fields',
   standalone: true,
-  imports: [AppIconComponent, ObjectiveGoalsFieldsComponent],
+  imports: [AppIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-3.5">
@@ -71,15 +70,6 @@ import { ObjectiveGoalsFieldsComponent } from './objective-goals-fields.componen
           required
         ></textarea>
       </div>
-
-      <app-objective-goals-fields
-        [shortTermGoal]="shortTermGoal()"
-        [mediumTermGoal]="mediumTermGoal()"
-        [longTermGoal]="longTermGoal()"
-        (shortTermGoalChanged)="shortTermGoalChanged.emit($event)"
-        (mediumTermGoalChanged)="mediumTermGoalChanged.emit($event)"
-        (longTermGoalChanged)="longTermGoalChanged.emit($event)"
-      />
     </div>
   `,
 })

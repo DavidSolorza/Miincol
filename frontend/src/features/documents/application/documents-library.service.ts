@@ -13,26 +13,7 @@ export interface ReferenceDoc {
 
 const STORAGE_KEY = 'misincol_library_docs_v1';
 
-const DEFAULT_DOCUMENTS: ReferenceDoc[] = [
-  {
-    id: 'doc-pdm-base',
-    title: 'Manual de Procedimientos y Etapas PDM 2026',
-    category: 'Normativa Territorial',
-    description: 'Guía oficial para la formulación de objetivos estratégicos, etapas de campo y asignación de presupuesto.',
-    pages: 14,
-    pdfUrl: '/manual_pdm_2026.pdf',
-    isDefault: true,
-  },
-  {
-    id: 'doc-etapas-guia',
-    title: 'Ruta Metodológica de las 8 Etapas Misioneras',
-    category: 'Metodología',
-    description: 'Detalle de contacto, comunicación del evangelio, discipulado, liderazgo y desarrollo eclesial.',
-    pages: 8,
-    pdfUrl: '/ruta_metodologica_etapas.pdf',
-    isDefault: true,
-  },
-];
+const DEFAULT_DOCUMENTS: ReferenceDoc[] = [];
 
 @Injectable({ providedIn: 'root' })
 export class DocumentsLibraryService {
@@ -67,6 +48,6 @@ export class DocumentsLibraryService {
   }
 
   removeDocument(id: string): void {
-    this.persist(this.documents().filter((d) => d.id !== id || d.isDefault));
+    this.persist(this.documents().filter((d) => d.id !== id));
   }
 }

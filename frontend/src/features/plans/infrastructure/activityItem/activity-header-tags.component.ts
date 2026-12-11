@@ -6,6 +6,8 @@ const STATE_STYLES: Record<ActivityState, string> = {
   Pendiente: 'bg-amber-50/90 text-amber-900 border-amber-200/80 shadow-2xs',
   Iniciado: 'bg-sky-50/90 text-sky-900 border-sky-200/80 shadow-2xs',
   'En Proceso': 'bg-orange-50/90 text-orange-900 border-orange-200/80 shadow-2xs',
+  Consolidado: 'bg-indigo-50/90 text-indigo-900 border-indigo-200/80 shadow-2xs',
+  Terminado: 'bg-emerald-50/90 text-emerald-900 border-emerald-200/80 shadow-2xs',
   Completado: 'bg-emerald-50/90 text-emerald-900 border-emerald-200/80 shadow-2xs',
 };
 
@@ -25,10 +27,11 @@ const STATE_STYLES: Record<ActivityState, string> = {
             [class]="getStyle(state())"
             title="Cambiar estado de mi actividad"
           >
-            <option value="Pendiente">⏳ Pendiente</option>
-            <option value="Iniciado">🚀 Iniciado</option>
-            <option value="En Proceso">🔄 En Proceso</option>
-            <option value="Completado">✅ Completado</option>
+            <option value="Pendiente">⏳ Pendiente (0%)</option>
+            <option value="Iniciado">🚀 Iniciado (25%)</option>
+            <option value="En Proceso">🔄 En Proceso (50%)</option>
+            <option value="Consolidado">📋 Consolidado (75%)</option>
+            <option value="Terminado">✅ Terminado (100%)</option>
           </select>
           <app-icon name="chevron-down" className="w-4 h-4 text-stone-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
@@ -74,10 +77,12 @@ export class ActivityHeaderTagsComponent {
 
   stateLabel(state: ActivityState): string {
     switch (state) {
-      case 'Pendiente': return '⏳ Pendiente';
-      case 'Iniciado': return '🚀 Iniciado';
-      case 'En Proceso': return '🔄 En Proceso';
-      case 'Completado': return '✅ Completado';
+      case 'Pendiente': return '⏳ Pendiente (0%)';
+      case 'Iniciado': return '🚀 Iniciado (25%)';
+      case 'En Proceso': return '🔄 En Proceso (50%)';
+      case 'Consolidado': return '📋 Consolidado (75%)';
+      case 'Terminado':
+      case 'Completado': return '✅ Terminado (100%)';
       default: return state;
     }
   }

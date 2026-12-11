@@ -45,8 +45,8 @@ import { formatCurrencyCOP } from '../../../../shared/utils/formatters';
           ></div>
         </div>
         <div class="flex items-center justify-between text-[9.5px] font-mono text-stone-500 pt-1">
-          <span>Gastado: <strong class="text-[#8B251E] font-bold">{{ formattedExecuted }}</strong></span>
-          <span>Queda: <strong class="text-emerald-700 font-bold">{{ formattedRemaining }}</strong></span>
+          <span>Usado: <strong class="text-[#8B251E] font-bold">{{ formattedExecuted }}</strong></span>
+          <span>Lo que queda: <strong class="text-emerald-700 font-bold">{{ formattedRemaining }}</strong></span>
         </div>
       </div>
 
