@@ -11,12 +11,12 @@ export const calculateNationalKpis = (teams: TeamSupervisionSummary[]): National
   let totalProgressSum = 0;
 
   teams.forEach((team) => {
-    totalMissionaries += team.membersCount;
-    totalNationalBudget += team.totalBudget;
-    totalExecutedBudget += team.executedBudget;
-    totalActivities += team.totalActivities;
-    completedActivities += team.completedActivities;
-    totalProgressSum += team.progressPercentage;
+    totalMissionaries += Number(team.membersCount) || (Array.isArray(team.members) ? team.members.length : 0);
+    totalNationalBudget += Number(team.totalBudget) || 0;
+    totalExecutedBudget += Number(team.executedBudget) || 0;
+    totalActivities += Number(team.totalActivities) || 0;
+    completedActivities += Number(team.completedActivities) || 0;
+    totalProgressSum += Number(team.progressPercentage) || 0;
     if (team.criticalAlert) activeCriticalAlerts += 1;
   });
 

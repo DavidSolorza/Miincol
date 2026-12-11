@@ -70,4 +70,27 @@ describe('RealtimeSocketService & WebSocket Helpers', () => {
     svc.disconnect();
     vi.useRealTimers();
   });
+
+  it('cierra sesión y no reconecta al recibir session:timeout o código 4002', async () => {
+    const instances: any[] = [];
+    class MockWebSocket {
+      static OPEN = 1; static CONNECTING = 0; readyState = 1;
+      onopen: (() => void) | null = null; onmessage: ((e: { data: string }) => void) | null = null;
+      onclose: ((e?: { code?: number }) => void) | null = null; onerror: (() => void) | null = null;
+      send = vi.fn(); close = vi.fn();
+      constructor(public url: string) { instances.push(this); }
+    }
+    vi.stubGlobal('window', { addEventListener: vi.fn() });
+    vi.stubGlobal('WebSocket', MockWebSocket as any);
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => 'jwt-token'), removeItem: vi.fn() });
+    const logouts: any[] = [];
+    const sub = serviceBus.subscribe('auth:logout', (p) => { logouts.push(p); });
+    const svc = new RealtimeSocketService();
+    instances[0].onclose?.({ code: 4002 });
+    await Promise.resolve();
+    expect(logouts).toHaveLength(1);
+    expect(instances).toHaveLength(1);
+    sub.unsubscribe();
+    svc.disconnect();
+  });
 });

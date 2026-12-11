@@ -33,6 +33,7 @@ export class RealtimeSocketService {
       if (isOnline) this.connect();
       else this.disconnect();
     });
+    window.addEventListener?.('pageshow', (evt: PageTransitionEvent) => { if (evt?.persisted) this.connect(); });
     this.connect();
   }
 
@@ -61,15 +62,17 @@ export class RealtimeSocketService {
       ws.onmessage = (evt) => {
         const msg = parseRealtimeMessage(evt.data);
         if (!msg || msg.event === 'pong') return;
+        if (msg.event === 'session:timeout') { this.handleSecurityTimeout(); return; }
         if (SYNC_EVENTS.has(msg.event)) {
           this.scheduleReconcile(msg.timestamp);
         }
       };
 
-      ws.onclose = () => {
+      ws.onclose = (evt) => {
         this.isConnected.set(false);
         this.stopHeartbeat();
         this.socket = null;
+        if (evt?.code === 4002) { this.handleSecurityTimeout(); return; }
         this.scheduleReconnect();
       };
 
@@ -80,6 +83,15 @@ export class RealtimeSocketService {
       this.isConnected.set(false);
       this.scheduleReconnect();
     }
+  }
+
+  private handleSecurityTimeout(): void {
+    this.disconnect();
+    try {
+      if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('logout_reason', 'Tu sesión se cerró automáticamente por seguridad. Inicia sesión nuevamente.');
+      if (typeof localStorage !== 'undefined') localStorage.removeItem('misincol_auth_token');
+    } catch { /* ignore */ }
+    serviceBus.publish('auth:logout', undefined);
   }
 
   disconnect(): void {
