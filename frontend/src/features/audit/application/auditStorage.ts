@@ -1,6 +1,7 @@
 import type { TeamAuditLog, TeamTelemetrySummary } from '../domain/audit.types';
 import { getInitialAuditLogs } from './initialAuditLogs';
 import { syncAuditLogToBackend } from './audit-sync.helper';
+import { formatBogotaDate, formatBogotaTime, getBogotaDateKey } from '../../../shared/utils/bogota-time.helper';
 
 // Convierte una fecha ISO 8601 en texto relativo legible (ej. "Hace 15 min", "Ayer")
 export const formatRelativeTime = (isoString: string): string => {
@@ -16,25 +17,20 @@ export const formatRelativeTime = (isoString: string): string => {
   if (diffHours < 24) return `Hace ${diffHours} h`;
   if (diffDays === 1) return 'Ayer';
   if (diffDays < 7) return `Hace ${diffDays} d`;
-  return date.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+  return formatBogotaDate(date, { day: 'numeric', month: 'short' });
 };
 
-// Formatea una fecha ISO mostrando si ocurrió hoy o en una fecha anterior con su hora exacta
+// Formatea una fecha ISO mostrando si ocurrió hoy o en una fecha anterior con su hora exacta (Bogotá)
 export const formatTimeHour = (isoString: string): string => {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return 'Hora inválida';
-  const now = new Date();
-  const isToday = date.toDateString() === now.toDateString();
-  const hour = date.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-  return isToday ? `Hoy, ${hour}` : `${date.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}, ${hour}`;
+  const isToday = getBogotaDateKey(date) === getBogotaDateKey(new Date());
+  const hour = formatBogotaTime(date, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  return isToday ? `Hoy, ${hour}` : `${formatBogotaDate(date, { day: 'numeric', month: 'short' })}, ${hour}`;
 };
 
-// Formatea únicamente la fecha local legible (evitando desfase UTC nocturno)
-export const formatLocalDate = (isoString: string): string => {
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return isoString.slice(0, 10);
-  return date.toLocaleDateString('es-CO', { year: 'numeric', month: '2-digit', day: '2-digit' });
-};
+// Formatea únicamente la fecha local legible en zona horaria Bogotá (evitando desfase UTC nocturno)
+export const formatLocalDate = (isoString: string): string => formatBogotaDate(isoString);
 
 // Obtiene la bitácora de auditoría almacenada en localStorage para un equipo o carga semillas
 export const getStoredAuditLogs = (teamId: string, leaderName = 'Líder'): TeamAuditLog[] => {

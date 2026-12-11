@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
+import { formatBogotaTime } from '../../../../shared/utils/bogota-time.helper';
 import type { InAppNotification } from '../../domain/notification.types';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 
@@ -77,8 +78,7 @@ export class NotificationItemComponent {
 
   formatDate(dateStr: string): string {
     try {
-      const d = new Date(dateStr);
-      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return formatBogotaTime(dateStr, { hour: '2-digit', minute: '2-digit', hour12: true });
     } catch {
       return 'Hoy';
     }

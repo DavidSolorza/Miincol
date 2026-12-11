@@ -1,3 +1,5 @@
+import { BOGOTA_LOCALE, BOGOTA_TIMEZONE } from './bogota-time.helper';
+
 /**
  * Utilidades de formato para el Plan de Desarrollo Ministerial (Misincol)
  */
@@ -16,11 +18,12 @@ export const formatDate = (dateStr: string): string => {
   try {
     const [year, month, day] = dateStr.split('-');
     if (!year || !month || !day) return dateStr;
-    const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-    return new Intl.DateTimeFormat('es-CO', {
+    const date = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day), 12, 0, 0));
+    return new Intl.DateTimeFormat(BOGOTA_LOCALE, {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
+      timeZone: BOGOTA_TIMEZONE,
     }).format(date);
   } catch {
     return dateStr;

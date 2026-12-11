@@ -1,4 +1,5 @@
 import type { PhasePlan, Activity } from '../../plans/domain/plan.types';
+import { formatBogotaDate } from '../../../shared/utils/bogota-time.helper';
 
 // Resumen de un objetivo estratégico con el conteo de sus actividades y presupuesto
 export interface ReportObjectiveSummary {
@@ -79,7 +80,7 @@ export const buildReportData = (plan: PhasePlan): ReportData => {
     pendingCount,
     progressPercentage,
     objectivesSummary,
-    generatedAt: new Date().toLocaleDateString('es-CO', {
+    generatedAt: formatBogotaDate(new Date(), {
       year: 'numeric',
       month: 'long',
       day: 'numeric',

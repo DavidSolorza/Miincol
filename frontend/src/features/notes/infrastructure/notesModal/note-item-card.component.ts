@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import { type TeamNote, NOTE_CATEGORIES } from '../../domain/notes.types';
+import { formatBogotaDate } from '../../../../shared/utils/bogota-time.helper';
 
 @Component({
   selector: 'app-note-item-card',
@@ -55,12 +56,7 @@ export class NoteItemCardComponent {
   readonly cat = computed(() => NOTE_CATEGORIES[this.note().category] || NOTE_CATEGORIES.general);
   // Signal computado que formatea la fecha de creación en formato local colombiano
   readonly formattedDate = computed(() =>
-    new Date(this.note().createdAt).toLocaleDateString('es-CO', {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+    formatBogotaDate(this.note().createdAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   );
 }
 
