@@ -85,7 +85,7 @@ export class AdminDashboardService {
   }
 
   handleCreateTeam(dto: CreateTeamDto): TeamSupervisionSummary {
-    const slug = dto.slug?.trim() || `team-${dto.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
+    const slug = dto.slug?.trim() || `team-${dto.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
     const newTeam: TeamSupervisionSummary = {
       id: slug, slug, name: dto.name, ethnicity: dto.ethnicity, region: dto.region, department: dto.department,
       leader: dto.leader, leaderPhone: dto.leaderPhone, leaderEmail: dto.leaderEmail,
