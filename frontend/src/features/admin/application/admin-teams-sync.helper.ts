@@ -75,14 +75,16 @@ export function syncTeamUpdatedToBackend(
   for (const [k, v] of Object.entries(updates)) {
     if (ALLOWED_TEAM_KEYS.has(k) && v !== undefined) payload[k] = v;
   }
-  if (updates.department || updates.region) {
-    payload.location = `${updates.department || ''} - ${updates.region || ''}`;
+  if (updates.department !== undefined) payload.department = String(updates.department).trim();
+  if (updates.region !== undefined) payload.region = String(updates.region).trim();
+  if (payload.department || payload.region) {
+    payload.location = [payload.department, payload.region].filter(Boolean).join(' - ');
   }
 
   const dispatchUpdateWelcome = () => {
     if (updates.membersWithAccounts && updates.membersWithAccounts.length > 0) {
       httpClient.post('/notifications/team-created', {
-        teamName: updates.name || teamId, ethnicity: updates.ethnicity || '', location: payload.location || '',
+        teamName: updates.name || cleanId, ethnicity: updates.ethnicity || '', location: payload.location || '',
         leader: updates.leader || '', leaderEmail: updates.leaderEmail || '', accessPin: updates.accessPin || '',
         totalBudget: Number(updates.totalBudget ?? 0), membersWithAccounts: updates.membersWithAccounts,
       }, { headers }).catch(() => {});
@@ -90,22 +92,14 @@ export function syncTeamUpdatedToBackend(
   };
 
   if (outbox) {
-    outbox.enqueue({ entityType: 'team', entityId: teamId, action: 'UPDATE', endpoint: `/teams/${teamId}`, method: 'PUT', payload })
-      .then((m) => {
-        httpClient.put(`/teams/${teamId}`, payload, { headers })
-          .then(() => { outbox.markSuccess(m.id); dispatchUpdateWelcome(); })
-          .catch(() => {
-            if (updates.slug && updates.slug !== teamId) {
-              httpClient.put(`/teams/${updates.slug}`, payload, { headers })
-                .then(() => { outbox.markSuccess(m.id); dispatchUpdateWelcome(); }).catch(() => {});
-            }
-          });
-      }).catch(() => {});
+    outbox.enqueue({ entityType: 'team', entityId: cleanId, action: 'UPDATE', endpoint: `/teams/${cleanId}`, method: 'PUT', payload })
+      .then(() => dispatchUpdateWelcome())
+      .catch(() => {});
   } else {
-    httpClient.put(`/teams/${teamId}`, payload, { headers })
+    httpClient.put(`/teams/${cleanId}`, payload, { headers })
       .then(() => dispatchUpdateWelcome())
       .catch(() => {
-        if (updates.slug && updates.slug !== teamId) {
+        if (updates.slug && updates.slug !== cleanId) {
           httpClient.put(`/teams/${updates.slug}`, payload, { headers })
             .then(() => dispatchUpdateWelcome()).catch(() => {});
         }

@@ -24,15 +24,17 @@ export const normalizeText = (text?: string): string => { // Normaliza texto a m
     .trim();
 };
 
-export const findDepartmentByName = (deptNameOrQuery?: string): DepartmentInfo | null => { // Busca un departamento por coincidencia parcial o exacta de nombre
+export const findDepartmentByName = (deptNameOrQuery?: string): DepartmentInfo | null => { // Busca un departamento por coincidencia exacta primero y luego parcial
   if (!deptNameOrQuery) return null;
   const q = normalizeText(deptNameOrQuery);
 
   return (
+    COLOMBIA_DEPARTMENTS.find((d) => normalizeText(d.name) === q) ||
     COLOMBIA_DEPARTMENTS.find((d) => {
       const dName = normalizeText(d.name);
-      return q === dName || q.includes(dName) || dName.includes(q);
-    }) || null
+      return q.includes(dName) || dName.includes(q);
+    }) ||
+    null
   );
 };
 

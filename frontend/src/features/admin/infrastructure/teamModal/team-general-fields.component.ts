@@ -96,12 +96,12 @@ export class TeamGeneralFieldsComponent {
 
   // Normaliza y obtiene el nombre oficial del departamento seleccionado actualmente
   get currentDeptName(): string {
-    const found = COLOMBIA_DEPARTMENTS.find(
-      (d) =>
-        normalizeText(d.name) === normalizeText(this.formData.department) ||
-        normalizeText(this.formData.department).includes(normalizeText(d.name))
-    );
-    return found?.name || this.formData.department || '';
+    const q = normalizeText(this.formData.department);
+    if (!q) return '';
+    const exact = COLOMBIA_DEPARTMENTS.find((d) => normalizeText(d.name) === q);
+    if (exact) return exact.name;
+    const partial = COLOMBIA_DEPARTMENTS.find((d) => q.includes(normalizeText(d.name)));
+    return partial?.name || this.formData.department || '';
   }
 }
 
