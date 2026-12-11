@@ -2,6 +2,8 @@ import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/c
 import { ToastContainerComponent } from '../shared/components/toast/toast-container.component';
 import { AdminDashboardService } from '../features/admin/application/admin-dashboard.service';
 import { AppSessionService } from './auth/app-session.service';
+import { SyncCoordinatorService } from '../core/offline/application/sync-coordinator.service';
+import { RealtimeSocketService } from '../core/realtime/realtime-socket.service';
 import { LoginViewComponent } from '../features/auth/infrastructure/login-view.component';
 import { AppWorkspaceComponent } from './ui/app-workspace.component';
 import type { MissionaryTeam } from '../features/auth/domain/auth.types';
@@ -35,6 +37,9 @@ import type { TeamSupervisionSummary } from '../features/admin/domain/admin.type
 export class AppComponent {
   readonly dashboardService = inject(AdminDashboardService);
   readonly sessionService = inject(AppSessionService);
+  // Garantiza sincronización Outbox y WebSocket /ws activos para todos los roles (incluyendo LIDER y USUARIO)
+  readonly syncCoordinator = inject(SyncCoordinatorService);
+  readonly realtimeSocket = inject(RealtimeSocketService);
 
   readonly mappedTeams = computed<MissionaryTeam[]>(() =>
     this.dashboardService.allTeams().map((t) => ({
