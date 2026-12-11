@@ -65,8 +65,9 @@ export function mergeBackendTeams(
       leaderPhone: t.leaderPhone || existing?.leaderPhone || '+57 ',
       themeColor: t.themeColor || existing?.themeColor || '#8B251E',
       members: normalizeMembersList(t.members, existing?.leader || t.leader || 'Líder'),
-      ...phaseMetrics,
+      ...(phaseMetrics.totalActivities > 0 ? phaseMetrics : {}),
       totalBudget,
+      executedBudget: Number(t.executedBudget) > 0 ? Number(t.executedBudget) : phaseMetrics.executedBudget,
     };
   });
   return deduplicateTeams(mapped);
