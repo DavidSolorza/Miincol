@@ -49,10 +49,9 @@ export class AppSessionService {
     try {
       const s = localStorage.getItem(STORAGE_KEY_AUTH);
       if (!s) return null;
+      if (typeof navigator !== 'undefined' && navigator.onLine !== false && !localStorage.getItem('misincol_auth_token')) { localStorage.removeItem(STORAGE_KEY_AUTH); return null; }
       return JSON.parse(s);
-    } catch {
-      return null;
-    }
+    } catch { return null; }
   }
 
   handleAdminLogin(teamContext?: TeamSupervisionSummary): void {
