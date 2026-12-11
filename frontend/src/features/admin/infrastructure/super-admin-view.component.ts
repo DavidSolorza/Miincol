@@ -85,6 +85,7 @@ export class SuperAdminViewComponent implements OnInit, OnDestroy {
   private readonly openHandler = () => this.openCreateModal();
 
   ngOnInit() {
+    this.dashboard.syncFromBackend();
     if (typeof window !== 'undefined') {
       window.addEventListener('misincol:open-create-team', this.openHandler);
     }

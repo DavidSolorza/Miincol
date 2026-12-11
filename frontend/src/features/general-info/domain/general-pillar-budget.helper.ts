@@ -16,7 +16,7 @@ export function computePillarBudgetsFromPlans(teamId: string): PillarBudgetBreak
     const objs = plans[phaseKey]?.objectives || [];
     return objs
       .flatMap((o) => o.activities || [])
-      .filter((a) => a.state === 'Completado')
+      .filter((a) => a.state === 'Completado' || a.state === 'Terminado')
       .reduce((sum, a) => sum + (Number(a.totalBudget) || 0), 0);
   };
 
