@@ -1,18 +1,22 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import type { TeamAuditLog } from '../domain/audit.types';
 import { getAllStoredAuditLogs } from './auditStorage';
-import { fetchRemoteAuditLogs } from './audit-sync.helper';
+import { fetchRemoteAuditLogs, registerAuditOutbox } from './audit-sync.helper';
+import { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
 import { serviceBus } from '../../../core/bus';
 
 @Injectable({ providedIn: 'root' })
 export class AuditHistoryService {
+  private readonly outbox = inject(OutboxQueueService, { optional: true });
   readonly logs = signal<TeamAuditLog[]>(this.loadAllLogs());
   readonly searchTerm = signal('');
   readonly selectedTeamId = signal('ALL');
   readonly selectedActionType = signal<string>('ALL');
 
   constructor() {
+    registerAuditOutbox(this.outbox);
     this.syncFromBackend();
+    serviceBus.subscribe('auth:login', () => this.syncFromBackend());
     serviceBus.subscribe('offline:sync_reconcile', () => this.syncFromBackend());
     serviceBus.subscribe('audit:log', () => this.refresh());
   }
@@ -20,11 +24,21 @@ export class AuditHistoryService {
   async syncFromBackend(): Promise<void> {
     const remote = await fetchRemoteAuditLogs();
     if (remote.length > 0) {
-      const local = this.loadAllLogs();
-      const seen = new Set(remote.map((r) => r.id));
-      const merged = [...remote, ...local.filter((l) => !seen.has(l.id))];
-      this.logs.set(merged.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+      this.mergeLogs(remote);
     }
+  }
+
+  private mergeLogs(incoming: TeamAuditLog[]): void {
+    const current = this.logs();
+    const local = this.loadAllLogs();
+    const map = new Map<string, TeamAuditLog>();
+    [...current, ...local, ...incoming].forEach((item) => {
+      if (item?.id) map.set(item.id, item);
+    });
+    const sorted = Array.from(map.values()).sort(
+      (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    );
+    this.logs.set(sorted);
   }
 
   private loadAllLogs(): TeamAuditLog[] {
@@ -69,7 +83,7 @@ export class AuditHistoryService {
   );
 
   refresh(): void {
-    this.logs.set(this.loadAllLogs());
+    this.mergeLogs(this.loadAllLogs());
   }
 }
 

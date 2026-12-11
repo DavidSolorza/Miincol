@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, signal, output } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, output, OnInit } from '@angular/core';
 import { AppIconComponent } from '../../../shared/components/icon/app-icon.component';
 import { AuditHistoryService } from '../application/audit-history.service';
 import { AdminDashboardService } from '../../admin/application/admin-dashboard.service';
@@ -80,11 +80,15 @@ import { AuditLoginsTableComponent } from './auditHistory/audit-logins-table.com
     </div>
   `,
 })
-export class AuditHistoryViewComponent {
+export class AuditHistoryViewComponent implements OnInit {
   readonly auditSvc = inject(AuditHistoryService);
   readonly dashboardSvc = inject(AdminDashboardService);
   readonly backToDashboard = output<void>();
 
   readonly activeTab = signal<'changes' | 'logins'>('changes');
+
+  ngOnInit(): void {
+    this.auditSvc.syncFromBackend().catch(() => {});
+  }
 }
 
