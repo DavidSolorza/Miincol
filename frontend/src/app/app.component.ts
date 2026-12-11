@@ -57,9 +57,10 @@ export class AppComponent {
 
   readonly activeTeam = computed<MissionaryTeam>(() => {
     const id = this.sessionService.activeTeamId();
+    const summaryId = this.activeTeamSummary()?.id;
     const teams = this.mappedTeams();
     return (
-      teams.find((t) => t.id === id || t.slug === id) || {
+      teams.find((t) => t.id === id || (!!summaryId && t.id === summaryId)) || {
         id: id || '',
         name: 'Cargando misión...',
         ethnicity: 'Misión',

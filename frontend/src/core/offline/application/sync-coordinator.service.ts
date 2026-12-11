@@ -43,7 +43,7 @@ export class SyncCoordinatorService {
     };
     serviceBus.subscribe('pdm:plan_persisted', scheduleSync);
     serviceBus.subscribe('outbox:enqueued', scheduleSync);
-    serviceBus.subscribe('auth:login', () => this.syncNow().catch(() => {}));
+    serviceBus.subscribe('auth:login', () => { this.syncNow().catch(() => {}); });
 
     window.addEventListener('focus', () => this.triggerLivePull());
     document.addEventListener('visibilitychange', () => {
