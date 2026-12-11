@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { OutboxQueueService } from './outbox-queue.service';
 import { NetworkStatusService } from './network-status.service';
+import { RealtimeSocketService } from '../../realtime/realtime-socket.service';
 import { httpClient } from '../../http/httpClient';
 import { serviceBus } from '../../bus';
 import { AppLogger } from '../../errors/app-logger';
@@ -10,6 +11,7 @@ import type { OutboxMutation } from '../domain/offline.types';
 export class SyncCoordinatorService {
   private readonly outbox = inject(OutboxQueueService);
   private readonly network = inject(NetworkStatusService);
+  private readonly realtime = inject(RealtimeSocketService, { optional: true });
 
   readonly isSyncing = signal<boolean>(false);
   readonly lastSyncAt = signal<string | null>(null);
@@ -52,7 +54,7 @@ export class SyncCoordinatorService {
       if (!this.network.isOnline() || this.isSyncing()) return;
       if (this.outbox.pendingCount() > 0) {
         this.syncNow().catch(() => {});
-      } else if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      } else if (typeof document !== 'undefined' && document.visibilityState === 'visible' && !this.realtime?.isConnected()) {
         this.triggerLivePull();
       }
     }, 4000);
