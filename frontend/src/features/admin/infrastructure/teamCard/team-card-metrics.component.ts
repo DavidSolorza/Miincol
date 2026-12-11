@@ -1,12 +1,13 @@
 import { Component, ChangeDetectionStrategy, Input } from '@angular/core';
-import type { TeamSupervisionSummary } from '../../domain/admin.types';
+import type { TeamSupervisionSummary, PillarWorkSummary } from '../../domain/admin.types';
 import { formatCurrencyCOP } from '../../../../shared/utils/formatters';
 
-export interface StageWorkSummary {
-  stage: string;
-  total: number;
-  completed: number;
-}
+const DEFAULT_PILLARS: PillarWorkSummary[] = [
+  { id: 'investigacion', label: 'Investigación y Diagnóstico', objectivesCount: 0, activitiesCount: 0 },
+  { id: 'encarnacion', label: 'Encarnación y Convivencia', objectivesCount: 0, activitiesCount: 0 },
+  { id: 'evangelizacion', label: 'Evangelización', objectivesCount: 0, activitiesCount: 0 },
+  { id: 'entrenamiento', label: 'Entrenamiento Ministerial', objectivesCount: 0, activitiesCount: 0 },
+];
 
 @Component({
   selector: 'app-team-card-metrics',
@@ -50,23 +51,23 @@ export interface StageWorkSummary {
         </div>
       </div>
 
-      <!-- Lista de Etapas en Trabajo -->
+      <!-- Los 4 Pilares Base en Trabajo -->
       <div class="pt-1 border-t border-stone-100 space-y-1">
         <span class="text-[9.5px] font-black uppercase tracking-wider text-stone-400 block">
-          Etapas en Trabajo ({{ workingStagesSummary.length }})
+          Pilares en Trabajo ({{ activePillarsCount }}/4)
         </span>
-        @if (workingStagesSummary.length > 0) {
-          <ul class="space-y-1 max-h-24 overflow-y-auto pr-0.5">
-            @for (item of workingStagesSummary; track item.stage) {
-              <li class="flex items-center justify-between text-[10.5px] px-2.5 py-1 rounded-lg bg-stone-50 border border-stone-200/70">
-                <span class="font-bold text-stone-800 truncate">• {{ item.stage }}</span>
-                <span class="font-mono text-[10px] text-stone-600 shrink-0 ml-2">{{ item.completed }}/{{ item.total }} act.</span>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="text-[10px] text-stone-400 italic">Sin etapas con actividades registradas aún.</p>
-        }
+        <ul class="space-y-1">
+          @for (p of pillarsList; track p.id) {
+            @let isActive = p.objectivesCount > 0 || p.activitiesCount > 0;
+            <li [class]="'flex items-center justify-between text-[10.5px] px-2.5 py-1 rounded-lg border ' + (isActive ? 'bg-amber-50/60 border-amber-200/80 text-stone-900' : 'bg-stone-50/60 border-stone-200/60 text-stone-400')">
+              <span class="font-bold truncate flex items-center gap-1.5">
+                <span [class]="'w-1.5 h-1.5 rounded-full shrink-0 ' + (isActive ? 'bg-emerald-500' : 'bg-stone-300')"></span>
+                <span class="truncate">{{ p.label }}</span>
+              </span>
+              <span class="font-mono text-[10px] font-bold shrink-0 ml-2">{{ p.objectivesCount }} obj · {{ p.activitiesCount }} act</span>
+            </li>
+          }
+        </ul>
       </div>
     </div>
   `,
@@ -90,16 +91,15 @@ export class TeamCardMetricsComponent {
     return Array.from(new Set(fromActs.length > 0 ? fromActs : ['Contacto', 'Comunicar'])).slice(0, 3);
   }
 
-  get workingStagesSummary(): StageWorkSummary[] {
-    const map = new Map<string, StageWorkSummary>();
-    for (const init of this.team.activeInitiatives || []) {
-      const stage = String(init.stage || '').trim();
-      if (!stage) continue;
-      const prev = map.get(stage) || { stage, total: 0, completed: 0 };
-      prev.total += 1;
-      if (init.state === 'Completado') prev.completed += 1;
-      map.set(stage, prev);
-    }
-    return Array.from(map.values());
+  get pillarsList(): PillarWorkSummary[] {
+    if (this.team.pillarSummary && this.team.pillarSummary.length > 0) return this.team.pillarSummary;
+    return DEFAULT_PILLARS.map((p) => ({
+      ...p,
+      activitiesCount: (this.team.activeInitiatives || []).filter((i) => i.pillarId === p.id).length,
+    }));
+  }
+
+  get activePillarsCount(): number {
+    return this.pillarsList.filter((p) => p.objectivesCount > 0 || p.activitiesCount > 0).length;
   }
 }

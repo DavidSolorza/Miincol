@@ -3,6 +3,13 @@ import type { PhaseType } from '../../plans/domain/plan.types';
 
 export type TeamHealthStatus = 'Optimo' | 'Atención' | 'Crítico'; // Estado de salud operativa del equipo
 
+export interface PillarWorkSummary {
+  id: PhaseType;
+  label: string;
+  objectivesCount: number;
+  activitiesCount: number;
+}
+
 export interface TeamInitiative {
   title: string;
   responsible: string;
@@ -10,6 +17,7 @@ export interface TeamInitiative {
   objectiveNumber?: 1 | 2 | 3 | 4;
   objectiveTitle?: string;
   stage?: string;
+  pillarId?: PhaseType;
 }
 
 export interface TeamSupervisionSummary { // Resumen consolidado de supervisión por equipo misionero
@@ -36,6 +44,7 @@ export interface TeamSupervisionSummary { // Resumen consolidado de supervisión
   pendingActivities: number;
   themeColor: string;
   activeInitiatives: TeamInitiative[];
+  pillarSummary?: PillarWorkSummary[];
   criticalAlert?: {
     type: 'Logística' | 'Salud' | 'Seguridad' | 'Institucional';
     message: string;
