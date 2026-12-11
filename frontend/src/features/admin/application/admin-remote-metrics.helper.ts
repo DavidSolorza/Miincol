@@ -44,15 +44,23 @@ export function enrichTeamsWithRemoteActivities(
   if (!hasActs && !hasObjs) return teams;
 
   return teams.map((team) => {
-    const tId = normId(team.id), tSlug = normId(team.slug || team.id), eth = normId(team.ethnicity);
-    const teamObjs = objectives.filter((o) => { const oid = normId(o.teamId); return oid === tId || oid === tSlug || (!!eth && oid === eth); });
+    const tId = normId(team.id), tSlug = normId(team.slug || team.id);
+    const teamObjs = objectives.filter((o) => {
+      const oid = normId(o.teamId);
+      return oid === tId || (!!tSlug && oid === tSlug);
+    });
     const objIdSet = new Set(teamObjs.map((o) => o.id));
+    const seenActs = new Set<string>();
     const teamActs = activities.filter((a) => {
-      if (objIdSet.has(a.objectiveId)) return true;
+      if (a.id && seenActs.has(a.id)) return false;
+      const matchesObj = objIdSet.has(a.objectiveId);
       const aTeam = normId((a as { teamId?: string }).teamId);
-      if (aTeam && (aTeam === tId || aTeam === tSlug || (!!eth && aTeam === eth))) return true;
+      const matchesTeamId = !!aTeam && (aTeam === tId || (!!tSlug && aTeam === tSlug));
       const objId = String(a.objectiveId ?? '').toLowerCase();
-      return objId.includes(`team-${tId}-phase-`) || objId.includes(`team-${tSlug}-phase-`) || (!!eth && objId.includes(`team-${eth}-phase-`));
+      const matchesLegacy = teamObjs.length === 0 && (objId.includes(`team-${tId}-phase-`) || (!!tSlug && objId.includes(`team-${tSlug}-phase-`)));
+      const matched = matchesObj || matchesTeamId || matchesLegacy;
+      if (matched && a.id) seenActs.add(a.id);
+      return matched;
     });
 
     const pillarSummary: PillarWorkSummary[] = BASE_PILLARS.map((p) => {

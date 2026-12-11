@@ -7,7 +7,7 @@ import type { TeamSupervisionSummary } from '../../domain/admin.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="grid grid-cols-2 gap-2 pt-2.5 mt-1 border-t border-stone-100 text-left">
-      <div class="min-w-0">
+      <div class="min-w-0 cursor-help" [title]="'Porcentaje promedio ponderado de avance del equipo: ' + team.progressPercentage + '% (' + team.completedActivities + ' de ' + team.totalActivities + ' actividades listas)'">
         <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">
           Avance General
         </div>
@@ -16,7 +16,7 @@ import type { TeamSupervisionSummary } from '../../domain/admin.types';
         </div>
       </div>
 
-      <div class="min-w-0 text-right" (click)="$event.stopPropagation(); openAudit.emit()" title="Ver bitácora de actividad">
+      <div class="min-w-0 text-right" (click)="$event.stopPropagation(); openAudit.emit()" title="Última actividad o ingreso registrado del equipo. Haz clic para ver la bitácora completa.">
         <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">
           Último Acceso
         </div>
