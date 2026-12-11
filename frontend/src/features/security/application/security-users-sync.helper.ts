@@ -2,37 +2,22 @@ import type { SystemRoleId } from '../domain/security.types';
 import type { CreateSystemUserDto } from '../domain/security-users.types';
 import type { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
 import { httpClient } from '../../../core/http/httpClient';
+import { serviceBus } from '../../../core/bus';
 
 export function mapSystemRoleToBackend(role: SystemRoleId): string {
-  switch (role) {
-    case 'national_director':
-      return 'ROLE_NACIONAL';
-    case 'director_general':
-      return 'ROLE_DIRECTOR_GENERAL';
-    case 'administradora':
-      return 'ROLE_ADMINISTRADORA';
-    case 'team_leader':
-      return 'ROLE_LIDER';
-    case 'team_member':
-    default:
-      return 'ROLE_USUARIO';
-  }
+  const map: Record<SystemRoleId, string> = {
+    national_director: 'ROLE_NACIONAL', director_general: 'ROLE_DIRECTOR_GENERAL',
+    administradora: 'ROLE_ADMINISTRADORA', team_leader: 'ROLE_LIDER', team_member: 'ROLE_USUARIO',
+  };
+  return map[role] || 'ROLE_USUARIO';
 }
 
 export function mapBackendRoleToSystem(role: string): SystemRoleId {
-  switch (role) {
-    case 'ROLE_NACIONAL':
-      return 'national_director';
-    case 'ROLE_DIRECTOR_GENERAL':
-      return 'director_general';
-    case 'ROLE_ADMINISTRADORA':
-      return 'administradora';
-    case 'ROLE_LIDER':
-      return 'team_leader';
-    case 'ROLE_USUARIO':
-    default:
-      return 'team_member';
-  }
+  const map: Record<string, SystemRoleId> = {
+    ROLE_NACIONAL: 'national_director', ROLE_DIRECTOR_GENERAL: 'director_general',
+    ROLE_ADMINISTRADORA: 'administradora', ROLE_LIDER: 'team_leader', ROLE_USUARIO: 'team_member',
+  };
+  return map[role] || 'team_member';
 }
 
 function hasAuthToken(): boolean {
@@ -43,8 +28,11 @@ function hasAuthToken(): boolean {
   }
 }
 
-export async function syncUserCreateToBackend(dto: CreateSystemUserDto): Promise<string | null> {
-  if (!hasAuthToken()) return null;
+export async function syncUserCreateToBackend(
+  dto: CreateSystemUserDto,
+  outbox?: OutboxQueueService
+): Promise<{ id: string | null; rejected?: boolean }> {
+  if (!hasAuthToken()) return { id: null };
   const teamSlug = (dto.teamId || 'misincol').replace(/^team-/, '').toLowerCase();
   const payload = {
     email: dto.email.trim().toLowerCase(),
@@ -58,14 +46,18 @@ export async function syncUserCreateToBackend(dto: CreateSystemUserDto): Promise
 
   try {
     const res = await httpClient.post<{ id?: string }>('/users', payload);
-    return res?.id || null;
+    return { id: res?.id || null };
   } catch (err: any) {
-    if (err?.status === 409) {
-      console.warn(`El usuario ${dto.email} ya existía en el backend.`);
-    } else {
-      console.error('Error al sincronizar creación de usuario en el servidor:', err);
+    const status = err?.status || err?.statusCode;
+    const msg = err?.message || 'No se pudo guardar el usuario en el servidor.';
+    if (status && status >= 400 && status < 500) {
+      serviceBus.publish('ui:toast', { title: 'No se pudo crear usuario', message: msg, type: 'error' });
+      return { id: null, rejected: true };
     }
-    return null;
+    if (outbox) {
+      outbox.enqueue({ entityType: 'user', entityId: `usr-${Date.now()}`, action: 'CREATE', endpoint: '/users', method: 'POST', payload }).catch(() => {});
+    }
+    return { id: null };
   }
 }
 
