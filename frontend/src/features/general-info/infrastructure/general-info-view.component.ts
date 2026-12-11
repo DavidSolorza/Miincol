@@ -29,14 +29,14 @@ import type { MissionaryTeam } from '../../auth/domain/auth.types';
     <div class="w-full space-y-4 max-w-full overflow-x-hidden animate-fadeIn select-none font-['Outfit']">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-stone-200/90 shadow-2xs">
         <div>
-          <h2 class="text-sm sm:text-base font-bold text-stone-900">Diagnóstico e Información General de Campo</h2>
-          <p class="text-[11px] text-stone-500">Misión: <strong class="text-stone-800">{{ activeTeam().name }}</strong> • Presupuesto y Ciclo Anual</p>
+          <h2 class="text-sm sm:text-base font-bold text-stone-900">Diagn?stico e Informaci?n General de Campo</h2>
+          <p class="text-[11px] text-stone-500">Misi?n: <strong class="text-stone-800">{{ activeTeam().name }}</strong> ? Presupuesto y Ciclo Anual</p>
         </div>
         <button
           type="button"
           (click)="handleManualSave()"
           class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#8B251E] hover:bg-[#721F19] text-white text-xs font-bold transition cursor-pointer shadow-xs active:scale-95"
-          title="Guardar información general del equipo"
+          title="Guardar informaci?n general del equipo"
         >
           <app-icon name="check" className="w-3.5 h-3.5 text-white" />
           <span>Guardar Cambios</span>
@@ -123,15 +123,20 @@ export class GeneralInfoViewComponent {
     return role === 'admin' || role === 'team';
   });
 
+  private lastLoadedTeamId = '';
+
   constructor() {
     effect(() => {
       const team = this.activeTeam();
-      this.infoService.loadTeamInfo(team.id, team.name, team.leader, team.members);
+      if (team.id && team.id !== this.lastLoadedTeamId) {
+        this.lastLoadedTeamId = team.id;
+        this.infoService.loadTeamInfo(team.id, team.name, team.leader, team.members);
+      }
     });
   }
 
   handleManualSave(): void {
     this.infoService.saveCurrentInfo();
-    this.toastSvc.toast.success(`Información general de ${this.activeTeam().name} guardada exitosamente`, 'Guardado');
+    this.toastSvc.toast.success(`Informaci?n general de ${this.activeTeam().name} guardada exitosamente`, 'Guardado');
   }
 }

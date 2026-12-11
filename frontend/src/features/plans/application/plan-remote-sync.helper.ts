@@ -1,6 +1,5 @@
 import type { PhasePlan, Activity, EssentialArea, ActivityState } from '../domain/plan.types';
 import { httpClient } from '../../../core/http/httpClient';
-import { mergeRemoteWithLocalPlans } from './plan-local-recovery.helper';
 
 export interface RemoteObjective {
   id: string;
@@ -130,11 +129,13 @@ export async function fetchRemotePlansForTeam(
                 longTermGoal: prev?.longTermGoal, activities: acts.map((a) => mapRemoteActivityToLocal(a, objNum)),
               };
             });
+        } else if (teamObjs.length > 0) {
+          cloned[phaseKey].objectives = [];
         }
       }
     }
 
-    return mergeRemoteWithLocalPlans(cloned, basePlans);
+    return cloned;
   } catch (err) {
     console.warn('[PlanRemoteSync] No fue posible sincronizar planes remotos:', err);
     return null;

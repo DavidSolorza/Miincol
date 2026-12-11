@@ -49,6 +49,9 @@ export class AdminDashboardService {
     serviceBus.subscribe('auth:login', () => {
       this.syncFromBackend();
     });
+    serviceBus.subscribe('offline:entity_id_mapped', ({ entityType, localId, remoteId }) => {
+      if (entityType === 'team') this.allTeams.update((prev) => prev.map((t) => (t.id === localId ? { ...t, id: remoteId, slug: remoteId } : t)));
+    });
     this.syncFromBackend();
   }
 
@@ -82,7 +85,7 @@ export class AdminDashboardService {
   }
 
   handleCreateTeam(dto: CreateTeamDto): TeamSupervisionSummary {
-    const slug = dto.slug?.trim() || `team-${dto.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    const slug = dto.slug?.trim() || `team-${dto.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
     const newTeam: TeamSupervisionSummary = {
       id: slug, slug, name: dto.name, ethnicity: dto.ethnicity, region: dto.region, department: dto.department,
       leader: dto.leader, leaderPhone: dto.leaderPhone, leaderEmail: dto.leaderEmail,

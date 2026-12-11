@@ -1,6 +1,7 @@
 import type { TeamSupervisionSummary, CreateTeamDto } from '../domain/admin.types';
 import type { OutboxQueueService } from '../../../core/offline/application/outbox-queue.service';
 import { httpClient } from '../../../core/http/httpClient';
+import { serviceBus } from '../../../core/bus';
 
 const ALLOWED_TEAM_KEYS = new Set([
   'name', 'location', 'population', 'evangelicaCongregations', 'evangelicalsCount',
@@ -47,8 +48,15 @@ export function syncTeamCreatedToBackend(team: TeamSupervisionSummary, dto: Crea
   if (outbox) {
     outbox.enqueue({ entityType: 'team', entityId: team.id, action: 'CREATE', endpoint: '/teams', method: 'POST', payload })
       .then((m) => {
-        httpClient.post('/teams', payload, { headers })
-          .then(() => { outbox.markSuccess(m.id); dispatchWelcome(); }).catch(() => {});
+        httpClient.post<{ id?: string }>('/teams', payload, { headers })
+          .then((res) => {
+            if (res?.id && res.id !== team.id) {
+              outbox.remapEntityId?.(team.id, res.id);
+              serviceBus.publish('offline:entity_id_mapped', { entityType: 'team', localId: team.id, remoteId: res.id });
+            }
+            outbox.markSuccess(m.id);
+            dispatchWelcome();
+          }).catch(() => {});
       }).catch(() => {});
   } else {
     httpClient.post('/teams', payload, { headers }).then(() => dispatchWelcome()).catch(() => {});
