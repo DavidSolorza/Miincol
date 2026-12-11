@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misincol-pdm-cache-v5';
+const CACHE_NAME = 'misincol-pdm-cache-v6';
 const CRITICAL_ASSETS = [
   '/',
   '/index.html',
@@ -77,7 +77,7 @@ self.addEventListener('fetch', (event) => {
           caches.match('/index.html').then((cached) => {
             if (cached) resolve(cached);
           });
-        }, 1200);
+        }, 3500);
 
         fetch(event.request)
           .then((response) => {
