@@ -19,7 +19,7 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
           </span>
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border bg-stone-50 text-stone-700 border-stone-200">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>{{ team.currentPhaseName }}</span>
+            <span>{{ team.currentPhaseName || 'En ejecución' }}</span>
           </span>
         </div>
 
@@ -62,7 +62,7 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         </span>
         <span class="flex items-center gap-1.5 shrink-0">
           <app-icon name="users" className="w-3.5 h-3.5 text-stone-400" />
-          <span>{{ team.membersCount }} obreros</span>
+          <span>{{ team.membersCount }} {{ team.membersCount === 1 ? 'integrante' : 'integrantes' }}</span>
         </span>
       </div>
 

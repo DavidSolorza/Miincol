@@ -1,5 +1,5 @@
 import type { TeamSupervisionSummary } from '../domain/admin.types';
-import { getTeamPhaseMetrics } from '../../plans/application/teamPhaseMetrics';
+import { getTeamPhaseMetrics, PHASE_NAMES_MAP } from '../../plans/application/teamPhaseMetrics';
 
 // Normaliza el identificador o etnia para detectar duplicados
 function getNormalizedKey(t: TeamSupervisionSummary): string {
@@ -59,6 +59,7 @@ export function mergeBackendTeams(
 
     return {
       ...t,
+      currentPhaseName: t.currentPhaseName || PHASE_NAMES_MAP[t.currentPhaseId] || existing?.currentPhaseName || '1. Investigación',
       department: t.department || existing?.department || locDept || '',
       region: t.region || existing?.region || locReg || '',
       ethnicity: t.ethnicity || existing?.ethnicity || (t.name ? t.name.replace(/^Misi[oó]n\s+/i, '') : '') || '',

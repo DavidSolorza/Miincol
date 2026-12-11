@@ -18,7 +18,7 @@ const formatCompactCOP = (amount: number): string => {
     <div class="grid grid-cols-3 gap-2 pt-2.5 mt-1 border-t border-stone-100 text-left">
       <div class="min-w-0">
         <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">
-          Ejecutado
+          Usado
         </div>
         <div class="font-black text-stone-900 text-xs sm:text-sm font-mono truncate mt-0.5" [title]="fullExecuted">
           {{ formattedExecuted }}
