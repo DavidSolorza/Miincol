@@ -25,7 +25,8 @@ describe('RealtimeSocketService & WebSocket Helpers', () => {
     expect(parsed?.teamId).toBe('team-pastos');
   });
 
-  it('publica offline:sync_reconcile al recibir un evento de actualización por WebSocket', async () => {
+  it('agrupa eventos WebSocket seguidos con debounce de 500ms antes de publicar offline:sync_reconcile', async () => {
+    vi.useFakeTimers();
     const instances: any[] = [];
     class MockWebSocket {
       static OPEN = 1;
@@ -57,10 +58,16 @@ describe('RealtimeSocketService & WebSocket Helpers', () => {
     expect(svc.isConnected()).toBe(true);
 
     instances[0].onmessage?.({ data: JSON.stringify({ event: 'sync:invalidate', entity: 'activities' }) });
+    instances[0].onmessage?.({ data: JSON.stringify({ event: 'objectives:updated', entity: 'objectives' }) });
+    await vi.advanceTimersByTimeAsync(499);
+    expect(received).toHaveLength(0);
+
+    await vi.advanceTimersByTimeAsync(1);
     await Promise.resolve();
     expect(received).toHaveLength(1);
 
     sub.unsubscribe();
     svc.disconnect();
+    vi.useRealTimers();
   });
 });

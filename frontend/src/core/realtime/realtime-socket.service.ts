@@ -21,6 +21,7 @@ export class RealtimeSocketService {
   private socket: WebSocket | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+  private reconcileTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempts = 0;
 
   constructor() {
@@ -58,10 +59,7 @@ export class RealtimeSocketService {
         const msg = parseRealtimeMessage(evt.data);
         if (!msg || msg.event === 'pong') return;
         if (SYNC_EVENTS.has(msg.event)) {
-          serviceBus.publish('offline:sync_reconcile', {
-            timestamp: msg.timestamp || new Date().toISOString(),
-            syncedCount: 0,
-          });
+          this.scheduleReconcile(msg.timestamp);
         }
       };
 
@@ -115,8 +113,20 @@ export class RealtimeSocketService {
     }, delay);
   }
 
+  private scheduleReconcile(timestamp?: string): void {
+    if (this.reconcileTimer) clearTimeout(this.reconcileTimer);
+    this.reconcileTimer = setTimeout(() => {
+      this.reconcileTimer = null;
+      serviceBus.publish('offline:sync_reconcile', {
+        timestamp: timestamp || new Date().toISOString(),
+        syncedCount: 0,
+      });
+    }, 500);
+  }
+
   private clearTimers(): void {
     this.stopHeartbeat();
     if (this.reconnectTimer) { clearTimeout(this.reconnectTimer); this.reconnectTimer = null; }
+    if (this.reconcileTimer) { clearTimeout(this.reconcileTimer); this.reconcileTimer = null; }
   }
 }

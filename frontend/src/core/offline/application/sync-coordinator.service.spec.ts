@@ -69,14 +69,17 @@ describe('SyncCoordinatorService (Unit Tests)', () => {
     expect(markFailedSpy).toHaveBeenCalledWith('outbox-1', 'Network error 503');
   });
 
-  it('debe emitir offline:sync_reconcile tras procesar el lote de sincronizacion', async () => {
+  it('debe emitir offline:sync_reconcile tras procesar el lote de sincronizacion (debounce 500ms)', async () => {
+    vi.useFakeTimers();
     const publishSpy = vi.spyOn(serviceBus, 'publish');
     vi.spyOn(httpClient, 'post').mockResolvedValueOnce({ success: true });
 
     await coordinator.syncNow();
+    await vi.advanceTimersByTimeAsync(500);
     expect(publishSpy).toHaveBeenCalledWith('offline:sync_reconcile', expect.objectContaining({
       syncedCount: 1,
     }));
+    vi.useRealTimers();
   });
 });
 

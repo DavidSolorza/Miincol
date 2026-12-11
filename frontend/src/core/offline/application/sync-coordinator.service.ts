@@ -16,6 +16,8 @@ export class SyncCoordinatorService {
   readonly isSyncing = signal<boolean>(false);
   readonly lastSyncAt = signal<string | null>(null);
   private syncQueuedDuringRun = false;
+  private reconcileTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingSyncedCount = 0;
 
   constructor() {
     this.initAutoSync();
@@ -63,10 +65,18 @@ export class SyncCoordinatorService {
   private triggerLivePull(): void {
     if (!this.network.isOnline() || this.isSyncing()) return;
     if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return;
-    serviceBus.publish('offline:sync_reconcile', {
-      timestamp: new Date().toISOString(),
-      syncedCount: 0,
-    });
+    this.scheduleReconcile(0);
+  }
+
+  private scheduleReconcile(syncedCount: number): void {
+    this.pendingSyncedCount = Math.max(this.pendingSyncedCount, syncedCount);
+    if (this.reconcileTimer) clearTimeout(this.reconcileTimer);
+    this.reconcileTimer = setTimeout(() => {
+      const count = this.pendingSyncedCount;
+      this.pendingSyncedCount = 0;
+      this.reconcileTimer = null;
+      serviceBus.publish('offline:sync_reconcile', { timestamp: new Date().toISOString(), syncedCount: count });
+    }, 500);
   }
 
   async syncNow(): Promise<number> {
@@ -95,10 +105,7 @@ export class SyncCoordinatorService {
           type: 'success',
         });
       }
-      serviceBus.publish('offline:sync_reconcile', {
-        timestamp: new Date().toISOString(),
-        syncedCount,
-      });
+      this.scheduleReconcile(syncedCount);
     } finally {
       this.isSyncing.set(false);
       if (this.syncQueuedDuringRun && this.network.isOnline()) {
