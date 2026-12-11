@@ -37,8 +37,7 @@ export function getRolePermissionConstraint(
       permKey === 'pdm.activities.delete' ||
       permKey === 'pdm.objectives.manage' ||
       permKey === 'team.members.manage' ||
-      permKey === 'security.roles.manage' ||
-      permKey === 'documents.upload'
+      permKey === 'security.roles.manage'
     ) {
       return {
         type: 'restricted',
