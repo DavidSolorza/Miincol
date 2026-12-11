@@ -56,12 +56,12 @@ export class AdminDashboardService {
   }
 
   public async syncFromBackend(): Promise<void> {
-    if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return;
+    const hasToken = typeof localStorage !== 'undefined' && Boolean(localStorage.getItem('misincol_auth_token'));
     try {
       const [teams, objs, acts] = await Promise.all([
         httpClient.get<TeamSupervisionSummary[]>('/teams'),
-        httpClient.get<RemoteObjective[]>('/objectives').catch(() => [] as RemoteObjective[]),
-        httpClient.get<RemoteActivity[]>('/activities').catch(() => [] as RemoteActivity[]),
+        hasToken ? httpClient.get<RemoteObjective[]>('/objectives').catch(() => [] as RemoteObjective[]) : Promise.resolve([] as RemoteObjective[]),
+        hasToken ? httpClient.get<RemoteActivity[]>('/activities').catch(() => [] as RemoteActivity[]) : Promise.resolve([] as RemoteActivity[]),
       ]);
       if (Array.isArray(teams)) {
         const pending = this.outbox ? await this.outbox.getPendingEntityIds('team') : new Set<string>();

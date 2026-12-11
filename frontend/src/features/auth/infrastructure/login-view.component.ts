@@ -98,7 +98,7 @@ export class LoginViewComponent implements OnInit, OnDestroy {
 
     try {
       const res = await httpClient.post<BackendLoginResponse>('/auth/login', { identifier, password });
-      if (res?.success) {
+      if (res?.success || res?.accessToken || res?.token) {
         const tok = res.accessToken || res.token;
         if (tok && typeof localStorage !== 'undefined') localStorage.setItem('misincol_auth_token', tok);
 
