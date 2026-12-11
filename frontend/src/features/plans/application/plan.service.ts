@@ -35,7 +35,10 @@ export class PlanService {
       if (teamId) fetchRemotePlansForTeam(teamId, this.allPlans()).then((r) => { if (r && this.activeTeamId() === teamId) this.applyRemotePlans(r); }).catch(() => {});
     };
     serviceBus.subscribe('offline:sync_reconcile', pull);
-    serviceBus.subscribe('auth:login', pull);
+    serviceBus.subscribe('auth:login', (evt) => {
+      if (evt?.teamId && evt.teamId !== 'national') this.activeTeamId.set(evt.teamId);
+      pull();
+    });
     serviceBus.subscribe('offline:entity_id_mapped', ({ entityType, localId, remoteId }) => {
       const remapped = applyMappedEntityId(this.allPlans(), entityType, localId, remoteId);
       if (remapped) this.applyRemotePlans(remapped);

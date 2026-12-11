@@ -29,7 +29,10 @@ export class SecurityUsersService {
   }
 
   private async syncFromBackend(): Promise<void> {
-    if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return;
+    if (typeof localStorage !== 'undefined') {
+      if (!localStorage.getItem('misincol_auth_token')) return;
+      try { const s = JSON.parse(localStorage.getItem('misincol_auth_session') || 'null'); if (s && s.role !== 'admin') return; } catch { /* ignore */ }
+    }
     try {
       const res = await httpClient.get<any[]>('/users');
       if (Array.isArray(res) && res.length > 0) {
@@ -136,12 +139,8 @@ export class SecurityUsersService {
 
   async saveUsersToBackend(): Promise<boolean> {
     this.isSaving.set(true);
-    try {
-      this.persist(this.users());
-      await httpClient.post('/security/users/sync', { users: this.users() });
-      this.toastSvc.toast.success('Usuarios y roles sincronizados en el servidor', 'Seguridad');
-      return true;
-    } catch { return false; } finally { this.isSaving.set(false); }
+    try { this.persist(this.users()); await httpClient.post('/security/users/sync', { users: this.users() }); this.toastSvc.toast.success('Usuarios y roles sincronizados en el servidor', 'Seguridad'); return true; }
+    catch { return false; } finally { this.isSaving.set(false); }
   }
 
   resetUsers(): void { this.persist(INITIAL_SYSTEM_USERS); this.toastSvc.toast.info('Listado restablecido a valores predeterminados', 'Seguridad'); }

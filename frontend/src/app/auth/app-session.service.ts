@@ -128,9 +128,9 @@ export class AppSessionService {
   }
 
   handleLogout(): void {
-    this.session.set(null);
-    this.isAdminPreview.set(false);
-    try { localStorage.removeItem(STORAGE_KEY_AUTH); } catch { /* ignore */ }
+    this.session.set(null); this.isAdminPreview.set(false);
+    try { localStorage.removeItem(STORAGE_KEY_AUTH); localStorage.removeItem('misincol_auth_token'); } catch { /* ignore */ }
+    serviceBus.publish('auth:logout', undefined);
     this.toastService.toast.info('Has cerrado la sesión correctamente', 'Sesión Finalizada');
   }
 

@@ -19,6 +19,7 @@ export class RealtimeSocketService {
   readonly isConnected = signal<boolean>(false);
 
   private socket: WebSocket | null = null;
+  private activeToken: string | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private reconcileTimer: ReturnType<typeof setTimeout> | null = null;
@@ -41,11 +42,13 @@ export class RealtimeSocketService {
     const token = typeof localStorage !== 'undefined' ? localStorage.getItem('misincol_auth_token') : null;
     if (!token) return;
     if (this.socket && (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)) {
-      return;
+      if (this.activeToken === token) return;
+      this.disconnect();
     }
 
     this.clearTimers();
     try {
+      this.activeToken = token;
       const ws = new WebSocket(buildWebSocketUrl(ENV.apiBaseUrl, token));
       this.socket = ws;
 
@@ -82,6 +85,7 @@ export class RealtimeSocketService {
   disconnect(): void {
     this.clearTimers();
     this.isConnected.set(false);
+    this.activeToken = null;
     if (this.socket) {
       try { this.socket.close(); } catch { /* ignore */ }
       this.socket = null;
