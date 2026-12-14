@@ -1,11 +1,11 @@
-import { Component, ChangeDetectionStrategy, input, output, signal, computed, effect, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, signal, computed, effect, inject, OnDestroy } from '@angular/core';
 import { AppIconComponent } from '../../../shared/components/icon/app-icon.component';
 import type { MissionaryTeam } from '../../auth/domain/auth.types';
 import type { TeamNote, NoteCategory } from '../domain/notes.types';
 import { getInitialTeamNotes, stripLegacySeedNotes } from '../application/initialTeamNotes';
 import { fetchNotesFromBackend, filterAndSortNotes, syncNoteCreateToBackend, syncNotePinToBackend, syncNoteDeleteToBackend } from '../application/notes-sync.helper';
 import { appendAuditLog } from '../../audit/application/auditStorage';
-import { serviceBus } from '../../../core/bus';
+import { serviceBus, type ServiceBusSubscription } from '../../../core/bus';
 import { AppSessionService } from '../../../app/auth/app-session.service';
 import { NotesModalHeaderComponent } from './notesModal/notes-modal-header.component';
 import { NoteEditorFormComponent, type NoteDraftPayload } from './notesModal/note-editor-form.component';
@@ -61,7 +61,7 @@ import { NoteItemCardComponent } from './notesModal/note-item-card.component';
     }
   `,
 })
-export class TeamNotesModalComponent {
+export class TeamNotesModalComponent implements OnDestroy {
   private readonly sessionSvc = inject(AppSessionService);
   readonly isOpen = input.required<boolean>();
   readonly activeTeam = input.required<MissionaryTeam>();
@@ -71,6 +71,7 @@ export class TeamNotesModalComponent {
   readonly globalNotes = signal<TeamNote[]>(this.loadGlobalNotes());
   readonly selectedCategory = signal<NoteCategory | 'all'>('all');
   readonly searchTerm = signal('');
+  private readonly syncSub: ServiceBusSubscription;
 
   readonly filteredNotes = computed(() =>
     filterAndSortNotes([...this.globalNotes(), ...this.notes()], this.activeTeam().id, this.selectedCategory(), this.searchTerm(), this.sessionSvc.session())
@@ -80,34 +81,28 @@ export class TeamNotesModalComponent {
     effect(() => {
       const team = this.activeTeam();
       this.globalNotes.set(this.loadGlobalNotes());
-      try {
-        const saved = localStorage.getItem(`misincol_team_notes_${team.id}`);
-        const local = saved ? stripLegacySeedNotes(JSON.parse(saved), team.id) : getInitialTeamNotes(team.id, team.name, team.leader);
-        this.notes.set(local);
-      } catch {
-        this.notes.set([]);
-      }
-      fetchNotesFromBackend(team.id).then((remote) => {
-        if (!remote) return;
-        const clean = stripLegacySeedNotes(remote, team.id);
-        this.saveGlobalNotes(clean.filter((n) => n.visibility === 'all'));
-        this.saveNotes(clean.filter((n) => n.visibility !== 'all'));
-      });
+    try { const s = localStorage.getItem(`misincol_team_notes_${team.id}`); this.notes.set(s ? stripLegacySeedNotes(JSON.parse(s), team.id) : getInitialTeamNotes(team.id, team.name, team.leader)); } catch { this.notes.set([]); }
+      this.refreshRemoteNotes(team.id);
+    });
+    this.syncSub = serviceBus.subscribe('offline:sync_reconcile', () => {
+      if (this.isOpen()) this.refreshRemoteNotes(this.activeTeam().id);
     });
   }
 
-  private loadGlobalNotes(): TeamNote[] {
-    try { const raw = localStorage.getItem('misincol_global_notes_v1'); return raw ? JSON.parse(raw) : []; } catch { return []; }
+  ngOnDestroy(): void { this.syncSub.unsubscribe(); }
+
+  private refreshRemoteNotes(teamId: string): void {
+    fetchNotesFromBackend(teamId).then((remote) => {
+      if (!remote) return;
+      const clean = stripLegacySeedNotes(remote, teamId);
+      this.saveGlobalNotes(clean.filter((n) => n.visibility === 'all'));
+      this.saveNotes(clean.filter((n) => n.visibility !== 'all'));
+    });
   }
 
-  private saveNotes(updated: TeamNote[]): void {
-    this.notes.set(updated);
-    try { localStorage.setItem(`misincol_team_notes_${this.activeTeam().id}`, JSON.stringify(updated)); } catch { /* ignore */ }
-  }
-  private saveGlobalNotes(updated: TeamNote[]): void {
-    this.globalNotes.set(updated);
-    try { localStorage.setItem('misincol_global_notes_v1', JSON.stringify(updated)); } catch { /* ignore */ }
-  }
+  private loadGlobalNotes(): TeamNote[] { try { const r = localStorage.getItem('misincol_global_notes_v1'); return r ? JSON.parse(r) : []; } catch { return []; } }
+  private saveNotes(updated: TeamNote[]): void { this.notes.set(updated); try { localStorage.setItem(`misincol_team_notes_${this.activeTeam().id}`, JSON.stringify(updated)); } catch { /* ignore */ } }
+  private saveGlobalNotes(updated: TeamNote[]): void { this.globalNotes.set(updated); try { localStorage.setItem('misincol_global_notes_v1', JSON.stringify(updated)); } catch { /* ignore */ } }
 
   addNote(draft: NoteDraftPayload): void {
     const team = this.activeTeam(), sess = this.sessionSvc.session();
@@ -121,11 +116,12 @@ export class TeamNotesModalComponent {
     };
     if (newNote.visibility === 'all') this.saveGlobalNotes([newNote, ...this.globalNotes()]);
     else this.saveNotes([newNote, ...this.notes()]);
-    syncNoteCreateToBackend(newNote);
-    const logPayload = {
-      teamId: team.id, teamName: team.name, userName: author, userEmail: authorEmail, actionType: 'note_add' as const,
-      title: `Nota en agenda: ${draft.title.trim().slice(0, 30)}`, detail: `[${draft.category}] ${draft.content.trim().slice(0, 80)}`,
-    };
+    syncNoteCreateToBackend(newNote).then((saved) => {
+      if (!saved) return;
+      if (saved.visibility === 'all') this.saveGlobalNotes(this.globalNotes().map((n) => (n.id === newNote.id ? saved : n)));
+      else this.saveNotes(this.notes().map((n) => (n.id === newNote.id ? saved : n)));
+    });
+    const logPayload = { teamId: team.id, teamName: team.name, userName: author, userEmail: authorEmail, actionType: 'note_add' as const, title: `Nota en agenda: ${draft.title.trim().slice(0, 30)}`, detail: `[${draft.category}] ${draft.content.trim().slice(0, 80)}` };
     appendAuditLog(team.id, logPayload, author);
     serviceBus.publish('audit:log', logPayload);
     serviceBus.publish('ui:toast', { message: 'Nota agregada a la agenda territorial', type: 'success' });

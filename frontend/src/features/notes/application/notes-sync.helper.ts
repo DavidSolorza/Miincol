@@ -42,9 +42,14 @@ export async function fetchNotesFromBackend(teamId: string): Promise<TeamNote[] 
   }
 }
 
-export function syncNoteCreateToBackend(note: TeamNote): void {
-  if (!hasToken()) return;
-  httpClient.post('/notes', note).catch(() => {});
+export async function syncNoteCreateToBackend(note: TeamNote): Promise<TeamNote | null> {
+  if (!hasToken()) return null;
+  try {
+    const res = await httpClient.post<TeamNote>('/notes', note);
+    return res && res.id ? res : null;
+  } catch {
+    return null;
+  }
 }
 
 export function syncNotePinToBackend(id: string, isPinned: boolean): void {
