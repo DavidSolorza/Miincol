@@ -1,10 +1,11 @@
-import { Component, ChangeDetectionStrategy, input, output, signal, computed, effect } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, signal, computed, effect, inject } from '@angular/core';
 import { AppIconComponent } from '../../../shared/components/icon/app-icon.component';
 import type { MissionaryTeam } from '../../auth/domain/auth.types';
 import type { TeamNote, NoteCategory } from '../domain/notes.types';
 import { getInitialTeamNotes } from '../application/initialTeamNotes';
 import { appendAuditLog } from '../../audit/application/auditStorage';
 import { serviceBus } from '../../../core/bus';
+import { AppSessionService } from '../../../app/auth/app-session.service';
 import { NotesModalHeaderComponent } from './notesModal/notes-modal-header.component';
 import { NoteEditorFormComponent, type NoteDraftPayload } from './notesModal/note-editor-form.component';
 import { NotesFilterTabsComponent } from './notesModal/notes-filter-tabs.component';
@@ -59,34 +60,42 @@ import { NoteItemCardComponent } from './notesModal/note-item-card.component';
     }
   `,
 })
-// Modal de agenda territorial para gestionar notas, ideas y motivos de oración por equipo
 export class TeamNotesModalComponent {
-  // Entradas de visibilidad y equipo activo; salida para cerrar el modal
+  private readonly sessionSvc = inject(AppSessionService);
   readonly isOpen = input.required<boolean>();
   readonly activeTeam = input.required<MissionaryTeam>();
   readonly closed = output<void>();
 
-  // Signals para la lista de notas, categoría seleccionada y término de búsqueda
   readonly notes = signal<TeamNote[]>([]);
+  readonly globalNotes = signal<TeamNote[]>(this.loadGlobalNotes());
   readonly selectedCategory = signal<NoteCategory | 'all'>('all');
   readonly searchTerm = signal('');
 
-  // Signal computado que filtra notas por categoría/texto y prioriza las fijadas (pinned)
   readonly filteredNotes = computed(() => {
     const cat = this.selectedCategory();
     const query = this.searchTerm().toLowerCase();
-    return this.notes()
-      .filter((n) => (cat === 'all' || n.category === cat) && (n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query)))
+    const sess = this.sessionSvc.session();
+    const isAdmin = sess?.role === 'admin' || sess?.role === 'director_general' || sess?.role === 'administradora';
+    const userEmail = String((sess as { email?: string } | null)?.email || '').toLowerCase();
+    const userName = (sess?.userName || '').toLowerCase();
+    const merged = [...this.globalNotes(), ...this.notes()];
+    return merged
+      .filter((n) => {
+        const vis = n.visibility || 'team';
+        const isAuthor = (!!n.authorEmail && !!userEmail && n.authorEmail.toLowerCase() === userEmail) || (!!userName && n.author.toLowerCase() === userName);
+        if (vis === 'admin' && !isAdmin && !isAuthor) return false;
+        if (vis === 'team' && !isAdmin && n.teamId !== this.activeTeam().id && !isAuthor) return false;
+        return (cat === 'all' || n.category === cat) && (n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query));
+      })
       .sort((a, b) => (a.isPinned !== b.isPinned ? (a.isPinned ? -1 : 1) : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
   });
 
-  // Efecto reactivo que carga las notas del equipo activo desde localStorage o usa semillas
   constructor() {
     effect(() => {
       const team = this.activeTeam();
-      const key = `misincol_team_notes_${team.id}`;
+      this.globalNotes.set(this.loadGlobalNotes());
       try {
-        const saved = localStorage.getItem(key);
+        const saved = localStorage.getItem(`misincol_team_notes_${team.id}`);
         this.notes.set(saved ? JSON.parse(saved) : getInitialTeamNotes(team.id, team.name, team.leader));
       } catch {
         this.notes.set(getInitialTeamNotes(team.id, team.name, team.leader));
@@ -94,25 +103,33 @@ export class TeamNotesModalComponent {
     });
   }
 
-  // Actualiza el signal de notas y persiste los cambios en localStorage
+  private loadGlobalNotes(): TeamNote[] {
+    try { const raw = localStorage.getItem('misincol_global_notes_v1'); return raw ? JSON.parse(raw) : []; } catch { return []; }
+  }
+
   private saveNotes(updated: TeamNote[]): void {
     this.notes.set(updated);
     try { localStorage.setItem(`misincol_team_notes_${this.activeTeam().id}`, JSON.stringify(updated)); } catch { /* ignore */ }
   }
+  private saveGlobalNotes(updated: TeamNote[]): void {
+    this.globalNotes.set(updated);
+    try { localStorage.setItem('misincol_global_notes_v1', JSON.stringify(updated)); } catch { /* ignore */ }
+  }
 
-  // Crea una nueva nota, la guarda y publica eventos de auditoría y notificación
   addNote(draft: NoteDraftPayload): void {
-    const team = this.activeTeam();
-    const author = team.leader || 'Misionero';
+    const team = this.activeTeam(), sess = this.sessionSvc.session();
+    const author = sess?.userName || team.leader || 'Integrante';
+    const authorEmail = (sess as { email?: string } | null)?.email || (team as { leaderEmail?: string }).leaderEmail;
     const newNote: TeamNote = {
       id: `note-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       teamId: team.id, title: draft.title.trim(), content: draft.content.trim(),
-      category: draft.category, isPinned: draft.isPinned, author,
-      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      category: draft.category, visibility: draft.visibility || 'team', isPinned: draft.isPinned,
+      author, authorEmail, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
     };
-    this.saveNotes([newNote, ...this.notes()]);
+    if (newNote.visibility === 'all') this.saveGlobalNotes([newNote, ...this.globalNotes()]);
+    else this.saveNotes([newNote, ...this.notes()]);
     const logPayload = {
-      teamId: team.id, teamName: team.name, userName: author, userEmail: (team as { leaderEmail?: string }).leaderEmail, actionType: 'note_add' as const,
+      teamId: team.id, teamName: team.name, userName: author, userEmail: authorEmail, actionType: 'note_add' as const,
       title: `Nota en agenda: ${draft.title.trim().slice(0, 30)}`, detail: `[${draft.category}] ${draft.content.trim().slice(0, 80)}`,
     };
     appendAuditLog(team.id, logPayload, author);
@@ -120,8 +137,13 @@ export class TeamNotesModalComponent {
     serviceBus.publish('ui:toast', { message: 'Nota agregada a la agenda territorial', type: 'success' });
   }
 
-  // Alterna el estado de fijación (pin) de una nota específica
-  togglePin(id: string): void { this.saveNotes(this.notes().map((n) => (n.id === id ? { ...n, isPinned: !n.isPinned } : n))); }
-  // Elimina una nota de la agenda y muestra confirmación visual
-  deleteNote(id: string): void { this.saveNotes(this.notes().filter((n) => n.id !== id)); serviceBus.publish('ui:toast', { message: 'Nota eliminada', type: 'info' }); }
+  togglePin(id: string): void {
+    if (this.globalNotes().some((n) => n.id === id)) this.saveGlobalNotes(this.globalNotes().map((n) => (n.id === id ? { ...n, isPinned: !n.isPinned } : n)));
+    else this.saveNotes(this.notes().map((n) => (n.id === id ? { ...n, isPinned: !n.isPinned } : n)));
+  }
+  deleteNote(id: string): void {
+    if (this.globalNotes().some((n) => n.id === id)) this.saveGlobalNotes(this.globalNotes().filter((n) => n.id !== id));
+    else this.saveNotes(this.notes().filter((n) => n.id !== id));
+    serviceBus.publish('ui:toast', { message: 'Nota eliminada', type: 'info' });
+  }
 }

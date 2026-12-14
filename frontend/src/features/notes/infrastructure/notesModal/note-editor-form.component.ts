@@ -1,14 +1,20 @@
 import { Component, ChangeDetectionStrategy, output, signal } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
-import { type NoteCategory, NOTE_CATEGORIES } from '../../domain/notes.types';
+import { type NoteCategory, type NoteVisibility, NOTE_CATEGORIES } from '../../domain/notes.types';
 
-// Datos del borrador de una nueva nota antes de guardarse
 export interface NoteDraftPayload {
   title: string;
   content: string;
   category: NoteCategory;
+  visibility: NoteVisibility;
   isPinned: boolean;
 }
+
+const VISIBILITY_OPTIONS: { id: NoteVisibility; label: string }[] = [
+  { id: 'all', label: 'Todos' },
+  { id: 'team', label: 'Solo Equipo' },
+  { id: 'admin', label: 'Solo Admin' },
+];
 
 @Component({
   selector: 'app-note-editor-form',
@@ -26,14 +32,14 @@ export interface NoteDraftPayload {
           type="text"
           placeholder="Título o asunto de la idea..."
           [value]="title()"
-          (input)="onTitleInput($event)"
+          (input)="title.set($any($event.target).value)"
           required
           class="sm:col-span-2 px-3 py-1.5 rounded-lg text-xs border border-stone-200 bg-white focus:outline-hidden focus:border-stone-400 focus:ring-1 focus:ring-stone-300"
         />
 
         <select
           [value]="category()"
-          (change)="onCategoryChange($event)"
+          (change)="category.set($any($event.target).value)"
           class="px-2.5 py-1.5 rounded-lg text-xs border border-stone-200 bg-white focus:outline-hidden focus:border-stone-400 font-medium cursor-pointer"
         >
           @for (cat of categoryKeys; track cat) {
@@ -45,13 +51,32 @@ export interface NoteDraftPayload {
       <textarea
         placeholder="Escribe aquí los detalles de la idea, apunte de reunión o motivo de oración..."
         [value]="content()"
-        (input)="onContentInput($event)"
+        (input)="content.set($any($event.target).value)"
         rows="2"
         required
         class="w-full px-3 py-2 rounded-lg text-xs border border-stone-200 bg-white focus:outline-hidden focus:border-stone-400 focus:ring-1 focus:ring-stone-300 resize-none"
       ></textarea>
 
-      <div class="flex justify-end">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[10.5px] font-bold text-stone-500">Visible para:</span>
+          @for (opt of visibilityOptions; track opt.id) {
+            <label
+              [class]="'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold border cursor-pointer transition ' + (visibility() === opt.id ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100')"
+            >
+              <input
+                type="radio"
+                name="noteVisibility"
+                [value]="opt.id"
+                [checked]="visibility() === opt.id"
+                (change)="visibility.set(opt.id)"
+                class="sr-only"
+              />
+              <span>{{ opt.label }}</span>
+            </label>
+          }
+        </div>
+
         <button
           type="submit"
           class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 font-['Outfit']"
@@ -63,41 +88,18 @@ export interface NoteDraftPayload {
     </form>
   `,
 })
-// Formulario para redactar, categorizar y fijar una nueva nota territorial
 export class NoteEditorFormComponent {
-  // Evento emitido cuando el usuario guarda una nueva nota válida
   readonly noteAdded = output<NoteDraftPayload>();
-
   readonly categories = NOTE_CATEGORIES;
   readonly categoryKeys = Object.keys(NOTE_CATEGORIES) as NoteCategory[];
+  readonly visibilityOptions = VISIBILITY_OPTIONS;
 
-  // Signals locales para los campos del formulario de creación de nota
   readonly title = signal('');
   readonly content = signal('');
   readonly category = signal<NoteCategory>('idea');
+  readonly visibility = signal<NoteVisibility>('team');
   readonly isPinned = signal(false);
 
-  // Actualiza el título conforme el usuario escribe
-  onTitleInput(event: Event): void {
-    this.title.set((event.target as HTMLInputElement).value);
-  }
-
-  // Actualiza el cuerpo de la nota conforme el usuario escribe
-  onContentInput(event: Event): void {
-    this.content.set((event.target as HTMLTextAreaElement).value);
-  }
-
-  // Cambia la categoría seleccionada de la nota
-  onCategoryChange(event: Event): void {
-    this.category.set((event.target as HTMLSelectElement).value as NoteCategory);
-  }
-
-  // Alterna si la nota debe fijarse al inicio de la agenda
-  onPinChange(event: Event): void {
-    this.isPinned.set((event.target as HTMLInputElement).checked);
-  }
-
-  // Valida el formulario, emite el borrador de nota y limpia los campos
   handleSubmit(event: Event): void {
     event.preventDefault();
     if (!this.title().trim() || !this.content().trim()) return;
@@ -105,6 +107,7 @@ export class NoteEditorFormComponent {
       title: this.title(),
       content: this.content(),
       category: this.category(),
+      visibility: this.visibility(),
       isPinned: this.isPinned(),
     });
     this.title.set('');
@@ -112,4 +115,3 @@ export class NoteEditorFormComponent {
     this.isPinned.set(false);
   }
 }
-

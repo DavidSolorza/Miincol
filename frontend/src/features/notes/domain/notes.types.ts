@@ -1,5 +1,6 @@
 // Categorías permitidas para clasificar notas en la agenda territorial
 export type NoteCategory = 'idea' | 'actividad' | 'oracion' | 'urgente' | 'advertencia' | 'general';
+export type NoteVisibility = 'all' | 'team' | 'admin';
 
 // Entidad de dominio que representa un apunte o nota de campo del equipo
 export interface TeamNote {
@@ -8,11 +9,19 @@ export interface TeamNote {
   title: string;
   content: string;
   category: NoteCategory;
+  visibility?: NoteVisibility;
   isPinned: boolean;
   author: string;
+  authorEmail?: string;
   createdAt: string;
   updatedAt: string;
 }
+
+export const NOTE_VISIBILITY_LABELS: Record<NoteVisibility, { label: string; badgeClass: string }> = {
+  all: { label: 'Todos', badgeClass: 'bg-sky-50 text-sky-800 border-sky-200' },
+  team: { label: 'Solo Equipo', badgeClass: 'bg-stone-100 text-stone-700 border-stone-200' },
+  admin: { label: 'Solo Admin', badgeClass: 'bg-purple-50 text-purple-800 border-purple-200' },
+};
 
 export interface NoteCategoryConfig {
   label: string;
