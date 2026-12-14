@@ -33,12 +33,9 @@ const COLOR_PRESETS = [
         </div>
         <div>
           <label class="block text-xs font-bold text-stone-600 mb-1">Presupuesto Anual (COP)</label>
-          <input
-            type="number"
-            [value]="formData.totalBudget"
-            (input)="updateChange.emit({ totalBudget: +$any($event.target).value || 0 })"
-            class="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-stone-800"
-          />
+          <div class="w-full px-3 py-2 text-[11px] rounded-xl border border-stone-200 bg-stone-100/80 text-stone-600 font-medium">
+            Automático: suma de objetivos y actividades
+          </div>
         </div>
       </div>
 

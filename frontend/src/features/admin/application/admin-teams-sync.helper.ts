@@ -32,7 +32,7 @@ export function syncTeamCreatedToBackend(team: TeamSupervisionSummary, dto: Crea
     name: team.name, ethnicity: team.ethnicity, region: team.region, department: team.department,
     location: team.department && team.region ? `${team.department} - ${team.region}` : (team.department || team.region || team.name),
     population: 10000, evangelicaCongregations: 1, evangelicalsCount: 50,
-    totalBudget: Number(team.totalBudget ?? 0), leader: team.leader, leaderEmail,
+    totalBudget: 0, leader: team.leader, leaderEmail,
     leaderPhone: team.leaderPhone, themeColor: team.themeColor,
     healthStatus: team.healthStatus || 'Optimo', accessPin: team.accessPin,
     membersWithAccounts, currentPhaseId: team.currentPhaseId,

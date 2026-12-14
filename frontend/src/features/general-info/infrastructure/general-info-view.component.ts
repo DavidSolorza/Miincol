@@ -115,11 +115,7 @@ export class GeneralInfoViewComponent {
     return this.dashboardSvc.allTeams().find((t) => t.id === id || t.slug === id);
   });
 
-  readonly displayTotalBudget = computed(() => {
-    const assigned = this.teamSummary()?.totalBudget;
-    if (assigned && Number(assigned) > 0) return Number(assigned);
-    return this.infoService.totalBudget();
-  });
+  readonly displayTotalBudget = computed(() => this.infoService.totalBudget());
 
   readonly displayExecutionPercentage = computed(() => {
     const tot = this.displayTotalBudget();
