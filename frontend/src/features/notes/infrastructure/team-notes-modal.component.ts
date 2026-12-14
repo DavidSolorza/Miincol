@@ -2,7 +2,8 @@ import { Component, ChangeDetectionStrategy, input, output, signal, computed, ef
 import { AppIconComponent } from '../../../shared/components/icon/app-icon.component';
 import type { MissionaryTeam } from '../../auth/domain/auth.types';
 import type { TeamNote, NoteCategory } from '../domain/notes.types';
-import { getInitialTeamNotes } from '../application/initialTeamNotes';
+import { getInitialTeamNotes, stripLegacySeedNotes } from '../application/initialTeamNotes';
+import { fetchNotesFromBackend, filterAndSortNotes, syncNoteCreateToBackend, syncNotePinToBackend, syncNoteDeleteToBackend } from '../application/notes-sync.helper';
 import { appendAuditLog } from '../../audit/application/auditStorage';
 import { serviceBus } from '../../../core/bus';
 import { AppSessionService } from '../../../app/auth/app-session.service';
@@ -71,24 +72,9 @@ export class TeamNotesModalComponent {
   readonly selectedCategory = signal<NoteCategory | 'all'>('all');
   readonly searchTerm = signal('');
 
-  readonly filteredNotes = computed(() => {
-    const cat = this.selectedCategory();
-    const query = this.searchTerm().toLowerCase();
-    const sess = this.sessionSvc.session();
-    const isAdmin = sess?.role === 'admin' || sess?.role === 'director_general' || sess?.role === 'administradora';
-    const userEmail = String((sess as { email?: string } | null)?.email || '').toLowerCase();
-    const userName = (sess?.userName || '').toLowerCase();
-    const merged = [...this.globalNotes(), ...this.notes()];
-    return merged
-      .filter((n) => {
-        const vis = n.visibility || 'team';
-        const isAuthor = (!!n.authorEmail && !!userEmail && n.authorEmail.toLowerCase() === userEmail) || (!!userName && n.author.toLowerCase() === userName);
-        if (vis === 'admin' && !isAdmin && !isAuthor) return false;
-        if (vis === 'team' && !isAdmin && n.teamId !== this.activeTeam().id && !isAuthor) return false;
-        return (cat === 'all' || n.category === cat) && (n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query));
-      })
-      .sort((a, b) => (a.isPinned !== b.isPinned ? (a.isPinned ? -1 : 1) : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
-  });
+  readonly filteredNotes = computed(() =>
+    filterAndSortNotes([...this.globalNotes(), ...this.notes()], this.activeTeam().id, this.selectedCategory(), this.searchTerm(), this.sessionSvc.session())
+  );
 
   constructor() {
     effect(() => {
@@ -96,10 +82,17 @@ export class TeamNotesModalComponent {
       this.globalNotes.set(this.loadGlobalNotes());
       try {
         const saved = localStorage.getItem(`misincol_team_notes_${team.id}`);
-        this.notes.set(saved ? JSON.parse(saved) : getInitialTeamNotes(team.id, team.name, team.leader));
+        const local = saved ? stripLegacySeedNotes(JSON.parse(saved), team.id) : getInitialTeamNotes(team.id, team.name, team.leader);
+        this.notes.set(local);
       } catch {
-        this.notes.set(getInitialTeamNotes(team.id, team.name, team.leader));
+        this.notes.set([]);
       }
+      fetchNotesFromBackend(team.id).then((remote) => {
+        if (!remote) return;
+        const clean = stripLegacySeedNotes(remote, team.id);
+        this.saveGlobalNotes(clean.filter((n) => n.visibility === 'all'));
+        this.saveNotes(clean.filter((n) => n.visibility !== 'all'));
+      });
     });
   }
 
@@ -128,6 +121,7 @@ export class TeamNotesModalComponent {
     };
     if (newNote.visibility === 'all') this.saveGlobalNotes([newNote, ...this.globalNotes()]);
     else this.saveNotes([newNote, ...this.notes()]);
+    syncNoteCreateToBackend(newNote);
     const logPayload = {
       teamId: team.id, teamName: team.name, userName: author, userEmail: authorEmail, actionType: 'note_add' as const,
       title: `Nota en agenda: ${draft.title.trim().slice(0, 30)}`, detail: `[${draft.category}] ${draft.content.trim().slice(0, 80)}`,
@@ -138,12 +132,15 @@ export class TeamNotesModalComponent {
   }
 
   togglePin(id: string): void {
+    const target = [...this.globalNotes(), ...this.notes()].find((n) => n.id === id);
     if (this.globalNotes().some((n) => n.id === id)) this.saveGlobalNotes(this.globalNotes().map((n) => (n.id === id ? { ...n, isPinned: !n.isPinned } : n)));
     else this.saveNotes(this.notes().map((n) => (n.id === id ? { ...n, isPinned: !n.isPinned } : n)));
+    if (target) syncNotePinToBackend(id, !target.isPinned);
   }
   deleteNote(id: string): void {
     if (this.globalNotes().some((n) => n.id === id)) this.saveGlobalNotes(this.globalNotes().filter((n) => n.id !== id));
     else this.saveNotes(this.notes().filter((n) => n.id !== id));
+    syncNoteDeleteToBackend(id);
     serviceBus.publish('ui:toast', { message: 'Nota eliminada', type: 'info' });
   }
 }
