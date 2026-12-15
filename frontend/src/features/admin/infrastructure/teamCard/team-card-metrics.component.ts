@@ -15,39 +15,52 @@ const DEFAULT_PILLARS: PillarWorkSummary[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-3 pt-2.5 border-t border-stone-100 text-left">
-      <!-- Actividades (barra unificada minimalista) -->
-      <div class="grid grid-cols-4 divide-x divide-stone-200/70 rounded-2xl bg-[#FAF7F2]/80 border border-stone-200/60 py-2 text-center">
-        <div class="px-1 cursor-help" [title]="'Total de actividades registradas: ' + team.totalActivities">
-          <div class="text-sm font-black text-stone-900 leading-none">{{ team.totalActivities }}</div>
-          <div class="text-[9px] font-bold text-stone-400 uppercase mt-1 tracking-wider">Total</div>
+      <!-- Objetivos y Actividades (barra unificada minimalista) -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[9.5px] font-black uppercase tracking-wider text-stone-400">Objetivos y Actividades</span>
+          <span class="text-[9.5px] font-bold text-stone-500 font-mono">{{ totalObjectives }} obj · {{ team.totalActivities }} act</span>
         </div>
-        <div class="px-1 cursor-help" [title]="'Completadas al 100% (Terminado): ' + team.completedActivities + ' de ' + team.totalActivities">
-          <div class="text-sm font-black text-emerald-700 leading-none">{{ team.completedActivities }}</div>
-          <div class="text-[9px] font-bold text-emerald-600/80 uppercase mt-1 tracking-wider">Listas</div>
-        </div>
-        <div class="px-1 cursor-help" [title]="'En desarrollo (Iniciado, En Proceso o Consolidado): ' + team.inProgressActivities">
-          <div class="text-sm font-black text-[#E67324] leading-none">{{ team.inProgressActivities }}</div>
-          <div class="text-[9px] font-bold text-[#E67324]/80 uppercase mt-1 tracking-wider">Curso</div>
-        </div>
-        <div class="px-1 cursor-help" [title]="'Pendientes por iniciar (0%): ' + team.pendingActivities">
-          <div class="text-sm font-black text-stone-500 leading-none">{{ team.pendingActivities }}</div>
-          <div class="text-[9px] font-bold text-stone-400 uppercase mt-1 tracking-wider">Pend.</div>
+        <div class="grid grid-cols-5 divide-x divide-stone-200/70 rounded-2xl bg-[#FAF7F2]/80 border border-stone-200/60 py-2 text-center">
+          <div class="px-1 cursor-help" [title]="'Objetivos estratégicos creados en los pilares del equipo: ' + totalObjectives">
+            <div class="text-sm font-black text-[#8B251E] leading-none">{{ totalObjectives }}</div>
+            <div class="text-[8.5px] font-bold text-[#8B251E]/80 uppercase mt-1 tracking-wider">Obj.</div>
+          </div>
+          <div class="px-1 cursor-help" [title]="'Total de actividades registradas: ' + team.totalActivities">
+            <div class="text-sm font-black text-stone-900 leading-none">{{ team.totalActivities }}</div>
+            <div class="text-[8.5px] font-bold text-stone-400 uppercase mt-1 tracking-wider">Act.</div>
+          </div>
+          <div class="px-1 cursor-help" [title]="'Actividades completadas al 100% (Terminado): ' + team.completedActivities + ' de ' + team.totalActivities">
+            <div class="text-sm font-black text-emerald-700 leading-none">{{ team.completedActivities }}</div>
+            <div class="text-[8.5px] font-bold text-emerald-600/80 uppercase mt-1 tracking-wider">Listas</div>
+          </div>
+          <div class="px-1 cursor-help" [title]="'Actividades en desarrollo (Iniciado, En Proceso o Consolidado): ' + team.inProgressActivities">
+            <div class="text-sm font-black text-[#E67324] leading-none">{{ team.inProgressActivities }}</div>
+            <div class="text-[8.5px] font-bold text-[#E67324]/80 uppercase mt-1 tracking-wider">Curso</div>
+          </div>
+          <div class="px-1 cursor-help" [title]="'Actividades pendientes por iniciar (0%): ' + team.pendingActivities">
+            <div class="text-sm font-black text-stone-500 leading-none">{{ team.pendingActivities }}</div>
+            <div class="text-[8.5px] font-bold text-stone-400 uppercase mt-1 tracking-wider">Pend.</div>
+          </div>
         </div>
       </div>
 
       <!-- Presupuesto (tira unificada minimalista) -->
-      <div class="grid grid-cols-3 divide-x divide-stone-200/70 rounded-2xl bg-stone-50/70 border border-stone-200/60 py-2">
-        <div class="px-2.5 min-w-0 cursor-help" [title]="'Presupuesto anual asignado (suma de actividades): ' + formattedBudget">
-          <div class="text-[9px] font-bold text-stone-400 uppercase tracking-wider">Asignado</div>
-          <div class="text-[11px] font-black font-mono text-stone-900 truncate mt-0.5">{{ formattedBudget }}</div>
-        </div>
-        <div class="px-2.5 min-w-0 cursor-help" [title]="'Presupuesto usado / ejecutado: ' + formattedExecuted">
-          <div class="text-[9px] font-bold text-[#8B251E]/80 uppercase tracking-wider">Usado</div>
-          <div class="text-[11px] font-black font-mono text-[#8B251E] truncate mt-0.5">{{ formattedExecuted }}</div>
-        </div>
-        <div class="px-2.5 min-w-0 cursor-help" [title]="'Saldo disponible (Asignado − Usado): ' + formattedRemaining">
-          <div class="text-[9px] font-bold text-emerald-700/80 uppercase tracking-wider">Disponible</div>
-          <div class="text-[11px] font-black font-mono text-emerald-700 truncate mt-0.5">{{ formattedRemaining }}</div>
+      <div class="space-y-1">
+        <span class="text-[9.5px] font-black uppercase tracking-wider text-stone-400 block">Presupuesto del Plan</span>
+        <div class="grid grid-cols-3 divide-x divide-stone-200/70 rounded-2xl bg-stone-50/70 border border-stone-200/60 py-2">
+          <div class="px-2.5 min-w-0 cursor-help" [title]="'Presupuesto anual asignado (suma de actividades): ' + formattedBudget">
+            <div class="text-[9px] font-bold text-stone-400 uppercase tracking-wider">Asignado</div>
+            <div class="text-[11px] font-black font-mono text-stone-900 truncate mt-0.5">{{ formattedBudget }}</div>
+          </div>
+          <div class="px-2.5 min-w-0 cursor-help" [title]="'Presupuesto usado / ejecutado: ' + formattedExecuted">
+            <div class="text-[9px] font-bold text-[#8B251E]/80 uppercase tracking-wider">Usado</div>
+            <div class="text-[11px] font-black font-mono text-[#8B251E] truncate mt-0.5">{{ formattedExecuted }}</div>
+          </div>
+          <div class="px-2.5 min-w-0 cursor-help" [title]="'Saldo disponible (Asignado − Usado): ' + formattedRemaining">
+            <div class="text-[9px] font-bold text-emerald-700/80 uppercase tracking-wider">Disponible</div>
+            <div class="text-[11px] font-black font-mono text-emerald-700 truncate mt-0.5">{{ formattedRemaining }}</div>
+          </div>
         </div>
       </div>
 
@@ -101,5 +114,9 @@ export class TeamCardMetricsComponent {
 
   get activePillarsCount(): number {
     return this.pillarsList.filter((p) => p.objectivesCount > 0 || p.activitiesCount > 0).length;
+  }
+
+  get totalObjectives(): number {
+    return this.pillarsList.reduce((sum, p) => sum + (p.objectivesCount || 0), 0);
   }
 }
