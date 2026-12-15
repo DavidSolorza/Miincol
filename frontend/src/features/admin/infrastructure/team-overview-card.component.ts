@@ -62,8 +62,9 @@ export class TeamOverviewCardComponent implements OnChanges, OnDestroy {
   @Output() deleteTeam = new EventEmitter<TeamSupervisionSummary>();
 
   readonly isAuditModalOpen = signal(false);
-  readonly lastLoginFormatted = signal('Hoy, 09:00');
+  readonly lastLoginFormatted = signal('Sin ingresos');
   private sub?: ServiceBusSubscription;
+  private syncSub?: ServiceBusSubscription;
 
   get themeColor(): string {
     return this.team.themeColor || '#8B251E';
@@ -71,9 +72,10 @@ export class TeamOverviewCardComponent implements OnChanges, OnDestroy {
 
   constructor() {
     this.sub = serviceBus.subscribe('audit:log', (payload) => {
-      if (this.team && payload.teamId === this.team.id) {
-        this.refreshTelemetry();
-      }
+      if (this.team && payload.teamId === this.team.id) this.refreshTelemetry();
+    });
+    this.syncSub = serviceBus.subscribe('offline:sync_reconcile', () => {
+      if (this.team) this.refreshTelemetry();
     });
   }
 
@@ -93,6 +95,7 @@ export class TeamOverviewCardComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy() {
     this.sub?.unsubscribe();
+    this.syncSub?.unsubscribe();
   }
 
   private refreshTelemetry() {

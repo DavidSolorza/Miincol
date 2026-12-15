@@ -13,6 +13,7 @@ import { httpClient } from '../../../core/http/httpClient';
 import { INITIAL_NATIONAL_TEAMS } from './initialTeams';
 import { serviceBus } from '../../../core/bus';
 import { appendAuditLog } from '../../audit/application/auditStorage';
+import { fetchRemoteAuditLogs, cacheRemoteAuditLogsByTeam } from '../../audit/application/audit-sync.helper';
 
 const STORAGE_KEY = 'misincol_admin_teams';
 
@@ -43,12 +44,8 @@ export class AdminDashboardService {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.allTeams())); }
       catch (e) { console.warn('Error al persistir equipos:', e); }
     });
-    serviceBus.subscribe('offline:sync_reconcile', () => {
-      this.syncFromBackend();
-    });
-    serviceBus.subscribe('auth:login', () => {
-      this.syncFromBackend();
-    });
+    serviceBus.subscribe('offline:sync_reconcile', () => { this.syncFromBackend(); });
+    serviceBus.subscribe('auth:login', () => { this.syncFromBackend(); });
     serviceBus.subscribe('offline:entity_id_mapped', ({ entityType, localId, remoteId }) => {
       if (entityType === 'team') this.allTeams.update((prev) => prev.map((t) => (t.id === localId ? { ...t, id: remoteId, slug: remoteId } : t)));
     });
@@ -58,14 +55,19 @@ export class AdminDashboardService {
   public async syncFromBackend(): Promise<void> {
     const hasToken = typeof localStorage !== 'undefined' && Boolean(localStorage.getItem('misincol_auth_token'));
     try {
-      const [teams, objs, acts] = await Promise.all([
+      const [teams, objs, acts, logs] = await Promise.all([
         httpClient.get<TeamSupervisionSummary[]>('/teams'),
         hasToken ? httpClient.get<RemoteObjective[]>('/objectives').catch(() => [] as RemoteObjective[]) : Promise.resolve([] as RemoteObjective[]),
         hasToken ? httpClient.get<RemoteActivity[]>('/activities').catch(() => [] as RemoteActivity[]) : Promise.resolve([] as RemoteActivity[]),
+        hasToken ? fetchRemoteAuditLogs() : Promise.resolve([]),
       ]);
+      if (logs.length > 0) cacheRemoteAuditLogsByTeam(logs);
       if (Array.isArray(teams)) {
         const pending = this.outbox ? await this.outbox.getPendingEntityIds('team') : new Set<string>();
-        const merged = mergeBackendTeams(teams, this.allTeams(), pending);
+        const merged = mergeBackendTeams(teams, this.allTeams(), pending).map((t) => {
+          const teamUsers = this.securityUsersSvc.users().filter((u) => u.teamId === t.id || (t.slug && u.teamId === t.slug));
+          return teamUsers.length > t.membersCount ? { ...t, membersCount: teamUsers.length } : t;
+        });
         this.allTeams.set(enrichTeamsWithRemoteActivities(merged, objs || [], acts || []));
       }
     } catch { /* Usar estado local si el backend no responde */ }

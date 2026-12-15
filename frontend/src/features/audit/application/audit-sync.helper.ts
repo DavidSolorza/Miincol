@@ -21,6 +21,7 @@ export async function syncAuditLogToBackend(teamId: string, log: TeamAuditLog): 
     previousValue: log.previousValue !== undefined ? String(log.previousValue) : undefined,
     newValue: log.newValue !== undefined ? String(log.newValue) : undefined,
     phaseId: log.phaseId !== undefined ? String(log.phaseId) : undefined,
+    timestamp: log.timestamp || new Date().toISOString(),
   };
 
   if (!token || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
@@ -50,4 +51,28 @@ export async function fetchRemoteAuditLogs(): Promise<TeamAuditLog[]> {
   } catch {
     return [];
   }
+}
+
+export function cacheRemoteAuditLogsByTeam(logs: TeamAuditLog[]): void {
+  if (typeof localStorage === 'undefined' || !Array.isArray(logs) || logs.length === 0) return;
+  const byTeam = new Map<string, TeamAuditLog[]>();
+  for (const log of logs) {
+    const tid = String(log.teamId || '').trim();
+    if (!tid) continue;
+    const arr = byTeam.get(tid) || [];
+    arr.push(log);
+    byTeam.set(tid, arr);
+  }
+  byTeam.forEach((remoteList, tid) => {
+    try {
+      const key = `misincol_audit_logs_${tid}`;
+      const existing: TeamAuditLog[] = JSON.parse(localStorage.getItem(key) || '[]');
+      const seen = new Set<string>();
+      const merged = [...remoteList, ...(Array.isArray(existing) ? existing : [])]
+        .filter((item) => (item?.id && !seen.has(item.id) ? (seen.add(item.id), true) : false))
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+        .slice(0, 50);
+      localStorage.setItem(key, JSON.stringify(merged));
+    } catch { /* ignore */ }
+  });
 }

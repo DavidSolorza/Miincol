@@ -101,14 +101,14 @@ export const calculateTeamTelemetry = (teamId: string, leaderName = 'Líder'): T
   const logs = getStoredAuditLogs(teamId, leaderName);
   const lastLogin = logs.find((l) => l.actionType === 'login');
   const lastAction = logs.find((l) => l.actionType !== 'login') || logs[0];
-  const lastLoginAt = lastLogin?.timestamp || logs[0]?.timestamp || new Date().toISOString();
-  const diffHours = (Date.now() - new Date(lastLoginAt).getTime()) / 3600000;
+  const lastLoginAt = lastLogin?.timestamp || logs[0]?.timestamp || '';
+  const diffHours = lastLoginAt ? (Date.now() - new Date(lastLoginAt).getTime()) / 3600000 : 999;
 
   return {
     teamId,
     lastLoginAt,
-    lastLoginFormatted: formatTimeHour(lastLoginAt),
-    isRecentLogin: diffHours <= 24,
+    lastLoginFormatted: lastLoginAt ? formatTimeHour(lastLoginAt) : 'Sin ingresos',
+    isRecentLogin: Boolean(lastLoginAt) && diffHours <= 24,
     lastActionTitle: lastAction?.title || 'Sin actividad registrada',
     lastActionDetail: lastAction?.detail || 'No se han reportado movimientos',
     lastActionAt: lastAction ? formatRelativeTime(lastAction.timestamp) : 'Sin fecha',

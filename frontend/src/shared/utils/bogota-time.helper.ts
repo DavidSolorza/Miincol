@@ -2,7 +2,13 @@ export const BOGOTA_TIMEZONE = 'America/Bogota';
 export const BOGOTA_LOCALE = 'es-CO';
 
 function toValidDate(input: Date | string): Date | null {
-  const d = input instanceof Date ? input : new Date(input);
+  if (input instanceof Date) return Number.isNaN(input.getTime()) ? null : input;
+  let raw = String(input ?? '').trim();
+  if (!raw) return null;
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(raw)) {
+    raw = raw.replace(' ', 'T') + 'Z';
+  }
+  const d = new Date(raw);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
