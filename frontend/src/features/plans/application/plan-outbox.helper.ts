@@ -98,6 +98,7 @@ export function queueObjectiveMutation(
     const area = data?.essentialArea || 'Investigación';
     payload.teamId = teamId;
     payload.pillarId = phaseId;
+    payload.dynamicPosition = objNum;
     payload.title = data?.title || `Objetivo Estratégico #${objNum}`;
     payload.description = data?.description || 'Descripción del objetivo';
     payload.essentialArea = area;
@@ -115,6 +116,7 @@ export function queueObjectiveMutation(
       payload.stage = resolveValidStage(area, data.stage);
     }
     if (data.areaLevel !== undefined) payload.level = data.areaLevel;
+    if (data.shortTermGoal !== undefined) payload.shortTermGoal = data.shortTermGoal;
     if (data.mediumTermGoal !== undefined) payload.mediumTermGoal = data.mediumTermGoal;
     if (data.longTermGoal !== undefined) payload.longTermGoal = data.longTermGoal;
   }
