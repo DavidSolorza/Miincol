@@ -9,7 +9,10 @@ export function computePillarBudgetsFromPlans(teamId: string): PillarBudgetBreak
     const objs = plans[phaseKey]?.objectives || [];
     return objs
       .flatMap((o) => o.activities || [])
-      .reduce((sum, a) => sum + (Number(a.totalBudget) || 0), 0);
+      .reduce((sum, a) => {
+        const u = Number(a.unitBudget) || 0, t = Number(a.timesPerYear) || 1;
+        return sum + (u > 0 ? u * t : (Number(a.totalBudget) || 0));
+      }, 0);
   };
 
   const getPhaseExecuted = (phaseKey: string): number => {
@@ -17,7 +20,10 @@ export function computePillarBudgetsFromPlans(teamId: string): PillarBudgetBreak
     return objs
       .flatMap((o) => o.activities || [])
       .filter((a) => a.state === 'Completado' || a.state === 'Terminado')
-      .reduce((sum, a) => sum + (Number(a.totalBudget) || 0), 0);
+      .reduce((sum, a) => {
+        const u = Number(a.unitBudget) || 0, t = Number(a.timesPerYear) || 1;
+        return sum + (u > 0 ? u * t : (Number(a.totalBudget) || 0));
+      }, 0);
   };
 
   const investigacionBudget = getPhaseBudget('investigacion');
@@ -25,12 +31,18 @@ export function computePillarBudgetsFromPlans(teamId: string): PillarBudgetBreak
   const evangelizacionBudget = getPhaseBudget('evangelizacion');
   const entrenamientoBudget = getPhaseBudget('entrenamiento');
   const autocuidadoBudget = getPhaseBudget('autocuidado');
-  const executedTotalBudget =
+  let monthlySpent = 0;
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(`misincol_monthly_expenses_${teamId}`) : null;
+    if (raw) monthlySpent = Object.values(JSON.parse(raw) as Record<string, unknown>).reduce<number>((s, v) => s + (Number(v) || 0), 0);
+  } catch { /* ignore */ }
+  const executedFromActs =
     getPhaseExecuted('investigacion') +
     getPhaseExecuted('encarnacion') +
     getPhaseExecuted('evangelizacion') +
     getPhaseExecuted('entrenamiento') +
     getPhaseExecuted('autocuidado');
+  const executedTotalBudget = monthlySpent > 0 ? monthlySpent : executedFromActs;
 
   return {
     investigacionBudget,

@@ -79,7 +79,7 @@ export function enrichTeamsWithRemoteActivities(
     const plannedBudget = teamActs.reduce((s, a) => s + getActBudget(a), 0);
     const monthlySpent = teamActs.reduce((s, a) => s + getMonthlySpent(a), 0);
     const completedBudget = teamActs.filter((a) => { const st = getActStatus(a); return st === 'Completado' || st === 'Terminado'; }).reduce((s, a) => s + getActBudget(a), 0);
-    const totalBudget = plannedBudget;
+    const totalBudget = plannedBudget > 0 ? plannedBudget : (Number(team.totalBudget) || 0);
     const executedBudget = monthlySpent > 0 ? monthlySpent : Math.max(completedBudget, Number(team.executedBudget) || 0);
     const activeInitiatives = teamActs.map((a) => {
       const parentObj = teamObjs.find((o) => o.id === a.objectiveId);

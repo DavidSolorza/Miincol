@@ -35,7 +35,8 @@ export class GeneralInfoService {
     if (!tid || tid === 'nacional') return;
     const dynamicBudget = computePillarBudgetsFromPlans(tid);
     this.currentInfo.update((prev) => {
-      const next = { ...prev, budgetBreakdown: dynamicBudget };
+      const exec = dynamicBudget.executedTotalBudget || prev.budgetBreakdown.executedTotalBudget || 0;
+      const next = { ...prev, budgetBreakdown: { ...dynamicBudget, executedTotalBudget: exec } };
       this.persist(tid, next);
       return next;
     });

@@ -115,7 +115,10 @@ export class GeneralInfoViewComponent {
     return this.dashboardSvc.allTeams().find((t) => t.id === id || t.slug === id);
   });
 
-  readonly displayTotalBudget = computed(() => this.infoService.totalBudget());
+  readonly displayTotalBudget = computed(() => {
+    const dynamic = this.infoService.totalBudget();
+    return dynamic > 0 ? dynamic : Number(this.teamSummary()?.totalBudget || 0);
+  });
 
   readonly displayExecutionPercentage = computed(() => {
     const tot = this.displayTotalBudget();
