@@ -8,7 +8,7 @@ export function buildDefaultMembers(leader: string, teamMembers?: Array<string |
     const rawName = typeof item === 'string' ? item : (item?.fullName || item?.name || safeLeader);
     const nameStr = String(rawName || safeLeader);
     const isLeader = nameStr.toLowerCase().includes(clean) || (clean.length > 0 && clean.includes(nameStr.toLowerCase()));
-    const role = typeof item === 'object' && item?.roleInTeam ? item.roleInTeam : (i === 0 ? 'Líder Pastoral' : 'Obrero de Campo');
+    const role = typeof item === 'object' && item?.roleInTeam ? item.roleInTeam : (i === 0 ? 'Líder de Ministerio' : 'Integrante de Equipo');
     const phone = typeof item === 'object' && item?.contactInfo ? item.contactInfo : '';
     return { id: `m_${i + 1}`, name: isLeader ? safeLeader : nameStr, role, phone };
   });
