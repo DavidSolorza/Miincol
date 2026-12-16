@@ -111,13 +111,6 @@ export class ActivityModalComponent {
       scrollToFirstInvalidField();
       return;
     }
-    if (this.maxAllowedBudget() !== undefined && this.calculatedTotal() > this.maxAllowedBudget()!) {
-      this.toastService.toast.error(
-        `El valor de la actividad (${formatCurrencyCOP(this.calculatedTotal())}) excede el presupuesto disponible (${formatCurrencyCOP(this.maxAllowedBudget()!)}).`,
-        'Límite Presupuestal Superado'
-      );
-      return;
-    }
     const { totalWeeks, remainingWeeks } = calculateWeeks(f.startDate, f.endDate);
     const payload = { ...f, totalWeeks, remainingWeeks };
     const editing = this.activityToEdit();

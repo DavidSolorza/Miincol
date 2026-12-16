@@ -15,11 +15,7 @@ import { formatCurrencyCOP } from '../../../../shared/utils/formatters';
         <div class="text-right">
           <span class="text-[10px] text-stone-400 font-bold uppercase tracking-wider block">Total Actividad:</span>
           <span class="font-mono font-black text-stone-900 text-sm sm:text-base">{{ formatCurrency(calculatedTotal()) }}</span>
-          @if (maxAllowedBudget() !== undefined && calculatedTotal() > maxAllowedBudget()!) {
-            <span class="text-[10px] text-[#8B251E] font-bold block">⚠️ Supera el disponible (Máx: {{ formatCurrency(maxAllowedBudget()!) }})</span>
-          } @else if (maxAllowedBudget() !== undefined) {
-            <span class="text-[9.5px] text-emerald-700 font-semibold block">Disponible: {{ formatCurrency(maxAllowedBudget()! - calculatedTotal()) }}</span>
-          }
+          <span class="text-[9.5px] text-emerald-700 font-semibold block">Se suma al presupuesto total del plan</span>
         </div>
       </div>
 
