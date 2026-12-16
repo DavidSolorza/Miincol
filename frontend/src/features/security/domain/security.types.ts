@@ -41,7 +41,7 @@ export type RolePermissionsMatrix = Record<SystemRoleId, Record<PermissionKey, b
 export const SYSTEM_ROLES: SystemRoleDef[] = [
   {
     id: 'team_member',
-    name: 'Usuario equipo',
+    name: 'Misionero',
     badge: 'Campo',
     badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     description: 'Miembro del equipo misionero en territorio.',

@@ -115,15 +115,15 @@ export class AppSessionService {
     );
   }
 
-  handleMemberLogin(team?: TeamSupervisionSummary, memberName = 'Usuario'): void {
+  handleMemberLogin(team?: TeamSupervisionSummary, memberName = 'Misionero'): void {
     if (!team) return;
     const newSession: AuthSession = { role: 'member', teamId: team.id, userName: memberName };
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
-    recordLoginAudit(team.id, team.name, memberName, 'Usuario equipo', `Inicio de sesión de usuario de campo en ${team.name}`);
+    recordLoginAudit(team.id, team.name, memberName, 'Misionero', `Inicio de sesión de misionero en ${team.name}`);
     this.activeTeamId.set(team.id); this.activeView.set('general'); this.isAdminPreview.set(false);
     serviceBus.publish('auth:login', { role: 'team', teamId: team.id });
-    this.toastService.toast.success(`Bienvenido(a) ${memberName} (Usuario de Equipo)`, 'Sesión Iniciada');
+    this.toastService.toast.success(`Bienvenido(a) ${memberName} (Misionero)`, 'Sesión Iniciada');
   }
 
   handleLogout(): void {

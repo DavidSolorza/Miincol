@@ -31,7 +31,7 @@ export interface RoleOption {
 export const USER_ROLE_OPTIONS: RoleOption[] = [
   {
     id: 'team_member',
-    label: 'Usuario equipo',
+    label: 'Misionero',
     badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   },
   {
