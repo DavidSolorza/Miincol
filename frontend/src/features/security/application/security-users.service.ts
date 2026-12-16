@@ -126,8 +126,13 @@ export class SecurityUsersService {
     const updatedUser: SystemUser = { ...target, role: newRole, ...(isNat ? { teamId: undefined, teamName: 'Coordinación Nacional', territory: 'Nacional • Colombia' } : {}) };
     const updatedUsers = prev.map((u) => (u.id === userId ? updatedUser : u));
     this.persist(updatedUsers);
-    syncUserRoleToBackend(userId, newRole, target.email).then(async (ok) => {
-      const synced = ok || await syncUserUpdateToBackend(updatedUser, {}, updatedUsers, this.outbox || undefined);
+    syncUserRoleToBackend(userId, newRole, target.email).then(async (res) => {
+      if (res.rejected) {
+        this.persist(prev);
+        this.toastSvc.toast.error(res.message || 'El servidor rechazó el cambio de rol.', 'Error al cambiar rol');
+        return;
+      }
+      const synced = res.ok || await syncUserUpdateToBackend(updatedUser, {}, updatedUsers, this.outbox || undefined);
       if (synced) this.toastSvc.toast.success(`Rol de ${target.fullName} establecido en ${roleName}`, 'Seguridad');
       else this.toastSvc.toast.warning(`Cambio de rol de ${target.fullName} encolado para sincronizar`, 'Seguridad');
     }).catch(() => {});

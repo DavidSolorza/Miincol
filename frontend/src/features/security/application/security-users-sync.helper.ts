@@ -77,28 +77,32 @@ export function syncNewUsersToBackend(
   });
 }
 
-export async function syncUserRoleToBackend(userId: string, newRole: SystemRoleId, userEmail?: string): Promise<boolean> {
-  if (!hasAuthToken()) return false;
+export interface RoleSyncResult { ok: boolean; rejected?: boolean; status?: number; message?: string; }
+
+export async function syncUserRoleToBackend(userId: string, newRole: SystemRoleId, userEmail?: string): Promise<RoleSyncResult> {
+  if (!hasAuthToken()) return { ok: false };
   const backendRole = mapSystemRoleToBackend(newRole);
+  let lastErr: any = null;
   try {
     if (!userId.startsWith('usr-')) {
       await httpClient.patch(`/users/${userId}/role`, { role: backendRole });
-      return true;
+      return { ok: true };
     }
-  } catch (err) {
-    console.error(`Error al actualizar rol de ${userId} en el backend:`, err);
-  }
-  if (userEmail) {
+  } catch (err: any) { lastErr = err; console.error(`Error al actualizar rol de ${userId}:`, err); }
+
+  const st = lastErr?.status || lastErr?.statusCode;
+  if (userEmail && (userId.startsWith('usr-') || st === 404)) {
     try {
       const list = await httpClient.get<Array<{ id?: string; email?: string }>>('/users');
       const match = Array.isArray(list) ? list.find((u) => String(u.email || '').trim().toLowerCase() === userEmail.trim().toLowerCase()) : undefined;
       if (match?.id) {
         await httpClient.patch(`/users/${match.id}/role`, { role: backendRole });
-        return true;
+        return { ok: true };
       }
-    } catch { /* fallback to /security/users/sync */ }
+    } catch (err2: any) { lastErr = err2; }
   }
-  return false;
+  const finalStatus = lastErr?.status || lastErr?.statusCode;
+  return { ok: false, status: finalStatus, message: lastErr?.message, rejected: Boolean(finalStatus && finalStatus >= 400 && finalStatus < 500 && finalStatus !== 404) };
 }
 
 let lastUsersSyncAt = 0;
@@ -106,42 +110,33 @@ let inFlightUsersSync: Promise<boolean> | null = null;
 
 export async function syncUserUpdateToBackend(
   user: { id: string; email?: string; role?: SystemRoleId },
-  updates: { role?: SystemRoleId },
+  updates: { role?: SystemRoleId; fullName?: string; email?: string; phone?: string; teamId?: string },
   allUsers: any[],
   outbox?: OutboxQueueService
 ): Promise<boolean> {
   if (updates.role) {
-    await syncUserRoleToBackend(user.id, updates.role, user.email).catch(() => false);
+    const res = await syncUserRoleToBackend(user.id, updates.role, user.email).catch(() => ({ ok: false } as RoleSyncResult));
+    if (res.rejected) {
+      serviceBus.publish('ui:toast', { title: 'Error al cambiar rol', message: res.message || 'El servidor rechazó el rol seleccionado.', type: 'error' });
+      return false;
+    }
+    const onlyRoleChanged = !updates.fullName && !updates.email && !updates.phone && !updates.teamId;
+    if (res.ok && onlyRoleChanged) return true;
   }
 
   if (!hasAuthToken()) return false;
 
   const now = Date.now();
-  if (inFlightUsersSync && now - lastUsersSyncAt < 1500) {
-    return inFlightUsersSync;
-  }
+  if (inFlightUsersSync && now - lastUsersSyncAt < 1500) return inFlightUsersSync;
 
   lastUsersSyncAt = now;
   const payload = { users: allUsers };
-
   inFlightUsersSync = httpClient.post('/security/users/sync', payload)
     .then(() => true)
     .catch(() => {
-      if (outbox) {
-        outbox.enqueue({
-          entityType: 'user',
-          entityId: user.id,
-          action: 'UPDATE',
-          endpoint: '/security/users/sync',
-          method: 'POST',
-          payload,
-        }).catch(() => {});
-      }
+      if (outbox) outbox.enqueue({ entityType: 'user', entityId: user.id, action: 'UPDATE', endpoint: '/security/users/sync', method: 'POST', payload }).catch(() => {});
       return false;
     })
-    .finally(() => {
-      inFlightUsersSync = null;
-    });
-
+    .finally(() => { inFlightUsersSync = null; });
   return inFlightUsersSync;
 }
