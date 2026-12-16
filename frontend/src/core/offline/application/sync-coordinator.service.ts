@@ -81,6 +81,7 @@ export class SyncCoordinatorService {
 
   async syncNow(): Promise<number> {
     if (this.isSyncing() || !this.network.isOnline()) return 0;
+    if (typeof localStorage !== 'undefined' && !localStorage.getItem('misincol_auth_token')) return 0;
     this.isSyncing.set(true);
 
     let syncedCount = 0;
@@ -133,7 +134,7 @@ export class SyncCoordinatorService {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error de sincronización';
       const statusCode = (err as Record<string, unknown>)?.statusCode || (err as Record<string, unknown>)?.status;
-      const isPermanent = typeof statusCode === 'number' && statusCode >= 400 && statusCode < 500 && statusCode !== 408 && statusCode !== 429;
+      const isPermanent = typeof statusCode === 'number' && statusCode >= 400 && statusCode < 500 && statusCode !== 401 && statusCode !== 408 && statusCode !== 429;
       AppLogger.logOperationalError('Sincronización Outbox', message, 'Verificar conectividad o datos en outbox', { mutationId: mutation.id, endpoint: mutation.endpoint });
       if (isPermanent) {
         await this.outbox.markFailed(mutation.id, message, true);

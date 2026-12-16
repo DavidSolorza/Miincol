@@ -39,6 +39,7 @@ export function syncTeamCreatedToBackend(team: TeamSupervisionSummary, dto: Crea
   };
 
   const dispatchWelcome = () => {
+    if (!headers['Authorization']) return;
     httpClient.post('/notifications/team-created', {
       teamName: team.name, ethnicity: team.ethnicity, location: `${team.department} • ${team.region}`,
       leader: team.leader, leaderEmail, accessPin: team.accessPin, totalBudget: team.totalBudget, membersWithAccounts,
@@ -82,6 +83,7 @@ export function syncTeamUpdatedToBackend(
   }
 
   const dispatchUpdateWelcome = () => {
+    if (!headers['Authorization']) return;
     if (updates.membersWithAccounts && updates.membersWithAccounts.length > 0) {
       httpClient.post('/notifications/team-created', {
         teamName: updates.name || cleanId, ethnicity: updates.ethnicity || '', location: payload.location || '',

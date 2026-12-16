@@ -119,7 +119,8 @@ export class LoginViewComponent implements OnInit, OnDestroy {
         }
       }
     } catch (err: any) {
-      if (err?.status === 401 || err?.status === 400) {
+      const status = err?.statusCode ?? err?.status ?? err?.context?.status;
+      if (status === 401 || status === 400 || status === 403) {
         this.error.set(err.message || 'Credenciales incorrectas. Verifique el usuario y el PIN de acceso.');
         this.loading.set(false);
         return;

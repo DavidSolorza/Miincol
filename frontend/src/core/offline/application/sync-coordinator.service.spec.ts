@@ -14,6 +14,7 @@ describe('SyncCoordinatorService (Unit Tests)', () => {
   let markFailedSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    localStorage.setItem('misincol_auth_token', 'test-jwt');
     mockPending = [
       {
         id: 'outbox-1',
