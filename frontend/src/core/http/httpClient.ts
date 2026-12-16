@@ -97,9 +97,11 @@ export class NativeHttpClient {
             const isTokenLogout =
               errCode === 'SESSION_EXPIRED' ||
               errCode === 'TOKEN_EXPIRED' ||
+              errCode === 'INVALID_TOKEN' ||
+              errCode === 'MISSING_TOKEN' ||
               (Boolean(authHeaders['Authorization']) && /sesi[oó]n|expirad|token|jwt|signature/i.test(errMessage));
             if (isTokenLogout) {
-              if (errCode === 'SESSION_EXPIRED' && typeof sessionStorage !== 'undefined') {
+              if (typeof sessionStorage !== 'undefined' && errMessage) {
                 sessionStorage.setItem('logout_reason', errMessage);
               }
               if (typeof localStorage !== 'undefined') localStorage.removeItem('misincol_auth_token');
