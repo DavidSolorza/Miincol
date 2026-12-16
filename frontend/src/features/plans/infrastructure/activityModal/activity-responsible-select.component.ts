@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output, inject, computed, signal } from '@angular/core';
 import { GeneralInfoService } from '../../../general-info/application/general-info.service';
+import { SecurityUsersService } from '../../../security/application/security-users.service';
 
 @Component({
   selector: 'app-activity-responsible-select',
@@ -43,12 +44,21 @@ import { GeneralInfoService } from '../../../general-info/application/general-in
 })
 export class ActivityResponsibleSelectComponent {
   private readonly generalInfoService = inject(GeneralInfoService);
+  private readonly securityUsersSvc = inject(SecurityUsersService);
   readonly responsible = input.required<string>();
   readonly showErrors = input<boolean>(false);
   readonly responsibleChanged = output<string>();
 
   readonly isCustom = signal(false);
-  readonly members = computed(() => this.generalInfoService.currentInfo().teamData.members);
+  readonly members = computed(() => {
+    const info = this.generalInfoService.currentInfo();
+    const base = info.teamData.members || [];
+    const seen = new Set(base.map((m) => m.name.trim().toLowerCase()));
+    const extra = this.securityUsersSvc.users()
+      .filter((u) => u.teamId === info.teamId && !seen.has(u.fullName.trim().toLowerCase()))
+      .map((u) => ({ id: u.id, name: u.fullName, role: u.role === 'team_leader' ? 'Líder equipo' : 'Integrante' }));
+    return [...base, ...extra];
+  });
   readonly leader = computed(() => this.generalInfoService.currentInfo().teamData.teamLeader);
 
   isInvalid(): boolean {

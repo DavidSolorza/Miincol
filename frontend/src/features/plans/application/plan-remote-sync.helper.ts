@@ -96,16 +96,21 @@ export async function fetchRemotePlansForTeam(
         .sort((a, b) => (a.dynamicPosition || 1) - (b.dynamicPosition || 1));
 
       if (phaseObjs.length > 0) {
+        const prevObjs = cloned[phaseKey].objectives || [];
         cloned[phaseKey].objectives = phaseObjs.map((o, idx) => {
           const objNum = idx + 1;
           const actsForObj = teamActs.filter(
             (a) => a.objectiveId === o.id || a.objectiveId.toLowerCase().includes(`phase-${phaseId}-obj-${objNum}`)
           );
+          const mappedRemote = actsForObj.map((a) => mapRemoteActivityToLocal(a, objNum));
+          const prevObj = prevObjs.find((p) => p.id === o.id || p.number === objNum);
+          const remoteIds = new Set(mappedRemote.map((a) => a.id));
+          const unsyncedLocal = (prevObj?.activities || []).filter((a) => a.id?.startsWith('act-') && !remoteIds.has(a.id));
           return {
             id: o.id, number: objNum, title: o.title, description: o.description || '',
             essentialArea: o.essentialArea as EssentialArea | undefined, stage: o.stage, areaLevel: o.level,
             shortTermGoal: o.shortTermGoal, mediumTermGoal: o.mediumTermGoal, longTermGoal: o.longTermGoal,
-            activities: actsForObj.map((a) => mapRemoteActivityToLocal(a, objNum)),
+            activities: [...unsyncedLocal, ...mappedRemote],
           };
         });
       } else {
@@ -130,7 +135,9 @@ export async function fetchRemotePlansForTeam(
               };
             });
         } else if (teamObjs.length > 0) {
-          cloned[phaseKey].objectives = [];
+          cloned[phaseKey].objectives = (cloned[phaseKey].objectives || []).filter((o) =>
+            (o.activities || []).some((a) => a.id?.startsWith('act-'))
+          );
         }
       }
     }

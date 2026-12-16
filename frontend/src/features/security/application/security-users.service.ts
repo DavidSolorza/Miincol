@@ -76,8 +76,7 @@ export class SecurityUsersService {
     this.persist([newUser, ...this.users()]);
     this.toastSvc.toast.success(`Colaborador ${newUser.fullName} registrado`, 'Usuario Creado');
     logSecurityAudit(newUser.teamId || 'national', newUser.teamName || 'Coordinación Nacional', 'user_create', 'Usuario Registrado', `Se creó cuenta para ${newUser.fullName} (${newUser.email})`, { fieldModified: 'Nuevo Usuario', newValue: newUser.fullName });
-    syncUserCreateToBackend(dto, this.outbox || undefined).then(({ id: backendId, rejected }) => {
-      if (rejected) { this.persist(this.users().filter((u) => u.id !== newUser.id)); return; }
+    syncUserCreateToBackend(dto, this.outbox || undefined).then(({ id: backendId }) => {
       if (!backendId) return;
       this.users.update((curr) => curr.map((u) => (u.id === newUser.id ? { ...u, id: backendId } : u)));
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.users())); } catch { /* ignore */ }

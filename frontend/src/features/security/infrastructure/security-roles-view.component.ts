@@ -47,15 +47,15 @@ export class SecurityRolesViewComponent {
   readonly activeTab = signal<'matrix' | 'users'>('matrix');
 
   handleUserSaved(payload: { id?: string; data: CreateSystemUserDto }): void {
-    if (payload.id) {
-      this.usersSvc.updateUser(payload.id, payload.data);
-      return;
-    }
-    const user = this.usersSvc.createUser(payload.data);
-    if (payload.data.teamId && (payload.data.role === 'team_member' || payload.data.role === 'team_leader')) {
-      const team = this.dashboardSvc.allTeams().find((t) => t.id === payload.data.teamId);
-      if (team && !(team.members || []).includes(user.fullName)) {
-        this.dashboardSvc.handleUpdateTeam(team.id, { members: [...(team.members || []), user.fullName] });
+    const user = payload.id ? this.usersSvc.updateUser(payload.id, payload.data) : this.usersSvc.createUser(payload.data);
+    if (user && payload.data.teamId && (payload.data.role === 'team_member' || payload.data.role === 'team_leader')) {
+      const team = this.dashboardSvc.allTeams().find((t) => t.id === payload.data.teamId || t.slug === payload.data.teamId);
+      if (team) {
+        const members = (team.members || []).includes(user.fullName) ? (team.members || []) : [...(team.members || []), user.fullName];
+        const accs = team.membersWithAccounts || [];
+        const hasAcc = accs.some((a) => a.email.toLowerCase() === user.email.toLowerCase());
+        const membersWithAccounts = hasAcc ? accs : [...accs, { fullName: user.fullName, email: user.email, roleInTeam: payload.data.role === 'team_leader' ? 'Líder de Equipo' : 'Integrante de Equipo' }];
+        this.dashboardSvc.handleUpdateTeam(team.id, { members, membersWithAccounts });
       }
     }
   }
