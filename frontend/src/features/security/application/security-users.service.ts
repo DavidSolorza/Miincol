@@ -122,16 +122,22 @@ export class SecurityUsersService {
     if (!target) return;
     const roleName = ROLE_NAMES[newRole] || newRole;
     const prevRoleName = ROLE_NAMES[target.role] || target.role;
-    this.persist(prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
-    this.toastSvc.toast.success(`Rol de ${target.fullName} establecido en ${roleName}`, 'Seguridad');
-    syncUserRoleToBackend(userId, newRole).catch(() => {});
+    const isNat = NATIONAL_ROLES.has(newRole);
+    const updatedUser: SystemUser = { ...target, role: newRole, ...(isNat ? { teamId: undefined, teamName: 'Coordinación Nacional', territory: 'Nacional • Colombia' } : {}) };
+    const updatedUsers = prev.map((u) => (u.id === userId ? updatedUser : u));
+    this.persist(updatedUsers);
+    syncUserRoleToBackend(userId, newRole, target.email).then(async (ok) => {
+      const synced = ok || await syncUserUpdateToBackend(updatedUser, {}, updatedUsers, this.outbox || undefined);
+      if (synced) this.toastSvc.toast.success(`Rol de ${target.fullName} establecido en ${roleName}`, 'Seguridad');
+      else this.toastSvc.toast.warning(`Cambio de rol de ${target.fullName} encolado para sincronizar`, 'Seguridad');
+    }).catch(() => {});
     logSecurityAudit(target.teamId || 'national', target.teamName || 'Coordinación Nacional', 'role_update', 'Cambio de Rol de Acceso', `Rol de ${target.fullName} actualizado a ${roleName}`, { fieldModified: 'Rol de Usuario', previousValue: prevRoleName, newValue: roleName, userEmail: target.email });
   }
 
   async saveUsersToBackend(): Promise<boolean> {
     this.isSaving.set(true);
     try { this.persist(this.users()); await httpClient.post('/security/users/sync', { users: this.users() }); this.toastSvc.toast.success('Usuarios y roles sincronizados en el servidor', 'Seguridad'); return true; }
-    catch { return false; } finally { this.isSaving.set(false); }
+    catch { this.toastSvc.toast.error('No se pudieron sincronizar los usuarios en el servidor', 'Error de Seguridad'); return false; } finally { this.isSaving.set(false); }
   }
 
   resetUsers(): void { this.persist(INITIAL_SYSTEM_USERS); this.toastSvc.toast.info('Listado restablecido a valores predeterminados', 'Seguridad'); }

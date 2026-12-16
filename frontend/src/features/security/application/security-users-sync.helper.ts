@@ -77,30 +77,41 @@ export function syncNewUsersToBackend(
   });
 }
 
-export async function syncUserRoleToBackend(userId: string, newRole: SystemRoleId): Promise<boolean> {
+export async function syncUserRoleToBackend(userId: string, newRole: SystemRoleId, userEmail?: string): Promise<boolean> {
   if (!hasAuthToken()) return false;
+  const backendRole = mapSystemRoleToBackend(newRole);
   try {
-    await httpClient.patch(`/users/${userId}/role`, {
-      role: mapSystemRoleToBackend(newRole),
-    });
-    return true;
+    if (!userId.startsWith('usr-')) {
+      await httpClient.patch(`/users/${userId}/role`, { role: backendRole });
+      return true;
+    }
   } catch (err) {
     console.error(`Error al actualizar rol de ${userId} en el backend:`, err);
-    return false;
   }
+  if (userEmail) {
+    try {
+      const list = await httpClient.get<Array<{ id?: string; email?: string }>>('/users');
+      const match = Array.isArray(list) ? list.find((u) => String(u.email || '').trim().toLowerCase() === userEmail.trim().toLowerCase()) : undefined;
+      if (match?.id) {
+        await httpClient.patch(`/users/${match.id}/role`, { role: backendRole });
+        return true;
+      }
+    } catch { /* fallback to /security/users/sync */ }
+  }
+  return false;
 }
 
 let lastUsersSyncAt = 0;
 let inFlightUsersSync: Promise<boolean> | null = null;
 
 export async function syncUserUpdateToBackend(
-  user: { id: string; role?: SystemRoleId },
+  user: { id: string; email?: string; role?: SystemRoleId },
   updates: { role?: SystemRoleId },
   allUsers: any[],
   outbox?: OutboxQueueService
 ): Promise<boolean> {
   if (updates.role) {
-    syncUserRoleToBackend(user.id, updates.role).catch(() => {});
+    await syncUserRoleToBackend(user.id, updates.role, user.email).catch(() => false);
   }
 
   if (!hasAuthToken()) return false;
