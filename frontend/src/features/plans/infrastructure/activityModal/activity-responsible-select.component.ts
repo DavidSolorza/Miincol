@@ -56,7 +56,7 @@ export class ActivityResponsibleSelectComponent {
     const seen = new Set(base.map((m) => m.name.trim().toLowerCase()));
     const extra = this.securityUsersSvc.users()
       .filter((u) => u.teamId === info.teamId && !seen.has(u.fullName.trim().toLowerCase()))
-      .map((u) => ({ id: u.id, name: u.fullName, role: u.role === 'team_leader' ? 'Líder equipo' : 'Integrante' }));
+      .map((u) => ({ id: u.id, name: u.fullName, role: u.role === 'team_leader' ? 'Líder de equipo' : 'Misionero' }));
     return [...base, ...extra];
   });
   readonly leader = computed(() => this.generalInfoService.currentInfo().teamData.teamLeader);

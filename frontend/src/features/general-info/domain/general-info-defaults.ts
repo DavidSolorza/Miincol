@@ -4,9 +4,12 @@ export type TeamMemberInput = string | { fullName?: string; name?: string; roleI
 
 export function normalizeMemberRole(role?: string, isLeader = false): string {
   const trimmed = String(role || '').trim();
-  if (!trimmed) return isLeader ? 'Líder Misionero' : 'Misionero de Campo';
-  if (/^(l[ií]der\s+pastoral|pastor\s+l[ií]der|l[ií]der\s+de\s+ministerio|l[ií]der\s+de\s+equipo)$/i.test(trimmed)) {
-    return 'Líder Misionero';
+  if (!trimmed) return isLeader ? 'Líder de equipo' : 'Misionero';
+  if (/^(l[ií]der\s+pastoral|pastor\s+l[ií]der|l[ií]der\s+de\s+ministerio|l[ií]der\s+misionero|l[ií]der\s+de\s+equipo|l[ií]der\s+equipo)$/i.test(trimmed)) {
+    return 'Líder de equipo';
+  }
+  if (/^(misionero\s+de\s+campo|integrante\s+de\s+equipo|usuario\s+(de\s+)?equipo)$/i.test(trimmed)) {
+    return 'Misionero';
   }
   return trimmed;
 }
@@ -69,7 +72,7 @@ export function collectTeamMemberSources(
   const assigned = users.filter((u) => u.teamId === team.id || (!!summary?.slug && u.teamId === summary.slug));
   const sources: TeamMemberInput[] = [
     ...(summary?.membersWithAccounts || []),
-    ...assigned.map((u) => ({ fullName: u.fullName, roleInTeam: u.role === 'team_leader' ? 'Líder Misionero' : 'Misionero de Campo' })),
+    ...assigned.map((u) => ({ fullName: u.fullName, roleInTeam: u.role === 'team_leader' ? 'Líder de equipo' : 'Misionero' })),
     ...(team.members || []),
   ];
   const sig = sources.map((s) => (typeof s === 'string' ? s : s.fullName || s.name || '')).join('|');

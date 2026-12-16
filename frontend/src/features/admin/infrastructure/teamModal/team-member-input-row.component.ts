@@ -79,10 +79,8 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
           (change)="onFieldChange('roleInTeam', $any($event.target).value)"
           class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white focus:outline-hidden focus:border-stone-400 text-stone-800 cursor-pointer"
         >
-          <option value="Líder Misionero">Líder Misionero</option>
+          <option value="Líder de equipo">Líder de equipo</option>
           <option value="Misionero">Misionero</option>
-          <option value="Misionero de Campo">Misionero de Campo</option>
-          <option value="Coordinador Local">Coordinador Local</option>
         </select>
       </div>
     </div>
@@ -97,9 +95,8 @@ export class TeamMemberInputRowComponent {
 
   selectedRoleValue(): string {
     const r = (this.member.roleInTeam || '').trim();
-    if (!r) return 'Misionero';
-    if (/^(l[ií]der\s+pastoral|pastor\s+l[ií]der|l[ií]der\s+de\s+ministerio|l[ií]der\s+de\s+equipo)$/i.test(r)) return 'Líder Misionero';
-    return r;
+    if (/l[ií]der/i.test(r)) return 'Líder de equipo';
+    return 'Misionero';
   }
 
   selectedUserValue(): string {

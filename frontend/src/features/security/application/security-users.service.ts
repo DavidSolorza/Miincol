@@ -13,7 +13,7 @@ import { logSecurityAudit } from './security-users-audit.helper';
 import { markUserAsDeleted, clearDeletedUser, filterDeletedUsers } from './security-deleted-users.helper';
 
 const STORAGE_KEY = 'misincol_system_users_v1';
-const ROLE_NAMES: Record<SystemRoleId, string> = { national_director: 'Coordinador de equipos', director_general: 'Director general', administradora: 'Administradora', team_leader: 'Líder equipo', team_member: 'Misionero' };
+const ROLE_NAMES: Record<SystemRoleId, string> = { national_director: 'Coordinador de equipos', director_general: 'Director general', administradora: 'Administradora', team_leader: 'Líder de equipo', team_member: 'Misionero' };
 
 @Injectable({ providedIn: 'root' })
 export class SecurityUsersService {

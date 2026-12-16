@@ -54,7 +54,7 @@ export class SecurityRolesViewComponent {
         const members = (team.members || []).includes(user.fullName) ? (team.members || []) : [...(team.members || []), user.fullName];
         const accs = team.membersWithAccounts || [];
         const hasAcc = accs.some((a) => a.email.toLowerCase() === user.email.toLowerCase());
-        const membersWithAccounts = hasAcc ? accs : [...accs, { fullName: user.fullName, email: user.email, roleInTeam: payload.data.role === 'team_leader' ? 'Líder Misionero' : 'Misionero' }];
+        const membersWithAccounts = hasAcc ? accs : [...accs, { fullName: user.fullName, email: user.email, roleInTeam: payload.data.role === 'team_leader' ? 'Líder de equipo' : 'Misionero' }];
         this.dashboardSvc.handleUpdateTeam(team.id, { members, membersWithAccounts });
       }
     }

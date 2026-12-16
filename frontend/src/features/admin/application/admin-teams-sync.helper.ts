@@ -25,7 +25,7 @@ export function syncTeamCreatedToBackend(team: TeamSupervisionSummary, dto: Crea
     `${String(team.leader ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '')}@misincol.org`;
   const membersWithAccounts = (dto.membersWithAccounts || team.membersWithAccounts || []).map((m) => ({
     fullName: m.fullName?.trim() || '', email: m.email?.trim().toLowerCase() || '',
-    roleInTeam: m.roleInTeam?.trim() || 'Misionero de Campo',
+    roleInTeam: m.roleInTeam?.trim() || 'Misionero',
   }));
   const headers = getAuthHeaders();
   const payload = {

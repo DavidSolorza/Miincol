@@ -49,7 +49,7 @@ export const SYSTEM_ROLES: SystemRoleDef[] = [
   },
   {
     id: 'team_leader',
-    name: 'Líder equipo',
+    name: 'Líder de equipo',
     badge: 'Territorial',
     badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
     description: 'Líder a cargo del PDM del equipo local.',

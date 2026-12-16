@@ -44,7 +44,7 @@ import { formatTimeHour, formatLocalDate } from '../../application/auditStorage'
 
                   <td class="py-2.5 px-3.5">
                     <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md border uppercase tracking-wider font-['Outfit']" [class]="getRoleBadge(log.userRole)">
-                      {{ log.userRole || 'Líder equipo' }}
+                      {{ log.userRole || 'Líder de equipo' }}
                     </span>
                   </td>
 
@@ -87,7 +87,7 @@ export class AuditLoginsTableComponent {
 
   getRoleBadge(role?: string): string {
     if (role === 'Coordinador de equipos' || role === 'Director de equipo' || role === 'Director nacional' || role === 'ROLE_NACIONAL') return 'bg-stone-900 text-[#E67324] border-stone-800';
-    if (role === 'Líder equipo' || role === 'ROLE_LIDER') return 'bg-amber-50 text-amber-900 border-amber-300';
+    if (role === 'Líder de equipo' || role === 'Líder equipo' || role === 'ROLE_LIDER') return 'bg-amber-50 text-amber-900 border-amber-300';
     return 'bg-emerald-50 text-emerald-800 border-emerald-200';
   }
 }

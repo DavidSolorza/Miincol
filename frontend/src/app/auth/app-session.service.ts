@@ -104,7 +104,7 @@ export class AppSessionService {
       team.id,
       team.name,
       team.leader,
-      isNationalAdmin ? 'Coordinador de equipos' : 'Líder equipo',
+      isNationalAdmin ? 'Coordinador de equipos' : 'Líder de equipo',
       `Inicio de sesión territorial de ${team.leader}${isNationalAdmin ? ' (Rol Nacional)' : ''}`
     );
     this.activeTeamId.set(team.id); this.activeView.set('general'); this.isAdminPreview.set(false);

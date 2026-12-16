@@ -55,7 +55,7 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         </div>
 
         <div class="p-2.5 rounded-xl bg-stone-50/70 border border-stone-200/70">
-          <span class="text-[10px] uppercase font-bold text-stone-400 block">Líder Misionero</span>
+          <span class="text-[10px] uppercase font-bold text-stone-400 block">Líder de equipo</span>
           @if (isEditingField()) {
             <input type="text" [value]="teamData().teamLeader" (change)="onFieldChange('teamLeader', $event)" class="w-full bg-white font-bold p-1 rounded-lg border border-stone-200 mt-1" />
           } @else {

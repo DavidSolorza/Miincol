@@ -36,7 +36,7 @@ export const USER_ROLE_OPTIONS: RoleOption[] = [
   },
   {
     id: 'team_leader',
-    label: 'Líder equipo',
+    label: 'Líder de equipo',
     badgeClass: 'bg-amber-50 text-amber-900 border-amber-300',
   },
   {

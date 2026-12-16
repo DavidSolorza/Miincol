@@ -121,7 +121,7 @@ export class TeamLeaderFieldsComponent {
 
   addMemberAccount(): void {
     const current = [...(this.formData.membersWithAccounts || [])];
-    current.push({ fullName: '', email: '', roleInTeam: 'Misionero de Campo' });
+    current.push({ fullName: '', email: '', roleInTeam: 'Misionero' });
     this.syncMembers(current);
   }
 

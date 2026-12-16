@@ -42,7 +42,7 @@ const NATIONAL_ROLES = new Set<SystemRoleId>(['national_director', 'director_gen
             <label class="block font-bold text-stone-700 mb-1">Rol en el Sistema *</label>
             <select [value]="role()" (change)="onRoleChange($any($event.target).value)" class="w-full p-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-400 font-medium">
               <option value="team_member">Misionero</option>
-              <option value="team_leader">Líder equipo</option>
+              <option value="team_leader">Líder de equipo</option>
               <option value="director_general">Director general</option>
               <option value="administradora">Administradora (Contadora)</option>
               <option value="national_director">Coordinador de equipos</option>
