@@ -25,37 +25,40 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
           type="button"
           (click)="filterStateChanged.emit('Pendiente')"
           [class]="
-            'px-3 py-1.5 rounded-xl text-[11px] transition whitespace-nowrap cursor-pointer font-[\\'Outfit\\'] border ' +
+            'px-3 py-1.5 rounded-xl text-[11px] transition whitespace-nowrap cursor-pointer font-[\\'Outfit\\'] border inline-flex items-center gap-1.5 ' +
             (filterState() === 'Pendiente'
               ? 'bg-amber-100 text-amber-900 border-amber-300 font-bold shadow-xs'
               : 'bg-amber-50/50 text-amber-800 border-amber-200/50 hover:bg-amber-100/70')
           "
         >
-          ⏳ Pendientes ({{ pendingCount() }})
+          <app-icon name="clock" className="w-3.5 h-3.5" />
+          Pendientes ({{ pendingCount() }})
         </button>
         <button
           type="button"
           (click)="filterStateChanged.emit('En Proceso')"
           [class]="
-            'px-3 py-1.5 rounded-xl text-[11px] transition whitespace-nowrap cursor-pointer font-[\\'Outfit\\'] border ' +
+            'px-3 py-1.5 rounded-xl text-[11px] transition whitespace-nowrap cursor-pointer font-[\\'Outfit\\'] border inline-flex items-center gap-1.5 ' +
             (filterState() === 'En Proceso'
               ? 'bg-orange-100 text-orange-950 border-orange-300 font-bold shadow-xs'
               : 'bg-orange-50/50 text-orange-800 border-orange-200/50 hover:bg-orange-100/70')
           "
         >
-          🔄 En Proceso ({{ inProgressCount() }})
+          <app-icon name="activity" className="w-3.5 h-3.5" />
+          En Proceso ({{ inProgressCount() }})
         </button>
         <button
           type="button"
           (click)="filterStateChanged.emit('Completado')"
           [class]="
-            'px-3 py-1.5 rounded-xl text-[11px] transition whitespace-nowrap cursor-pointer font-[\\'Outfit\\'] border ' +
+            'px-3 py-1.5 rounded-xl text-[11px] transition whitespace-nowrap cursor-pointer font-[\\'Outfit\\'] border inline-flex items-center gap-1.5 ' +
             (filterState() === 'Completado'
               ? 'bg-emerald-100 text-emerald-900 border-emerald-300 font-bold shadow-xs'
               : 'bg-emerald-50/50 text-emerald-800 border-emerald-200/50 hover:bg-emerald-100/70')
           "
         >
-          ✅ Completadas ({{ completedCount() }})
+          <app-icon name="check-circle-2" className="w-3.5 h-3.5" />
+          Completadas ({{ completedCount() }})
         </button>
       </div>
 

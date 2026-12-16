@@ -27,10 +27,10 @@ import { AppIconComponent } from '../icon/app-icon.component';
               <app-icon name="alert-circle" className="w-4 h-4 text-rose-600 shrink-0" />
             }
             @case ('warning') {
-              <span>⚠️</span>
+              <app-icon name="alert-triangle" className="w-4 h-4 text-amber-600 shrink-0" />
             }
             @default {
-              <span>ℹ️</span>
+              <app-icon name="info" className="w-4 h-4 text-stone-600 shrink-0" />
             }
           }
           <span>{{ t.title ? t.title + ': ' + t.message : t.message }}</span>

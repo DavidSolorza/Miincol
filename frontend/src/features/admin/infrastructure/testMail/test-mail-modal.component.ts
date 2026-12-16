@@ -54,7 +54,10 @@ interface MailResult { success: boolean; simulated?: boolean; messageId?: string
 
           @if (lastResult()) {
             <div class="p-3 rounded-xl text-xs" [class]="lastResult()?.success ? 'bg-stone-50 border border-stone-200 text-stone-800' : 'bg-rose-50 border border-rose-200 text-rose-800'">
-              <div class="font-medium">{{ lastResult()?.success ? (lastResult()?.simulated ? 'ℹ️ Enviado en Modo Simulación' : '✓ Correo Despachado') : '✕ Error al Enviar' }}</div>
+              <div class="font-medium flex items-center gap-1.5">
+                <app-icon [name]="lastResult()?.success ? (lastResult()?.simulated ? 'info' : 'check-circle-2') : 'alert-circle'" className="w-3.5 h-3.5 shrink-0" />
+                <span>{{ lastResult()?.success ? (lastResult()?.simulated ? 'Enviado en Modo Simulación' : 'Correo Despachado') : 'Error al Enviar' }}</span>
+              </div>
               <p class="mt-0.5 text-[11px] text-stone-500">{{ lastResult()?.error || ('ID: ' + (lastResult()?.messageId || 'ok')) }}</p>
             </div>
           }

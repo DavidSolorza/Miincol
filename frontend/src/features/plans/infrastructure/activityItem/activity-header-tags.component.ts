@@ -32,19 +32,23 @@ const STATE_STYLES: Record<ActivityState, string> = {
       }
 
       @if (canEditState()) {
-        <div class="relative">
+        <div class="relative inline-flex items-center">
+          <app-icon
+            [name]="stateIcon(state())"
+            className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          />
           <select
             [value]="state()"
             (change)="onSelectState($event)"
-            class="text-[11px] font-bold py-1 pl-3 pr-6 rounded-xl border transition cursor-pointer appearance-none font-['Outfit']"
+            class="text-[11px] font-bold py-1 pl-7 pr-6 rounded-xl border transition cursor-pointer appearance-none font-['Outfit']"
             [class]="getStyle(state())"
             title="Cambiar condición / estado de mi actividad"
           >
-            <option value="Pendiente">⏳ Pendiente (0%)</option>
-            <option value="Iniciado">🚀 Iniciado (25%)</option>
-            <option value="En Proceso">🔄 En Proceso (50%)</option>
-            <option value="Consolidado">📋 Consolidado (75%)</option>
-            <option value="Terminado">✅ Terminado (100%)</option>
+            <option value="Pendiente">Pendiente (0%)</option>
+            <option value="Iniciado">Iniciado (25%)</option>
+            <option value="En Proceso">En Proceso (50%)</option>
+            <option value="Consolidado">Consolidado (75%)</option>
+            <option value="Terminado">Terminado (100%)</option>
           </select>
           <app-icon name="chevron-down" className="w-4 h-4 text-stone-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
@@ -55,6 +59,7 @@ const STATE_STYLES: Record<ActivityState, string> = {
           title="Solo lectura: actividad asignada a otro colaborador"
         >
           <app-icon name="lock" className="w-3.5 h-3.5 text-stone-400" />
+          <app-icon [name]="stateIcon(state())" className="w-3.5 h-3.5" />
           {{ stateLabel(state()) }}
         </span>
       }
@@ -75,14 +80,26 @@ export class ActivityHeaderTagsComponent {
     return STATE_STYLES[state] || STATE_STYLES.Pendiente;
   }
 
+  stateIcon(state: ActivityState): 'clock' | 'trending-up' | 'activity' | 'check-square' | 'check-circle-2' {
+    switch (state) {
+      case 'Pendiente': return 'clock';
+      case 'Iniciado': return 'trending-up';
+      case 'En Proceso': return 'activity';
+      case 'Consolidado': return 'check-square';
+      case 'Terminado':
+      case 'Completado': return 'check-circle-2';
+      default: return 'clock';
+    }
+  }
+
   stateLabel(state: ActivityState): string {
     switch (state) {
-      case 'Pendiente': return '⏳ Pendiente (0%)';
-      case 'Iniciado': return '🚀 Iniciado (25%)';
-      case 'En Proceso': return '🔄 En Proceso (50%)';
-      case 'Consolidado': return '📋 Consolidado (75%)';
+      case 'Pendiente': return 'Pendiente (0%)';
+      case 'Iniciado': return 'Iniciado (25%)';
+      case 'En Proceso': return 'En Proceso (50%)';
+      case 'Consolidado': return 'Consolidado (75%)';
       case 'Terminado':
-      case 'Completado': return '✅ Terminado (100%)';
+      case 'Completado': return 'Terminado (100%)';
       default: return state;
     }
   }

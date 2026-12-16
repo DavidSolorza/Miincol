@@ -12,8 +12,9 @@ import type { ReportData } from '../../application/report-data.helper';
   template: `
     <div class="space-y-6">
       <div class="no-print flex items-center justify-between bg-[#FAF7F2] p-3.5 rounded-xl border border-stone-200">
-        <span class="text-xs text-stone-600 font-medium">
-          💡 Puede imprimir o guardar directamente este informe como archivo <strong>PDF</strong> con formato oficial.
+        <span class="text-xs text-stone-600 font-medium inline-flex items-center gap-1.5">
+          <app-icon name="info" className="w-4 h-4 text-[#8B251E] shrink-0" />
+          <span>Puede imprimir o guardar directamente este informe como archivo <strong>PDF</strong> con formato oficial.</span>
         </span>
         <button
           type="button"

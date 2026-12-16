@@ -1,10 +1,12 @@
 // Fila atómica para configurar los datos y cuenta de acceso de un integrante de equipo
 import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter } from '@angular/core';
 import type { TeamMemberAccount } from '../../domain/admin.types';
+import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 
 @Component({
   selector: 'app-team-member-input-row',
   standalone: true,
+  imports: [AppIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 space-y-2.5 text-xs">
@@ -13,11 +15,11 @@ import type { TeamMemberAccount } from '../../domain/admin.types';
           <span class="font-bold text-stone-700">Integrante #{{ index + 1 }}</span>
           @if (isExistingUser()) {
             <span class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200/60 font-semibold px-2 py-0.5 rounded-md flex items-center gap-1">
-              ✓ Usuario Registrado
+              <app-icon name="check" className="w-3 h-3" /> Usuario Registrado
             </span>
           } @else if (member.email) {
             <span class="text-[10px] text-blue-700 bg-blue-50 border border-blue-200/60 font-semibold px-2 py-0.5 rounded-md flex items-center gap-1">
-              ✉ Nuevo (Se enviará bienvenida)
+              <app-icon name="info" className="w-3 h-3" /> Nuevo (Se enviará bienvenida)
             </span>
           }
         </div>
@@ -41,7 +43,7 @@ import type { TeamMemberAccount } from '../../domain/admin.types';
           @for (u of availableUsers; track (u.email + '-' + $index)) {
             <option [value]="u.email">{{ u.fullName }} — {{ u.email }}</option>
           }
-          <option value="__NEW__">➕ Registrar nuevo usuario / colaborador</option>
+          <option value="__NEW__">+ Registrar nuevo usuario / colaborador</option>
         </select>
       </div>
 
