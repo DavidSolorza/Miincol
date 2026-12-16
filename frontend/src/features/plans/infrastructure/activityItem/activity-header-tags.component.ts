@@ -18,6 +18,19 @@ const STATE_STYLES: Record<ActivityState, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex items-center gap-2 flex-wrap">
+      @if (essentialArea()) {
+        <span class="inline-flex items-center text-[10.5px] font-bold text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded-lg border border-amber-200/60 font-['Outfit']" title="Pilar">
+          {{ essentialArea() }}
+        </span>
+      }
+
+      @if (stage()) {
+        <span class="inline-flex items-center gap-1 text-[10.5px] font-bold text-stone-800 bg-stone-100/90 px-2 py-0.5 rounded-lg border border-stone-200/80 font-['Outfit']" title="Etapa">
+          <app-icon name="compass" className="w-3 h-3 text-[#E67324]" />
+          {{ stage() }}
+        </span>
+      }
+
       @if (canEditState()) {
         <div class="relative">
           <select
@@ -25,7 +38,7 @@ const STATE_STYLES: Record<ActivityState, string> = {
             (change)="onSelectState($event)"
             class="text-[11px] font-bold py-1 pl-3 pr-6 rounded-xl border transition cursor-pointer appearance-none font-['Outfit']"
             [class]="getStyle(state())"
-            title="Cambiar estado de mi actividad"
+            title="Cambiar condición / estado de mi actividad"
           >
             <option value="Pendiente">⏳ Pendiente (0%)</option>
             <option value="Iniciado">🚀 Iniciado (25%)</option>
@@ -43,19 +56,6 @@ const STATE_STYLES: Record<ActivityState, string> = {
         >
           <app-icon name="lock" className="w-3.5 h-3.5 text-stone-400" />
           {{ stateLabel(state()) }}
-        </span>
-      }
-
-      @if (stage()) {
-        <span class="inline-flex items-center gap-1 text-[10.5px] font-bold text-stone-800 bg-stone-100/90 px-2 py-0.5 rounded-lg border border-stone-200/80 font-['Outfit']">
-          <app-icon name="compass" className="w-3 h-3 text-[#E67324]" />
-          {{ stage() }}
-        </span>
-      }
-
-      @if (essentialArea()) {
-        <span class="inline-flex items-center text-[10.5px] font-bold text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded-lg border border-amber-200/60 font-['Outfit']">
-          {{ essentialArea() }}
         </span>
       }
 
