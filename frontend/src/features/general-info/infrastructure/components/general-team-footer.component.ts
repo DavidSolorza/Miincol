@@ -55,7 +55,7 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         </div>
 
         <div class="p-2.5 rounded-xl bg-stone-50/70 border border-stone-200/70">
-          <span class="text-[10px] uppercase font-bold text-stone-400 block">Pastor Líder</span>
+          <span class="text-[10px] uppercase font-bold text-stone-400 block">Líder Misionero</span>
           @if (isEditingField()) {
             <input type="text" [value]="teamData().teamLeader" (change)="onFieldChange('teamLeader', $event)" class="w-full bg-white font-bold p-1 rounded-lg border border-stone-200 mt-1" />
           } @else {
@@ -66,9 +66,9 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         <div class="p-2.5 rounded-xl bg-stone-50/70 border border-stone-200/70">
           <span class="text-[10px] uppercase font-bold text-stone-400 block">Correo Institucional</span>
           @if (isEditingField()) {
-            <input type="email" [value]="teamData().leaderEmail || 'pastor@misincol.org'" (change)="onFieldChange('leaderEmail', $event)" class="w-full bg-white font-bold p-1 rounded-lg border border-stone-200 mt-1" />
+            <input type="email" [value]="teamData().leaderEmail || 'lider@misincol.org'" (change)="onFieldChange('leaderEmail', $event)" class="w-full bg-white font-bold p-1 rounded-lg border border-stone-200 mt-1" />
           } @else {
-            <span class="font-extrabold text-stone-800 text-xs sm:text-sm block mt-0.5 truncate">{{ teamData().leaderEmail || 'pastor@misincol.org' }}</span>
+            <span class="font-extrabold text-stone-800 text-xs sm:text-sm block mt-0.5 truncate">{{ teamData().leaderEmail || 'lider@misincol.org' }}</span>
           }
         </div>
       </div>

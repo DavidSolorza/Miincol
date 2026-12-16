@@ -4,7 +4,7 @@ import type {
   TeamGeneralInfo, TeamMemberContact, GeneralTeamData, FieldMinistryMetrics,
   MinisterialTrainingMetrics, ChurchDevelopmentMetrics, PillarBudgetBreakdown,
 } from '../domain/general-info.types';
-import { createDefaultGeneralInfo } from '../domain/general-info-defaults';
+import { createDefaultGeneralInfo, mergeTeamMembers, type TeamMemberInput } from '../domain/general-info-defaults';
 import { archiveYearCycle, backupPdmPlansSnapshot } from '../domain/general-info-history.helper';
 import { createCleanCycleState } from '../domain/general-info-reset.helper';
 import { syncGlobalMinisterialYear, getStoredGlobalYear } from '../domain/general-info-year.helper';
@@ -54,7 +54,7 @@ export class GeneralInfoService {
     return tot > 0 ? Math.min(100, Math.round((exec / tot) * 100)) : 0;
   });
 
-  loadTeamInfo(teamId: string, teamName?: string, leader?: string, teamMembers?: string[]): void {
+  loadTeamInfo(teamId: string, teamName?: string, leader?: string, teamMembers?: TeamMemberInput[]): void {
     const key = `${STORAGE_PREFIX}${teamId}`, dynamicBudget = computePillarBudgetsFromPlans(teamId);
     let initial: TeamGeneralInfo;
     try {
@@ -62,6 +62,7 @@ export class GeneralInfoService {
       initial = saved ? (JSON.parse(saved) as TeamGeneralInfo) : createDefaultGeneralInfo(teamId, teamName, leader, teamMembers);
       if (!initial.annualMetricsHistory) initial.annualMetricsHistory = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers).annualMetricsHistory;
       if (!initial.teamData?.year) initial.teamData.year = this.activeGlobalYear();
+      initial.teamData = { ...initial.teamData, teamLeader: leader || initial.teamData.teamLeader, members: mergeTeamMembers(initial.teamData?.members, leader || initial.teamData?.teamLeader || 'Líder', teamMembers) };
     } catch {
       initial = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers);
       initial.teamData.year = this.activeGlobalYear();

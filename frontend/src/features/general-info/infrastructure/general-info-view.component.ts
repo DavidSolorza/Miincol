@@ -10,21 +10,19 @@ import { GeneralAnnualTableComponent } from './components/general-annual-table.c
 import { GeneralMinisterialTrainingComponent } from './components/general-ministerial-training.component';
 import { GeneralTeamFooterComponent } from './components/general-team-footer.component';
 import { AdminDashboardService } from '../../admin/application/admin-dashboard.service';
+import { SecurityUsersService } from '../../security/application/security-users.service';
 import { PlanService } from '../../plans/application/plan.service';
 import { computePlanStats } from '../domain/general-plan-stats.helper';
+import { collectTeamMemberSources } from '../domain/general-info-defaults';
 import type { MissionaryTeam } from '../../auth/domain/auth.types';
 
 @Component({
   selector: 'app-general-info-view',
   standalone: true,
   imports: [
-    AppIconComponent,
-    GeneralBudgetTopComponent,
-    GeneralYearCycleComponent,
-    GeneralEssentialsComponent,
-    GeneralAnnualTableComponent,
-    GeneralMinisterialTrainingComponent,
-    GeneralTeamFooterComponent,
+    AppIconComponent, GeneralBudgetTopComponent, GeneralYearCycleComponent,
+    GeneralEssentialsComponent, GeneralAnnualTableComponent,
+    GeneralMinisterialTrainingComponent, GeneralTeamFooterComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -106,6 +104,7 @@ export class GeneralInfoViewComponent {
   private readonly sessionSvc = inject(AppSessionService);
   private readonly toastSvc = inject(ToastService);
   private readonly dashboardSvc = inject(AdminDashboardService);
+  private readonly usersSvc = inject(SecurityUsersService);
   private readonly planSvc = inject(PlanService);
 
   readonly planStats = computed(() => computePlanStats(this.planSvc.allPlans()));
@@ -128,13 +127,16 @@ export class GeneralInfoViewComponent {
 
   readonly canEdit = computed(() => { const r = this.sessionSvc.session()?.role; return r === 'admin' || r === 'team'; });
   private lastLoadedTeamId = '';
+  private lastMembersSig = '';
 
   constructor() {
     effect(() => {
       const team = this.activeTeam();
-      if (team.id && team.id !== this.lastLoadedTeamId) {
-        this.lastLoadedTeamId = team.id;
-        this.infoService.loadTeamInfo(team.id, team.name, team.leader, team.members);
+      if (!team.id) return;
+      const { sources, sig } = collectTeamMemberSources(team, this.teamSummary(), this.usersSvc.users());
+      if (team.id !== this.lastLoadedTeamId || sig !== this.lastMembersSig) {
+        this.lastLoadedTeamId = team.id; this.lastMembersSig = sig;
+        this.infoService.loadTeamInfo(team.id, team.name, team.leader, sources);
       }
     });
   }
