@@ -71,6 +71,9 @@ export async function syncGeneralInfoToBackend(info: TeamGeneralInfo, outbox?: O
       population: pop,
       evangelicaCongregations: Number(info.teamData?.evangelicalCongregationsCount) || 0,
       evangelicalsCount: Number(info.teamData?.evangelicalBelieversCount) || 0,
+      ...(info.teamData?.territory ? { location: info.teamData.territory } : {}),
+      ...(info.teamData?.teamLeader ? { leader: info.teamData.teamLeader } : {}),
+      ...(info.teamData?.leaderEmail ? { leaderEmail: info.teamData.leaderEmail } : {}),
     });
   } catch {
     // Si el usuario no tiene rol nacional, el servidor retornará 403 lo cual es esperado para líderes

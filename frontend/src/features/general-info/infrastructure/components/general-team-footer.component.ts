@@ -24,7 +24,7 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         @if (canEdit()) {
           <button
             type="button"
-            (click)="isEditingField.set(!isEditingField())"
+            (click)="toggleEdit()"
             class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-2xs self-end sm:self-center"
             [class]="isEditingField() ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'"
           >
@@ -112,8 +112,15 @@ export class GeneralTeamFooterComponent {
   readonly updateTeamData = output<Partial<GeneralTeamData>>();
   readonly removeMember = output<string>();
   readonly assignTask = output<string>();
+  readonly saveRequested = output<void>();
 
   readonly isEditingField = signal(false);
+
+  toggleEdit(): void {
+    const saving = this.isEditingField();
+    this.isEditingField.set(!saving);
+    if (saving) this.saveRequested.emit();
+  }
 
   onFieldChange(field: keyof GeneralTeamData, event: Event): void {
     const val = (event.target as HTMLInputElement).value;

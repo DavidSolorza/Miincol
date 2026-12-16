@@ -91,6 +91,7 @@ import type { MissionaryTeam } from '../../auth/domain/auth.types';
         (updateTeamData)="infoService.updateTeamData($event)"
         (removeMember)="infoService.removeMember($event)"
         (assignTask)="assignTask.emit($event)"
+        (saveRequested)="handleManualSave()"
       />
     </div>
   `,
@@ -125,7 +126,7 @@ export class GeneralInfoViewComponent {
     return tot > 0 ? Math.min(100, Math.round((exec / tot) * 100)) : 0;
   });
 
-  readonly canEdit = computed(() => { const r = this.sessionSvc.session()?.role; return r === 'admin' || r === 'team'; });
+  readonly canEdit = computed(() => { const r = this.sessionSvc.session()?.role; return r === 'admin' || r === 'team' || r === 'member'; });
   private lastLoadedTeamId = '';
   private lastMembersSig = '';
 
