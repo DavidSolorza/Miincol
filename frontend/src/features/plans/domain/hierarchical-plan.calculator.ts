@@ -4,7 +4,10 @@ import { type PhasePlan, type PlanMetrics, type Objective, getActivityProgress }
 export class HierarchicalPlanCalculator {
   // Suma recursiva del presupuesto de todas las actividades de un objetivo
   static calculateObjectiveBudget(objective: Objective): number {
-    return objective.activities.reduce((acc, act) => acc + (Number(act.totalBudget) || 0), 0);
+    return objective.activities.reduce((acc, act) => {
+      const u = Number(act.unitBudget) || 0, t = Number(act.timesPerYear) || 1;
+      return acc + (u > 0 ? u * t : (Number(act.totalBudget) || 0));
+    }, 0);
   }
 
   // Suma jerarquica del presupuesto total de una fase
