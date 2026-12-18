@@ -40,6 +40,9 @@ import type { AuthSession } from '../auth/appSession.types';
           [activeTeamId]="activeTeamId()"
           [activeTeam]="activeTeam()"
           [session]="session()"
+          [canManageSecurity]="canManageSecurity()"
+          [canViewAudit]="canViewAudit()"
+          [canManageNotes]="canManageNotes()"
           (openMobileSidebar)="openMobileSidebar.emit()"
           (selectTeam)="selectTeam.emit($event)"
           (goToSuperAdmin)="goToSuperAdmin.emit()"
@@ -64,6 +67,9 @@ export class AppHeaderSectionComponent {
   readonly mappedTeams = input.required<MissionaryTeam[]>();
   readonly activeTeamId = input.required<string>();
   readonly session = input.required<AuthSession>();
+  readonly canManageSecurity = input<boolean>(true);
+  readonly canViewAudit = input<boolean>(true);
+  readonly canManageNotes = input<boolean>(true);
 
   readonly backToAdmin = output<void>();
   readonly openMobileSidebar = output<void>();

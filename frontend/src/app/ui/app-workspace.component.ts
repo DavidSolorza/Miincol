@@ -5,6 +5,8 @@ import type { PhaseType, EssentialArea, AreaLevel } from '../../features/plans/d
 import { AppSessionService } from '../auth/app-session.service';
 import { PlanService } from '../../features/plans/application/plan.service';
 import { AdminDashboardService } from '../../features/admin/application/admin-dashboard.service';
+import { SecurityMatrixService } from '../../features/security/application/security-matrix.service';
+import type { SystemRoleId } from '../../features/security/domain/security.types';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { PlanSidebarComponent } from '../../features/plans/infrastructure/plan-sidebar.component';
 import { AppHeaderSectionComponent } from './app-header-section.component';
@@ -48,23 +50,22 @@ import { CalendarViewComponent } from '../../features/calendar/infrastructure/ca
           (logout)="sessionSvc.handleLogout()" (backToAdmin)="sessionSvc.handleBackToAdmin()"
         />
       }
-
       <div [class]="'flex-1 flex flex-col min-w-0 ' + (sessionSvc.activeView() === 'superadmin' ? 'h-full lg:h-screen lg:overflow-hidden' : 'min-h-screen')">
         <app-header-section
           [isAdminPreview]="sessionSvc.isAdminPreview()" [activeTeam]="activeTeam()" [whatsappUrl]="whatsappUrl()"
           [shouldShowSidebar]="shouldShowSidebar()" [isSuperAdmin]="isSuperAdmin()" [activeView]="sessionSvc.activeView()"
           [mappedTeams]="mappedTeams()" [activeTeamId]="sessionSvc.activeTeamId()" [session]="sessionSvc.session()!"
+          [canManageSecurity]="canManageSecurity()" [canViewAudit]="canViewAudit()" [canManageNotes]="canManageNotes()"
           (backToAdmin)="sessionSvc.handleBackToAdmin()" (openMobileSidebar)="isMobileSidebarOpen.set(true)"
           (selectTeam)="onSelectTeam($event)" (goToSuperAdmin)="onGoToSuperAdmin()" (goToSecurity)="onGoToSecurity()"
           (goToAudit)="onGoToAudit()" (goToCalendar)="sessionSvc.activeView.set('calendar')" (logout)="sessionSvc.handleLogout()" (openReportModal)="isReportModalOpen.set(true)" (openNotesModal)="isNotesModalOpen.set(true)"
         />
-
         <main id="main-content" [class]="'flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 ' + (sessionSvc.activeView() === 'superadmin' ? 'flex flex-col min-h-0 max-w-[1680px] py-2 sm:py-2.5' : (sessionSvc.activeView() === 'security' || sessionSvc.activeView() === 'audit' ? 'max-w-[1680px] py-2.5 sm:py-3 pb-24' : 'max-w-[1600px] py-3.5 sm:py-4 pb-16'))">
           @if (sessionSvc.activeView() === 'superadmin' && isSuperAdmin()) {
             <app-super-admin-view (inspectTeam)="onInspectTeam($event)" (openReportModal)="isReportModalOpen.set(true)" />
-          } @else if (sessionSvc.activeView() === 'security' && isSuperAdmin()) {
+          } @else if (sessionSvc.activeView() === 'security' && canManageSecurity()) {
             <app-security-roles-view />
-          } @else if (sessionSvc.activeView() === 'audit' && isSuperAdmin()) {
+          } @else if (sessionSvc.activeView() === 'audit' && canViewAudit()) {
             <app-audit-history-view (backToDashboard)="onGoToSuperAdmin()" />
           } @else if (sessionSvc.activeView() === 'general') {
             <app-general-info-view [activeTeam]="activeTeam()" [isAdmin]="isSuperAdmin()" (assignTask)="onAssignTaskToMember($event)" />
@@ -84,13 +85,10 @@ import { CalendarViewComponent } from '../../features/calendar/infrastructure/ca
           }
         </main>
       </div>
-
       <app-report-modal [isOpen]="isReportModalOpen()" [plan]="planService.plan()" [allPlans]="planService.allPlans()" [activeTeam]="activeTeam()" [teamId]="activeTeam().id" (closed)="isReportModalOpen.set(false)" />
       <app-team-notes-modal [isOpen]="isNotesModalOpen()" [activeTeam]="activeTeam()" (closed)="isNotesModalOpen.set(false)" />
       <app-reference-documents-modal [isOpen]="isDocsModalOpen()" (closed)="isDocsModalOpen.set(false)" />
-      @if (isSuperAdmin()) {
-        <app-team-selector [isOpen]="isTeamModalOpen()" [teams]="mappedTeams()" [activeTeamId]="activeTeam().id" (close)="isTeamModalOpen.set(false)" (selectTeam)="onModalSelectTeam($event)" />
-      }
+      @if (isSuperAdmin()) { <app-team-selector [isOpen]="isTeamModalOpen()" [teams]="mappedTeams()" [activeTeamId]="activeTeam().id" (close)="isTeamModalOpen.set(false)" (selectTeam)="onModalSelectTeam($event)" /> }
     </div>
   `,
 })
@@ -98,12 +96,11 @@ export class AppWorkspaceComponent {
   readonly sessionSvc = inject(AppSessionService);
   readonly planService = inject(PlanService);
   private readonly dashboardSvc = inject(AdminDashboardService);
+  private readonly securitySvc = inject(SecurityMatrixService);
   private readonly toastService = inject(ToastService);
-
   readonly activeTeam = input.required<MissionaryTeam>();
   readonly activeTeamSummary = input<TeamSupervisionSummary | undefined>(undefined);
   readonly mappedTeams = input.required<MissionaryTeam[]>();
-
   readonly activeObjectiveNumber = signal(1);
   readonly isReportModalOpen = signal(false);
   readonly isNotesModalOpen = signal(false);
@@ -112,16 +109,20 @@ export class AppWorkspaceComponent {
   readonly isSidebarCollapsed = signal(false);
   readonly isMobileSidebarOpen = signal(false);
 
-  readonly isSuperAdmin = computed(() => this.sessionSvc.session()?.role === 'admin');
+  readonly systemRole = computed<SystemRoleId>(() => {
+    const r = this.sessionSvc.session()?.role;
+    return r === 'admin' ? 'national_director' : r === 'director_general' ? 'director_general' : r === 'administradora' ? 'administradora' : r === 'team' ? 'team_leader' : 'team_member';
+  });
+  readonly isSuperAdmin = computed(() => ['admin', 'director_general', 'administradora'].includes(this.sessionSvc.session()?.role || ''));
+  readonly canManageSecurity = computed(() => this.sessionSvc.session()?.role === 'admin' && this.securitySvc.hasPermission(this.systemRole(), 'security.roles.manage'));
+  readonly canViewAudit = computed(() => this.isSuperAdmin() && this.securitySvc.hasPermission(this.systemRole(), 'audit.history.view'));
+  readonly canManageNotes = computed(() => this.securitySvc.hasPermission(this.systemRole(), 'notes.manage'));
   readonly shouldShowSidebar = computed(() => !this.isSuperAdmin() || (this.sessionSvc.activeView() !== 'superadmin' && this.sessionSvc.activeView() !== 'security' && this.sessionSvc.activeView() !== 'audit' && this.sessionSvc.activeView() !== 'calendar'));
   readonly whatsappUrl = computed(() => null);
-
   private lastLoadedTeamId = '';
-
   constructor() {
     effect(() => {
-      const team = this.activeTeam();
-      const summary = this.activeTeamSummary();
+      const team = this.activeTeam(), summary = this.activeTeamSummary();
       if (team.id !== this.lastLoadedTeamId) {
         this.lastLoadedTeamId = team.id;
         this.planService.loadTeamPlans(team.id, summary);
@@ -132,10 +133,14 @@ export class AppWorkspaceComponent {
 
   onSelectPhase(phaseId: PhaseType): void { this.planService.switchPhase(phaseId); this.sessionSvc.activeView.set('plans'); this.activeObjectiveNumber.set(1); }
   onSelectTeam(teamId: string): void { this.sessionSvc.activeTeamId.set(teamId); this.activeObjectiveNumber.set(1); }
-  onInspectTeam(teamId: string): void { if (!this.isSuperAdmin()) return; this.sessionSvc.handleInspectTeamFromAdmin(teamId, this.dashboardSvc.allTeams()); this.activeObjectiveNumber.set(1); }
+  onInspectTeam(teamId: string): void {
+    if (!this.isSuperAdmin()) return;
+    if (!this.securitySvc.hasPermission(this.systemRole(), 'pdm.view')) { this.toastService.toast.warning('Acceso a planes PDM restringido por la matriz de permisos.', 'Acceso Restringido'); return; }
+    this.sessionSvc.handleInspectTeamFromAdmin(teamId, this.dashboardSvc.allTeams()); this.activeObjectiveNumber.set(1);
+  }
   onGoToSuperAdmin(): void { if (!this.isSuperAdmin()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('superadmin'); }
-  onGoToSecurity(): void { if (!this.isSuperAdmin()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('security'); }
-  onGoToAudit(): void { if (!this.isSuperAdmin()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('audit'); }
+  onGoToSecurity(): void { if (!this.canManageSecurity()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('security'); }
+  onGoToAudit(): void { if (!this.canViewAudit()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('audit'); }
   onAddObjective(newObj: { title: string; description: string; essentialArea?: EssentialArea; areaLevel?: AreaLevel; stage?: string; shortTermGoal?: string; mediumTermGoal?: string; longTermGoal?: string }): void { const num = this.planService.addObjective(newObj); if (num) this.activeObjectiveNumber.set(num); }
   onDeleteObjective(objNum: number): void { if (this.planService.deleteObjective(objNum)) { const rem = this.planService.plan().objectives; if (rem.length > 0) this.activeObjectiveNumber.set(rem[0].number); } }
   onModalSelectTeam(selectedId: string): void { this.onSelectTeam(selectedId); const chosen = this.mappedTeams().find((t) => t.id === selectedId); if (chosen) this.toastService.toast.info(`Misión seleccionada: ${chosen.name}`, 'Equipo Activo'); }

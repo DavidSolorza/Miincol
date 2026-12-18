@@ -56,10 +56,16 @@ describe('AppSessionService (Default View Tests)', () => {
     expect(service.session()?.role).toBe('member');
   });
 
-  it('debe conmutar la vista activa a "general" cuando el director general inicia sesión', () => {
+  it('debe conmutar la vista activa a "superadmin" cuando el director general inicia sesión', () => {
     service.handleDirectorGeneralLogin('Pastor Director');
-    expect(service.activeView()).toBe('general');
+    expect(service.activeView()).toBe('superadmin');
     expect(service.session()?.role).toBe('director_general');
+  });
+
+  it('debe conmutar la vista activa a "superadmin" cuando la administradora inicia sesión', () => {
+    service.handleAdministradoraLogin('Contadora');
+    expect(service.activeView()).toBe('superadmin');
+    expect(service.session()?.role).toBe('administradora');
   });
 
   it('debe conmutar la vista activa a "general" cuando el administrador inspecciona un equipo', () => {

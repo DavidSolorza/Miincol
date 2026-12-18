@@ -24,30 +24,34 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         </div>
 
         <div class="flex items-center gap-1 text-stone-400 shrink-0">
-          <button
-            type="button"
-            (click)="$event.stopPropagation(); edit.emit()"
-            class="p-1 rounded-md hover:text-stone-700 hover:bg-stone-100 transition cursor-pointer"
-            title="Editar misión"
-          >
-            <app-icon name="pencil" className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            (click)="$event.stopPropagation(); delete.emit()"
-            class="p-1 rounded-md hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-            title="Eliminar equipo"
-          >
-            <app-icon name="trash-2" className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            (click)="$event.stopPropagation(); inspect.emit()"
-            class="p-1 rounded-md hover:text-stone-900 hover:bg-stone-100 transition cursor-pointer"
-            title="Supervisar plan"
-          >
-            <app-icon name="arrow-up-right" className="w-4 h-4" />
-          </button>
+          @if (canManageTeams) {
+            <button
+              type="button"
+              (click)="$event.stopPropagation(); edit.emit()"
+              class="p-1 rounded-md hover:text-stone-700 hover:bg-stone-100 transition cursor-pointer"
+              title="Editar misión"
+            >
+              <app-icon name="pencil" className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              (click)="$event.stopPropagation(); delete.emit()"
+              class="p-1 rounded-md hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              title="Eliminar equipo"
+            >
+              <app-icon name="trash-2" className="w-3.5 h-3.5" />
+            </button>
+          }
+          @if (canInspectTeams) {
+            <button
+              type="button"
+              (click)="$event.stopPropagation(); inspect.emit()"
+              class="p-1 rounded-md hover:text-stone-900 hover:bg-stone-100 transition cursor-pointer"
+              title="Supervisar plan"
+            >
+              <app-icon name="arrow-up-right" className="w-4 h-4" />
+            </button>
+          }
         </div>
       </div>
 
@@ -77,6 +81,8 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
 export class TeamCardHeaderComponent {
   @Input({ required: true }) team!: TeamSupervisionSummary;
   @Input() themeColor = '#8B251E';
+  @Input() canManageTeams = true;
+  @Input() canInspectTeams = true;
   @Output() edit = new EventEmitter<void>();
   @Output() delete = new EventEmitter<void>();
   @Output() inspect = new EventEmitter<void>();

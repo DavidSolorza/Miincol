@@ -27,6 +27,8 @@ import { TeamAuditModalComponent } from '../../audit/infrastructure/team-audit-m
       <app-team-card-header
         [team]="team"
         [themeColor]="themeColor"
+        [canManageTeams]="canManageTeams"
+        [canInspectTeams]="canInspectTeams"
         (edit)="editTeam.emit(team)"
         (delete)="deleteTeam.emit(team)"
         (inspect)="handleInspect()"
@@ -56,6 +58,8 @@ import { TeamAuditModalComponent } from '../../audit/infrastructure/team-audit-m
 export class TeamOverviewCardComponent implements OnChanges, OnDestroy {
   @Input({ required: true }) team!: TeamSupervisionSummary;
   @Input() isSelected = false;
+  @Input() canManageTeams = true;
+  @Input() canInspectTeams = true;
   @Output() select = new EventEmitter<void>();
   @Output() inspectTeam = new EventEmitter<string>();
   @Output() editTeam = new EventEmitter<TeamSupervisionSummary>();

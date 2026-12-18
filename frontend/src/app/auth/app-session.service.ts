@@ -13,8 +13,12 @@ export class AppSessionService {
   readonly activeTeamId = signal<string>(this.session()?.teamId || 'team-wayuu');
   readonly isAdminPreview = signal<boolean>(false);
   readonly activeView = signal<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget' | 'calendar'>(
-    this.session()?.role === 'admin' ? 'superadmin' : 'general'
+    this.isDashboardRole(this.session()?.role) ? 'superadmin' : 'general'
   );
+
+  private isDashboardRole(role?: string): boolean {
+    return role === 'admin' || role === 'director_general' || role === 'administradora';
+  }
 
   constructor() {
     serviceBus.subscribe('auth:logout', () => {
@@ -29,10 +33,11 @@ export class AppSessionService {
     });
     serviceBus.subscribe('team:select', ({ teamId }) => this.activeTeamId.set(teamId));
     serviceBus.subscribe('ui:view_change', ({ view }) => {
-      const isAdmin = this.session()?.role === 'admin';
-      if ((view === 'dashboard' || view === 'supervision') && isAdmin) { this.isAdminPreview.set(false); this.activeView.set('superadmin'); }
-      else if (view === 'security' && isAdmin) { this.isAdminPreview.set(false); this.activeView.set('security'); }
-      else if (view === 'audit' && isAdmin) { this.isAdminPreview.set(false); this.activeView.set('audit'); }
+      const role = this.session()?.role;
+      const isDash = this.isDashboardRole(role);
+      if ((view === 'dashboard' || view === 'supervision') && isDash) { this.isAdminPreview.set(false); this.activeView.set('superadmin'); }
+      else if (view === 'security' && role === 'admin') { this.isAdminPreview.set(false); this.activeView.set('security'); }
+      else if (view === 'audit' && isDash) { this.isAdminPreview.set(false); this.activeView.set('audit'); }
       else if (view === 'calendar') { this.isAdminPreview.set(false); this.activeView.set('calendar'); }
       else { this.activeView.set('plans'); }
     });
@@ -77,7 +82,7 @@ export class AppSessionService {
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
     recordLoginAudit('national', 'Coordinación Nacional', name, label, detail);
-    this.activeView.set('general'); this.isAdminPreview.set(false);
+    this.activeView.set('superadmin'); this.isAdminPreview.set(false);
     serviceBus.publish('auth:login', { role: 'admin', teamId: 'national' });
     this.toastService.toast.success(`Bienvenido(a) ${name} (${label})`, 'Sesión Iniciada');
   }

@@ -14,6 +14,8 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         <app-team-overview-card
           [team]="team"
           [isSelected]="selectedTeamId === team.id"
+          [canManageTeams]="canManageTeams"
+          [canInspectTeams]="canInspectTeams"
           (select)="selectTeamId.emit(team.id)"
           (inspectTeam)="inspectTeam.emit($event)"
           (editTeam)="editTeam.emit($event)"
@@ -36,6 +38,8 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
 export class SuperAdminTeamsGridComponent {
   @Input() teams: TeamSupervisionSummary[] = [];
   @Input() selectedTeamId: string | null = null;
+  @Input() canManageTeams = true;
+  @Input() canInspectTeams = true;
   @Output() selectTeamId = new EventEmitter<string>();
   @Output() inspectTeam = new EventEmitter<string>();
   @Output() editTeam = new EventEmitter<TeamSupervisionSummary>();

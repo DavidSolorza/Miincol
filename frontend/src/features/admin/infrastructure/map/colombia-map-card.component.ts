@@ -23,15 +23,17 @@ import { ColombiaMapTooltipComponent } from './colombia-map-tooltip.component';
       />
 
       <div class="flex-1 min-h-0 relative flex items-center justify-center p-2 sm:p-4 overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-white to-[#FAF8F5]">
-        <button
-          type="button"
-          (click)="createTeam.emit()"
-          class="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition shadow-xs hover:shadow-sm active:scale-95 cursor-pointer font-['Outfit']"
-          title="Registrar nuevo equipo misionero"
-        >
-          <app-icon name="plus" className="w-3.5 h-3.5 text-[#E67324]" />
-          <span>Nueva Misión</span>
-        </button>
+        @if (canCreateTeam) {
+          <button
+            type="button"
+            (click)="createTeam.emit()"
+            class="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition shadow-xs hover:shadow-sm active:scale-95 cursor-pointer font-['Outfit']"
+            title="Registrar nuevo equipo misionero"
+          >
+            <app-icon name="plus" className="w-3.5 h-3.5 text-[#E67324]" />
+            <span>Nueva Misión</span>
+          </button>
+        }
 
         <div class="w-full h-full max-w-[620px] max-h-[740px] aspect-[520/660] flex items-center justify-center transition-all duration-300">
           <app-colombia-map-svg
@@ -61,6 +63,7 @@ import { ColombiaMapTooltipComponent } from './colombia-map-tooltip.component';
 export class ColombiaMapCardComponent {
   @Input() teams: TeamSupervisionSummary[] = []; // Equipos recibidos desde el tablero de supervisión
   @Input() selectedTeamId: string | null = null; // ID del equipo actualmente seleccionado
+  @Input() canCreateTeam = true;
   @Output() selectTeamId = new EventEmitter<string | null>();
   @Output() inspectTeam = new EventEmitter<string>();
   @Output() createTeam = new EventEmitter<void>();

@@ -2,6 +2,9 @@ import { Component, ChangeDetectionStrategy, Output, EventEmitter, OnInit, OnDes
 import type { TeamSupervisionSummary, CreateTeamDto } from '../domain/admin.types';
 import { AdminDashboardService } from '../application/admin-dashboard.service';
 import { GeneralInfoService } from '../../general-info/application/general-info.service';
+import { AppSessionService } from '../../../app/auth/app-session.service';
+import { SecurityMatrixService } from '../../security/application/security-matrix.service';
+import type { SystemRoleId } from '../../security/domain/security.types';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SuperAdminKpisGridComponent } from './superAdmin/super-admin-kpis-grid.component';
 import { SuperAdminFiltersComponent } from './superAdmin/super-admin-filters.component';
@@ -13,17 +16,15 @@ import { TestMailModalComponent } from './testMail/test-mail-modal.component';
 @Component({
   selector: 'app-super-admin-view',
   standalone: true,
-  imports: [
-    SuperAdminKpisGridComponent, SuperAdminFiltersComponent,
-    SuperAdminTeamsGridComponent, ColombiaMapCardComponent,
-    TeamModalComponent, TestMailModalComponent,
-  ],
+  imports: [SuperAdminKpisGridComponent, SuperAdminFiltersComponent, SuperAdminTeamsGridComponent, ColombiaMapCardComponent, TeamModalComponent, TestMailModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="w-full h-full flex-1 min-h-0 flex flex-col space-y-2.5 pt-0.5">
       <div class="flex-1 min-h-0 flex flex-col lg:flex-row items-stretch gap-4 xl:gap-5">
         <div class="w-full lg:w-1/2 flex flex-col space-y-2.5 h-full min-h-0">
-          <app-super-admin-kpis-grid [kpis]="dashboard.nationalKpis()" />
+          @if (canViewNationalKpis()) {
+            <app-super-admin-kpis-grid [kpis]="dashboard.nationalKpis()" />
+          }
           <app-super-admin-filters
             [searchTerm]="dashboard.searchTerm()"
             [activeYear]="activeMinisterialYear()"
@@ -35,6 +36,8 @@ import { TestMailModalComponent } from './testMail/test-mail-modal.component';
             <app-super-admin-teams-grid
               [teams]="dashboard.teams()"
               [selectedTeamId]="selectedTeamId()"
+              [canManageTeams]="canManageTeams()"
+              [canInspectTeams]="canInspectTeams()"
               (selectTeamId)="selectedTeamId.set($event)"
               (inspectTeam)="inspectTeam.emit($event)"
               (editTeam)="openEditModal($event)"
@@ -47,6 +50,7 @@ import { TestMailModalComponent } from './testMail/test-mail-modal.component';
           <app-colombia-map-card
             [teams]="dashboard.teams()"
             [selectedTeamId]="selectedTeamId()"
+            [canCreateTeam]="canManageTeams()"
             (selectTeamId)="selectedTeamId.set($event)"
             (inspectTeam)="inspectTeam.emit($event)"
             (createTeam)="openCreateModal()"
@@ -72,7 +76,16 @@ import { TestMailModalComponent } from './testMail/test-mail-modal.component';
 export class SuperAdminViewComponent implements OnInit, OnDestroy {
   readonly dashboard = inject(AdminDashboardService);
   readonly generalInfoSvc = inject(GeneralInfoService);
+  private readonly sessionSvc = inject(AppSessionService);
+  private readonly securitySvc = inject(SecurityMatrixService);
   private readonly toastSvc = inject(ToastService);
+  readonly systemRole = computed<SystemRoleId>(() => {
+    const r = this.sessionSvc.session()?.role;
+    return r === 'admin' ? 'national_director' : r === 'director_general' ? 'director_general' : r === 'administradora' ? 'administradora' : r === 'team' ? 'team_leader' : 'team_member';
+  });
+  readonly canViewNationalKpis = computed(() => this.securitySvc.hasPermission(this.systemRole(), 'reports.national.view'));
+  readonly canManageTeams = computed(() => this.sessionSvc.session()?.role === 'admin');
+  readonly canInspectTeams = computed(() => this.securitySvc.hasPermission(this.systemRole(), 'pdm.view'));
 
   @Output() inspectTeam = new EventEmitter<string>();
   @Output() openReportModal = new EventEmitter<void>();
@@ -86,18 +99,8 @@ export class SuperAdminViewComponent implements OnInit, OnDestroy {
 
   private readonly openHandler = () => this.openCreateModal();
 
-  ngOnInit() {
-    this.dashboard.syncFromBackend();
-    if (typeof window !== 'undefined') {
-      window.addEventListener('misincol:open-create-team', this.openHandler);
-    }
-  }
-
-  ngOnDestroy() {
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('misincol:open-create-team', this.openHandler);
-    }
-  }
+  ngOnInit() { this.dashboard.syncFromBackend(); if (typeof window !== 'undefined') window.addEventListener('misincol:open-create-team', this.openHandler); }
+  ngOnDestroy() { if (typeof window !== 'undefined') window.removeEventListener('misincol:open-create-team', this.openHandler); }
 
   handleYearChange(year: number): void {
     this.generalInfoSvc.setGlobalActiveYear(year);
