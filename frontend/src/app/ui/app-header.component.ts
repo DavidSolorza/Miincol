@@ -66,6 +66,13 @@ import type { AuthSession } from '../auth/appSession.types';
               </button>
             }
 
+            @if (session().role === 'administradora') {
+              <button type="button" (click)="openReportModal.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Abrir Informe Contable y Presupuestal">
+                <app-icon name="file-bar-chart" className="w-3.5 h-3.5 text-purple-700" />
+                <span class="hidden md:inline">Informe Contable</span>
+              </button>
+            }
+
             @if (canManageNotes()) {
               <button type="button" (click)="openNotesModal.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Notas y observaciones por equipo">
                 <app-icon name="file-text" className="w-3.5 h-3.5 text-[#E67324]" />

@@ -14,8 +14,8 @@ import type { AuthSession } from '../auth/appSession.types';
     <div class="flex items-center gap-2.5 sm:gap-3 pl-3 sm:pl-4 border-l border-stone-200/90">
       <div class="flex items-center gap-2.5">
         <div class="relative">
-          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-white flex items-center justify-center font-bold text-xs shadow-xs ring-2 ring-stone-200/80 shrink-0 bg-gradient-to-br from-[#8B251E] to-[#E67324]">
-            <app-icon [name]="isSuperAdmin() ? 'shield' : 'user'" className="w-4 h-4 text-white" />
+          <div [class]="'w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-white flex items-center justify-center font-bold text-xs shadow-xs ring-2 ring-stone-200/80 shrink-0 ' + avatarBgClass()">
+            <app-icon [name]="roleIcon()" className="w-4 h-4 text-white" />
           </div>
           <span
             class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white animate-pulse"
@@ -50,13 +50,27 @@ export class AppHeaderUserProfileComponent {
   readonly activeTeam = input.required<MissionaryTeam>();
   readonly loggedOut = output<void>();
 
-  // Nombre visible según rol (Coordinación, Administradora, Director General o misión territorial)
   readonly displayName = computed(() => {
     const s = this.session();
+    if (s.role === 'administradora') return 'Administración';
+    if (s.role === 'director_general') return 'Director General';
     if (this.isSuperAdmin()) return s.displayRoleLabel || 'Coordinador de Equipos';
-    if (s.role === 'administradora') return `${s.userName || 'Administradora'} (Administradora)`;
-    if (s.role === 'director_general') return `${s.userName || 'Director General'}`;
     return this.activeTeam().name || s.userName;
+  });
+
+  readonly roleIcon = computed(() => {
+    const r = this.session().role;
+    if (r === 'administradora') return 'coins';
+    if (r === 'director_general') return 'compass';
+    if (r === 'admin') return 'shield-check';
+    return 'user';
+  });
+
+  readonly avatarBgClass = computed(() => {
+    const r = this.session().role;
+    if (r === 'administradora') return 'bg-gradient-to-br from-purple-700 to-indigo-600';
+    if (r === 'director_general') return 'bg-gradient-to-br from-blue-800 to-sky-600';
+    return 'bg-gradient-to-br from-[#8B251E] to-[#E67324]';
   });
 
   // Solicita confirmación antes de cerrar la sesión activa
