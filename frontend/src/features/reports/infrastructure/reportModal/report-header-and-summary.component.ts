@@ -14,7 +14,7 @@ import type { ReportData } from '../../application/report-data.helper';
       <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-[#FAF7F2] p-3.5 rounded-xl border border-stone-200">
         <span class="text-xs text-stone-600 font-medium inline-flex items-center gap-1.5">
           <app-icon name="info" className="w-4 h-4 text-[#8B251E] shrink-0" />
-          <span>Puede visualizar o descargar el <strong>PDF oficial del ministerio</strong> o imprimir esta vista.</span>
+          <span>Puede visualizar o descargar el <strong>PDF oficial del ministerio</strong>.</span>
         </span>
         <div class="flex flex-wrap items-center gap-2">
           <button
@@ -30,13 +30,6 @@ import type { ReportData } from '../../application/report-data.helper';
           >
             <app-icon name="file-down" className="w-4 h-4 text-amber-300" />
             <span>{{ isDownloadingPdf() ? 'Generando PDF...' : 'Descargar PDF Completo' }}</span>
-          </button>
-          <button
-            type="button" (click)="printed.emit()"
-            class="bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5 cursor-pointer font-['Outfit']"
-          >
-            <app-icon name="printer" className="w-4 h-4 text-[#E67324]" />
-            <span>Imprimir</span>
           </button>
         </div>
       </div>
