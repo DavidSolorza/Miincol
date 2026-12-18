@@ -103,8 +103,9 @@ export class LoginViewComponent implements OnInit, OnDestroy {
           localStorage.setItem('misincol_backend_role', res.user?.role || '');
           localStorage.setItem('misincol_backend_fullname', res.user?.fullName || '');
         }
-        if (res.user?.role === 'ROLE_ADMINISTRADORA') { this.administradoraSuccess.emit(res.user?.fullName || 'Administradora'); this.loading.set(false); return; }
-        if (res.user?.role === 'ROLE_DIRECTOR_GENERAL') { this.directorGeneralSuccess.emit(); this.loading.set(false); return; }
+        const roleNorm = String(res.user?.role || '').trim().toUpperCase();
+        if (roleNorm === 'ROLE_ADMINISTRADORA' || roleNorm === 'ADMINISTRADORA') { this.administradoraSuccess.emit(res.user?.fullName || 'Administradora'); this.loading.set(false); return; }
+        if (roleNorm === 'ROLE_DIRECTOR_GENERAL' || roleNorm === 'DIRECTOR_GENERAL') { this.directorGeneralSuccess.emit(); this.loading.set(false); return; }
         if (res.view === 'ADMIN_DASHBOARD' || isTeamCoordinatorRole(res.user?.role)) {
           const matched = res.user?.teamId ? this.allTeams.find((t) => t.id === res.user?.teamId || t.slug === res.user?.teamId) : undefined;
           this.adminSuccess.emit(matched); this.loading.set(false); return;

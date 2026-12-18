@@ -14,12 +14,14 @@ export function mapSystemRoleToBackend(role: SystemRoleId): string {
 
 export function mapBackendRoleToSystem(role: string): SystemRoleId {
   const map: Record<string, SystemRoleId> = {
-    ROLE_NACIONAL: 'national_director', ROLE_COORDINADORA_NACIONAL: 'national_director',
+    ROLE_NACIONAL: 'national_director', ROLE_COORDINADORA_NACIONAL: 'national_director', national_director: 'national_director',
     coordinadora_nacional: 'national_director', 'coordinadora nacional': 'national_director', coordinadora: 'national_director',
-    ROLE_DIRECTOR_GENERAL: 'director_general', ROLE_ADMINISTRADORA: 'administradora',
-    ROLE_LIDER: 'team_leader', ROLE_USUARIO: 'team_member',
+    ROLE_DIRECTOR_GENERAL: 'director_general', director_general: 'director_general',
+    ROLE_ADMINISTRADORA: 'administradora', administradora: 'administradora',
+    ROLE_LIDER: 'team_leader', team_leader: 'team_leader',
+    ROLE_USUARIO: 'team_member', team_member: 'team_member',
   };
-  return map[role] || map[String(role || '').toLowerCase()] || 'team_member';
+  return map[role] || map[String(role || '').trim().toLowerCase()] || 'team_member';
 }
 
 function hasAuthToken(): boolean {
