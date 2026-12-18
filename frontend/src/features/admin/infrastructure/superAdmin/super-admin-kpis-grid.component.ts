@@ -10,7 +10,7 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
   imports: [AppIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+    <div class="grid grid-cols-2 lg:grid-cols-[0.8fr_1.55fr_0.85fr_0.8fr] gap-2.5 sm:gap-3">
       <div class="p-3 rounded-xl bg-white border border-stone-200/80 shadow-2xs">
         <div class="flex items-center justify-between text-stone-400 mb-1">
           <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Misiones Activas</span>
@@ -23,9 +23,9 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
       <div class="p-3 rounded-xl bg-white border border-stone-200/80 shadow-2xs">
         <div class="flex items-center justify-between text-stone-400 mb-1">
           <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Presupuesto Nal.</span>
-          <app-icon name="coins" className="w-3.5 h-3.5 text-amber-500" />
+          <app-icon name="coins" className="w-3.5 h-3.5 text-amber-500 shrink-0" />
         </div>
-        <div class="text-xl font-black text-stone-900 font-mono font-['Outfit'] truncate">
+        <div class="text-base sm:text-lg xl:text-xl font-black text-stone-900 font-mono font-['Outfit'] whitespace-nowrap">
           {{ formatCOP(kpis.totalNationalBudget) }}
         </div>
         <div class="text-[10px] text-stone-400 mt-0.5">Ejecutado: {{ formatCOP(kpis.totalExecutedBudget) }}</div>
