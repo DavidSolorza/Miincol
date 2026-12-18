@@ -4,6 +4,16 @@ import { createCustomPlanForTeam } from '../../../plans/application/teamPhaseMet
 import { httpClient } from '../../../../core/http/httpClient';
 
 const PHASE_KEYS: PhaseType[] = ['investigacion', 'encarnacion', 'evangelizacion', 'entrenamiento', 'autocuidado'];
+const normId = (val: unknown): string => String(val ?? '').trim().toLowerCase().replace(/^(team-)+/, '');
+
+function resolvePillarId(raw?: string): PhaseType {
+  const s = String(raw || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (s.includes('encarn')) return 'encarnacion';
+  if (s.includes('evang')) return 'evangelizacion';
+  if (s.includes('entren')) return 'entrenamiento';
+  if (s.includes('autocuid')) return 'autocuidado';
+  return 'investigacion';
+}
 
 export async function loadPlansByTeamForAccounting(teams: TeamSupervisionSummary[]): Promise<Record<string, Record<string, PhasePlan>>> {
   const result: Record<string, Record<string, PhasePlan>> = {};
@@ -25,26 +35,36 @@ export async function loadPlansByTeamForAccounting(teams: TeamSupervisionSummary
     ]);
     if (!Array.isArray(objs) || objs.length === 0) return result;
 
+    const allActs = Array.isArray(acts) ? acts : [];
     for (const t of teams) {
       const base = createCustomPlanForTeam(t.id, t);
-      const tObjs = objs.filter((o) => o.teamId === t.id || (t.slug && o.teamId === t.slug));
+      const tId = normId(t.id), tSlug = normId(t.slug || t.id);
+      const tObjs = objs.filter((o) => { const oid = normId(o.teamId); return oid === tId || (!!tSlug && oid === tSlug); });
       if (tObjs.length === 0) continue;
 
       for (const pk of PHASE_KEYS) {
-        const phaseObjs = tObjs.filter((o) => o.phaseId === pk).sort((a, b) => Number(a.number || 0) - Number(b.number || 0));
+        const phaseObjs = tObjs
+          .filter((o) => resolvePillarId(o.phaseId || o.pillarId || o.essentialArea) === pk)
+          .sort((a, b) => Number(a.dynamicPosition ?? a.number ?? 0) - Number(b.dynamicPosition ?? b.number ?? 0));
         if (phaseObjs.length === 0 && (result[t.id]?.[pk]?.objectives?.length || 0) > 0) {
           base[pk] = result[t.id][pk];
           continue;
         }
-        base[pk].objectives = phaseObjs.map((o) => {
-          const matchedActs = (Array.isArray(acts) ? acts : [])
-            .filter((a) => a.objectiveId === o.id || ((a.teamId === t.id || a.teamId === t.slug) && (!a.phaseId || a.phaseId === pk) && Number(a.objectiveNumber) === Number(o.number)));
+        base[pk].objectives = phaseObjs.map((o, idx) => {
+          const objNum = Number(o.dynamicPosition ?? o.number ?? idx + 1);
+          const matchedActs = allActs.filter((a) => {
+            if (a.objectiveId && o.id && a.objectiveId === o.id) return true;
+            const aTeam = normId(a.teamId);
+            const sameTeam = !!aTeam && (aTeam === tId || (!!tSlug && aTeam === tSlug));
+            return sameTeam && resolvePillarId(a.phaseId || a.essentialArea) === pk && Number(a.objectiveNumber ?? 1) === objNum;
+          });
           const sourceActs = matchedActs.length > 0 ? matchedActs : (Array.isArray(o.activities) ? o.activities : []);
           const objActs = sourceActs.map((a: any) => ({
             ...a,
+            state: a.state || a.status || 'Pendiente',
             totalBudget: Number(a.totalBudget) > 0 ? Number(a.totalBudget) : (Number(a.unitBudget) || 0) * Math.max(1, Number(a.timesPerYear) || 1),
           }));
-          return { ...o, activities: objActs };
+          return { ...o, number: objNum, activities: objActs };
         });
       }
       result[t.id] = base;
