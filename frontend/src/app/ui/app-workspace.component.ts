@@ -85,7 +85,7 @@ import { CalendarViewComponent } from '../../features/calendar/infrastructure/ca
         </main>
       </div>
 
-      <app-report-modal [isOpen]="isReportModalOpen()" [plan]="planService.plan()" [teamId]="activeTeam().id" (closed)="isReportModalOpen.set(false)" />
+      <app-report-modal [isOpen]="isReportModalOpen()" [plan]="planService.plan()" [allPlans]="planService.allPlans()" [activeTeam]="activeTeam()" [teamId]="activeTeam().id" (closed)="isReportModalOpen.set(false)" />
       <app-team-notes-modal [isOpen]="isNotesModalOpen()" [activeTeam]="activeTeam()" (closed)="isNotesModalOpen.set(false)" />
       <app-reference-documents-modal [isOpen]="isDocsModalOpen()" (closed)="isDocsModalOpen.set(false)" />
       @if (isSuperAdmin()) {

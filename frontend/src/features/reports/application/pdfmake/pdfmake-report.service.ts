@@ -1,0 +1,82 @@
+import { Injectable, signal, inject } from '@angular/core';
+import type { MissionaryTeam } from '../../../auth/domain/auth.types';
+import type { PhasePlan } from '../../../plans/domain/plan.types';
+import type { TeamGeneralInfo } from '../../../general-info/domain/general-info.types';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
+import { formatBogotaDate } from '../../../../shared/utils/bogota-time.helper';
+import { getPdfMakeInstance, loadMisincolLogoDataUrl } from './pdfmake-loader.helper';
+import { PDF_STYLES, PDF_COLORS } from './pdfmake-styles.helper';
+import { buildPdfHeaderAndTeamSections } from './pdfmake-team-sections.helper';
+import { buildPdfPillarsSection } from './pdfmake-pillars-section.helper';
+
+export interface TeamFullPdfInput {
+  team: MissionaryTeam;
+  allPlans: Record<string, PhasePlan>;
+  info: TeamGeneralInfo;
+}
+
+@Injectable({ providedIn: 'root' })
+export class PdfmakeReportService {
+  private readonly toastSvc = inject(ToastService, { optional: true });
+  readonly isGenerating = signal<boolean>(false);
+
+  async openTeamFullPdf(input: TeamFullPdfInput): Promise<void> {
+    await this.generate(input, 'open');
+  }
+
+  async downloadTeamFullPdf(input: TeamFullPdfInput): Promise<void> {
+    await this.generate(input, 'download');
+  }
+
+  private async generate(input: TeamFullPdfInput, mode: 'open' | 'download'): Promise<void> {
+    this.isGenerating.set(true);
+    try {
+      const [pdfMake, logoDataUrl] = await Promise.all([getPdfMakeInstance(), loadMisincolLogoDataUrl()]);
+      const plans = Object.values(input.allPlans || {});
+      const allActivities = plans.flatMap((p) => (p.objectives || []).flatMap((o) => o.activities || []));
+      const totalBudget = allActivities.reduce((sum, a) => sum + Number(a.totalBudget || 0), 0);
+      const completedActivities = allActivities.filter((a) => a.state === 'Completado').length;
+      const inProgressActivities = allActivities.filter((a) => a.state === 'En Proceso').length;
+      const generatedAt = formatBogotaDate(new Date());
+
+      const docDefinition: any = {
+        pageSize: 'LETTER',
+        pageMargins: [36, 36, 36, 46],
+        styles: PDF_STYLES,
+        defaultStyle: { fontSize: 9, color: PDF_COLORS.dark },
+        footer: (currentPage: number, pageCount: number) => ({
+          columns: [
+            { text: `MISINCOL • ${input.team.name} • Informe Oficial PDM`, fontSize: 7.5, color: PDF_COLORS.muted, margin: [36, 10, 0, 0] },
+            { text: `Página ${currentPage} de ${pageCount}`, fontSize: 7.5, color: PDF_COLORS.muted, alignment: 'right', margin: [0, 10, 36, 0] },
+          ],
+        }),
+        content: [
+          ...buildPdfHeaderAndTeamSections({
+            team: input.team,
+            info: input.info,
+            totalBudget,
+            executedBudget: input.info.budgetBreakdown?.executedTotalBudget || 0,
+            totalActivities: allActivities.length,
+            completedActivities,
+            inProgressActivities,
+            logoDataUrl,
+            generatedAt,
+          }),
+          ...buildPdfPillarsSection(input.allPlans),
+        ],
+      };
+
+      const pdfDoc = pdfMake.createPdf(docDefinition);
+      if (mode === 'open') {
+        pdfDoc.open();
+      } else {
+        const slug = (input.team.name || input.team.id || 'equipo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        pdfDoc.download(`informe-completo-${slug}.pdf`);
+      }
+    } catch (err: any) {
+      this.toastSvc?.toast.error(err?.message || 'No se pudo generar el PDF con pdfmake.', 'Reporte PDF');
+    } finally {
+      this.isGenerating.set(false);
+    }
+  }
+}

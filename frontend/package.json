@@ -17,6 +17,8 @@
     "@angular/core": "^21.2.0",
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
+    "@types/pdfmake": "^0.3.6",
+    "pdfmake": "^0.3.16",
     "rxjs": "^7.8.2",
     "zone.js": "^0.15.0"
   },

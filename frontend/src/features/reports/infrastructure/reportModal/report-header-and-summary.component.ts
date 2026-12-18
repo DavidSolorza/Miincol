@@ -29,7 +29,7 @@ import type { ReportData } from '../../application/report-data.helper';
             class="bg-[#8B251E] hover:bg-[#721d17] text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 font-['Outfit']"
           >
             <app-icon name="file-down" className="w-4 h-4 text-amber-300" />
-            <span>{{ isDownloadingPdf() ? 'Generando...' : 'Descargar PDF Ministerio' }}</span>
+            <span>{{ isDownloadingPdf() ? 'Generando PDF...' : 'Descargar PDF Completo' }}</span>
           </button>
           <button
             type="button" (click)="printed.emit()"

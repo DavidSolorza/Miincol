@@ -1,8 +1,11 @@
 import { Component, ChangeDetectionStrategy, input, output, computed, effect, inject } from '@angular/core';
 import { ModalComponent } from '../../../shared/components/modal.component';
 import type { PhasePlan } from '../../plans/domain/plan.types';
+import type { MissionaryTeam } from '../../auth/domain/auth.types';
 import { buildReportData } from '../application/report-data.helper';
 import { MinistryReportService } from '../application/ministry-report.service';
+import { PdfmakeReportService } from '../application/pdfmake/pdfmake-report.service';
+import { GeneralInfoService } from '../../general-info/application/general-info.service';
 import { ReportHeaderAndSummaryComponent } from './reportModal/report-header-and-summary.component';
 import { ReportObjectivesTableComponent } from './reportModal/report-objectives-table.component';
 import { ReportActivitiesDetailComponent } from './reportModal/report-activities-detail.component';
@@ -30,7 +33,7 @@ import { ReportMinistryPreviewComponent } from './reportModal/report-ministry-pr
       <div class="space-y-6 text-stone-800">
         <app-report-header-and-summary
           [report]="report()"
-          [isDownloadingPdf]="ministryReportSvc.isDownloading()"
+          [isDownloadingPdf]="pdfmakeSvc.isGenerating() || ministryReportSvc.isDownloading()"
           (printed)="printReport()"
           (downloadMinistryPdf)="onDownloadMinistryPdf()"
           (previewMinistryPdf)="onPreviewMinistryPdf()"
@@ -71,8 +74,12 @@ import { ReportMinistryPreviewComponent } from './reportModal/report-ministry-pr
 // Modal que presenta el Informe Ejecutivo del PDM listo para impresión o exportación a PDF
 export class ReportModalComponent {
   readonly ministryReportSvc = inject(MinistryReportService);
+  readonly pdfmakeSvc = inject(PdfmakeReportService);
+  private readonly generalInfoSvc = inject(GeneralInfoService);
   readonly isOpen = input.required<boolean>();
   readonly plan = input.required<PhasePlan>();
+  readonly allPlans = input<Record<string, PhasePlan>>({});
+  readonly activeTeam = input<MissionaryTeam | null>(null);
   readonly teamId = input<string>('');
   readonly closed = output<void>();
 
@@ -82,14 +89,23 @@ export class ReportModalComponent {
   constructor() {
     effect(() => {
       const tid = this.resolvedTeamId();
-      if (this.isOpen() && tid) {
-        this.ministryReportSvc.loadMinistryReport(tid);
-      }
+      if (this.isOpen() && tid) this.ministryReportSvc.loadMinistryReport(tid);
     });
   }
 
+  private buildFullPdfInput() {
+    const p = this.plan();
+    const plansMap = Object.keys(this.allPlans()).length ? this.allPlans() : { [p.phaseId]: p };
+    const team: MissionaryTeam = this.activeTeam() || {
+      id: this.resolvedTeamId(), name: p.teamName, ethnicity: 'Misión',
+      region: this.generalInfoSvc.currentInfo().teamData.territory || 'Colombia',
+      leader: p.teamLeader, members: p.teamMembers || [],
+    };
+    return { team, allPlans: plansMap, info: this.generalInfoSvc.currentInfo() };
+  }
+
   printReport(): void { window.print(); }
-  onDownloadMinistryPdf(): void { this.ministryReportSvc.downloadMinistryPdf(this.resolvedTeamId(), this.report().teamName); }
-  onPreviewMinistryPdf(): void { this.ministryReportSvc.previewMinistryPdf(this.resolvedTeamId()); }
+  onDownloadMinistryPdf(): void { this.pdfmakeSvc.downloadTeamFullPdf(this.buildFullPdfInput()); }
+  onPreviewMinistryPdf(): void { this.pdfmakeSvc.openTeamFullPdf(this.buildFullPdfInput()); }
 }
 
