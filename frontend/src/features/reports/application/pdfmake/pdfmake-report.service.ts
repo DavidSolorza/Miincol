@@ -7,7 +7,7 @@ import { formatBogotaDate } from '../../../../shared/utils/bogota-time.helper';
 import { getPdfMakeInstance, loadMisincolLogoDataUrl } from './pdfmake-loader.helper';
 import { PDF_STYLES, PDF_COLORS } from './pdfmake-styles.helper';
 import { buildPdfHeaderAndTeamSections } from './pdfmake-team-sections.helper';
-import { buildPdfPillarsSection } from './pdfmake-pillars-section.helper';
+import { buildPdfPillarsSection, getEffectiveActivityBudget, isValidPdfActivity } from './pdfmake-pillars-section.helper';
 
 export interface TeamFullPdfInput {
   team: MissionaryTeam;
@@ -33,21 +33,22 @@ export class PdfmakeReportService {
     try {
       const [pdfMake, logoDataUrl] = await Promise.all([getPdfMakeInstance(), loadMisincolLogoDataUrl()]);
       const plans = Object.values(input.allPlans || {});
-      const allActivities = plans.flatMap((p) => (p.objectives || []).flatMap((o) => o.activities || []));
-      const totalBudget = allActivities.reduce((sum, a) => sum + Number(a.totalBudget || 0), 0);
+      const allActivities = plans.flatMap((p) => (p.objectives || []).flatMap((o) => o.activities || [])).filter((a) => isValidPdfActivity(a));
+      const totalBudget = allActivities.reduce((sum, a) => sum + getEffectiveActivityBudget(a), 0);
       const completedActivities = allActivities.filter((a) => a.state === 'Completado').length;
       const inProgressActivities = allActivities.filter((a) => a.state === 'En Proceso').length;
       const generatedAt = formatBogotaDate(new Date());
 
       const docDefinition: any = {
         pageSize: 'LETTER',
-        pageMargins: [36, 36, 36, 46],
+        pageMargins: [36, 36, 36, 48],
         styles: PDF_STYLES,
         defaultStyle: { fontSize: 9, color: PDF_COLORS.dark },
         footer: (currentPage: number, pageCount: number) => ({
+          margin: [36, 12, 36, 0],
           columns: [
-            { text: `MISINCOL • ${input.team.name} • Informe Oficial PDM`, fontSize: 7.5, color: PDF_COLORS.muted, margin: [36, 10, 0, 0] },
-            { text: `Página ${currentPage} de ${pageCount}`, fontSize: 7.5, color: PDF_COLORS.muted, alignment: 'right', margin: [0, 10, 36, 0] },
+            { text: `MISINCOL • ${input.team.name} • Informe Oficial PDM`, fontSize: 7.5, color: PDF_COLORS.muted },
+            { text: `Página ${currentPage} de ${pageCount}`, fontSize: 7.5, color: PDF_COLORS.muted, alignment: 'right' },
           ],
         }),
         content: [

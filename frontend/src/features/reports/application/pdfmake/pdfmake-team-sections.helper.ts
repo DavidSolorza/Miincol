@@ -17,43 +17,48 @@ export interface PdfTeamHeaderContext {
 
 export function buildPdfHeaderAndTeamSections(ctx: PdfTeamHeaderContext): any[] {
   const { team, info, logoDataUrl } = ctx;
+  const membersList = team.members?.length ? team.members.join(' • ') : 'No registrados';
 
   const headerRow: any = {
     stack: [
       logoDataUrl
-        ? { image: logoDataUrl, width: 115, margin: [0, 0, 0, 8] }
-        : { text: 'MISINCOL', style: 'docTitle', color: PDF_COLORS.primary, margin: [0, 0, 0, 8] },
+        ? { image: logoDataUrl, width: 120, margin: [0, 0, 0, 10] }
+        : { text: 'MISINCOL', style: 'docTitle', color: PDF_COLORS.primary, margin: [0, 0, 0, 10] },
       { text: `REPORTE PRESUPUESTAL — ${team.name.toUpperCase()}`, style: 'docTitle' },
-      {
-        text: `Líder: ${info.teamData.teamLeader || team.leader || '—'}  |  Territorio: ${info.teamData.territory || team.region || '—'}  |  Emitido: ${ctx.generatedAt}`,
-        style: 'smallMuted',
-        margin: [0, 3, 0, 0],
-      },
     ],
-    margin: [0, 0, 0, 8],
-  };
-
-  const divider = {
-    canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1.5, lineColor: PDF_COLORS.primary }],
     margin: [0, 0, 0, 10],
   };
 
-  const budgetBanner = {
+  const divider = {
+    canvas: [{ type: 'line', x1: 0, y1: 0, x2: 540, y2: 0, lineWidth: 1.5, lineColor: PDF_COLORS.primary }],
+    margin: [0, 0, 0, 10],
+  };
+
+  const metaAndBudgetCard = {
     table: {
-      widths: ['*'],
-      body: [[
-        {
-          fillColor: PDF_COLORS.dark,
-          columns: [
-            { text: 'PRESUPUESTO TOTAL DEL MINISTERIO / EQUIPO', fontSize: 9, bold: true, color: '#E7E5E4', margin: [4, 4, 0, 4] },
-            { text: formatCurrencyCOP(ctx.totalBudget), fontSize: 13, bold: true, color: PDF_COLORS.accent, alignment: 'right', margin: [0, 2, 4, 2] },
-          ],
-        },
-      ]],
+      widths: ['34%', '33%', '33%'],
+      body: [
+        [
+          { stack: [{ text: 'LÍDER DE EQUIPO', style: 'label' }, { text: info.teamData.teamLeader || team.leader || 'No registrado', style: 'value' }] },
+          { stack: [{ text: 'TERRITORIO / REGIÓN', style: 'label' }, { text: info.teamData.territory || team.region || 'No registrado', style: 'value' }] },
+          { stack: [{ text: 'FECHA DE EMISIÓN', style: 'label' }, { text: ctx.generatedAt, style: 'value' }] },
+        ],
+        [
+          { colSpan: 2, stack: [{ text: 'INTEGRANTES DEL EQUIPO', style: 'label' }, { text: membersList, style: 'tableCell', margin: [0, 2, 0, 0] }] },
+          {},
+          {
+            fillColor: PDF_COLORS.dark,
+            stack: [
+              { text: 'PRESUPUESTO TOTAL DEL MINISTERIO', fontSize: 7.5, bold: true, color: '#E7E5E4' },
+              { text: formatCurrencyCOP(ctx.totalBudget), fontSize: 13, bold: true, color: PDF_COLORS.accent, margin: [0, 2, 0, 0] },
+            ],
+          },
+        ],
+      ],
     },
     layout: LIGHT_TABLE_LAYOUT,
     margin: [0, 0, 0, 12],
   };
 
-  return [headerRow, divider, budgetBanner];
+  return [headerRow, divider, metaAndBudgetCard];
 }

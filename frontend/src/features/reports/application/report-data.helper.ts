@@ -41,7 +41,10 @@ export const buildReportData = (plan: PhasePlan): ReportData => {
   let pendingCount = 0;
 
   const objectivesSummary: ReportObjectiveSummary[] = plan.objectives.map((obj) => {
-    const objBudget = obj.activities.reduce((sum, a) => sum + (a.totalBudget || 0), 0);
+    const objBudget = obj.activities.reduce((sum, a) => {
+      const u = Number(a.unitBudget) || 0, t = Number(a.timesPerYear) || 1;
+      return sum + (u > 0 ? u * t : (Number(a.totalBudget) || 0));
+    }, 0);
     const objCompleted = obj.activities.filter((a) => a.state === 'Completado').length;
     const objInProgress = obj.activities.filter((a) => a.state === 'En Proceso').length;
     const objPending = obj.activities.filter((a) => a.state === 'Pendiente').length;
@@ -116,14 +119,21 @@ export const buildMinistryPreviewFromPlans = (
 
   for (const plan of plans) {
     for (const obj of plan.objectives || []) {
-      const acts = (obj.activities || []).map((a) => ({
-        id: a.id,
-        title: a.description,
-        description: a.description,
-        budgetedCost: Number(a.totalBudget || 0),
-        status: a.state,
-        frequency: a.frequency,
-      }));
+      const acts = (obj.activities || [])
+        .filter((a) => String(a.description || '').trim().length > 0)
+        .map((a) => {
+          const u = Number(a.unitBudget) || 0;
+          const t = Number(a.timesPerYear) || 1;
+          const cost = u > 0 ? u * t : (Number(a.totalBudget) || 0);
+          return {
+            id: a.id,
+            title: a.description,
+            description: a.description,
+            budgetedCost: cost,
+            status: a.state,
+            frequency: a.frequency,
+          };
+        });
       const objBudget = acts.reduce((sum, a) => sum + a.budgetedCost, 0);
       totalBudget += objBudget;
       objectives.push({
