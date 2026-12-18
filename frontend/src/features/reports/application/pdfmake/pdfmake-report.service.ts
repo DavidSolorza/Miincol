@@ -67,11 +67,25 @@ export class PdfmakeReportService {
       };
 
       const pdfDoc = pdfMake.createPdf(docDefinition);
-      if (mode === 'open') {
-        pdfDoc.open();
+      const slug = (input.team.name || input.team.id || 'equipo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      if (typeof pdfDoc.getBlob === 'function') {
+        const blob: Blob = await pdfDoc.getBlob();
+        const url = URL.createObjectURL(blob);
+        if (mode === 'open') {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `informe-completo-${slug}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+      } else if (mode === 'open') {
+        await pdfDoc.open();
       } else {
-        const slug = (input.team.name || input.team.id || 'equipo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        pdfDoc.download(`informe-completo-${slug}.pdf`);
+        await pdfDoc.download(`informe-completo-${slug}.pdf`);
       }
     } catch (err: any) {
       this.toastSvc?.toast.error(err?.message || 'No se pudo generar el PDF con pdfmake.', 'Reporte PDF');

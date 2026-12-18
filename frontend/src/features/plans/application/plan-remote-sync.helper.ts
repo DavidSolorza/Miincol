@@ -38,12 +38,14 @@ export interface RemoteActivity {
   longTermGoal?: string;
 }
 
+function normalizePillar(pillar?: string): string {
+  return String(pillar || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+}
+
 function matchesTeam(candidateTeamId: string, targetTeamId: string): boolean {
   if (!candidateTeamId || !targetTeamId) return false;
-  const rawC = String(candidateTeamId);
-  const rawT = String(targetTeamId);
-  const c = rawC.toLowerCase().replace(/^team-/, '');
-  const t = rawT.toLowerCase().replace(/^team-/, '');
+  const rawC = String(candidateTeamId), rawT = String(targetTeamId);
+  const c = rawC.toLowerCase().replace(/^team-/, ''), t = rawT.toLowerCase().replace(/^team-/, '');
   return c === t || rawC === rawT || c.startsWith(`${t}-phase-`);
 }
 
@@ -90,18 +92,20 @@ export async function fetchRemotePlansForTeam(
     const cloned: Record<string, PhasePlan> = JSON.parse(JSON.stringify(basePlans));
 
     for (const phaseKey of Object.keys(cloned)) {
-      const phaseId = phaseKey.toLowerCase();
+      const phaseId = normalizePillar(phaseKey);
       const phaseObjs = teamObjs
-        .filter((o) => (o.pillarId || '').toLowerCase() === phaseId)
+        .filter((o) => normalizePillar(o.pillarId) === phaseId)
         .sort((a, b) => (a.dynamicPosition || 1) - (b.dynamicPosition || 1));
 
       if (phaseObjs.length > 0) {
         const prevObjs = cloned[phaseKey].objectives || [];
         cloned[phaseKey].objectives = phaseObjs.map((o, idx) => {
           const objNum = idx + 1;
-          const actsForObj = teamActs.filter(
-            (a) => a.objectiveId === o.id || a.objectiveId.toLowerCase().includes(`phase-${phaseId}-obj-${objNum}`)
-          );
+          const dynPos = o.dynamicPosition || objNum;
+          const actsForObj = teamActs.filter((a) => {
+            const oid = String(a.objectiveId || '').toLowerCase();
+            return a.objectiveId === o.id || oid.includes(`phase-${phaseKey.toLowerCase()}-obj-${objNum}`) || oid.includes(`phase-${phaseKey.toLowerCase()}-obj-${dynPos}`);
+          });
           const mappedRemote = actsForObj.map((a) => mapRemoteActivityToLocal(a, objNum));
           const prevObj = prevObjs.find((p) => p.id === o.id || p.number === objNum);
           const mergedRemote = mappedRemote.map((r) => {
