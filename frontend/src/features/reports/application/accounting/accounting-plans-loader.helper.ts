@@ -59,11 +59,10 @@ export async function loadPlansByTeamForAccounting(teams: TeamSupervisionSummary
             return sameTeam && resolvePillarId(a.phaseId || a.essentialArea) === pk && Number(a.objectiveNumber ?? 1) === objNum;
           });
           const sourceActs = matchedActs.length > 0 ? matchedActs : (Array.isArray(o.activities) ? o.activities : []);
-          const objActs = sourceActs.map((a: any) => ({
-            ...a,
-            state: a.state || a.status || 'Pendiente',
-            totalBudget: Number(a.totalBudget) > 0 ? Number(a.totalBudget) : (Number(a.unitBudget) || 0) * Math.max(1, Number(a.timesPerYear) || 1),
-          }));
+          const objActs = sourceActs.map((a: any) => {
+            const u = Number(a.unitBudget) || 0, t = Math.max(1, Number(a.timesPerYear) || 1);
+            return { ...a, state: a.state || a.status || 'Pendiente', totalBudget: u > 0 ? u * t : (Number(a.totalBudget) || 0) };
+          });
           return { ...o, number: objNum, activities: objActs };
         });
       }

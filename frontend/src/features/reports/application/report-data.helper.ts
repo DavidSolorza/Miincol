@@ -1,6 +1,7 @@
 import type { PhasePlan, Activity } from '../../plans/domain/plan.types';
 import type { MinistryBudgetReportData, MinistryObjectiveReport } from '../domain/report.types';
 import { formatBogotaDate } from '../../../shared/utils/bogota-time.helper';
+import { isValidPdfActivity } from './pdfmake/pdfmake-pillars-section.helper';
 
 // Resumen de un objetivo estratégico con el conteo de sus actividades y presupuesto
 export interface ReportObjectiveSummary {
@@ -120,7 +121,7 @@ export const buildMinistryPreviewFromPlans = (
   for (const plan of plans) {
     for (const obj of plan.objectives || []) {
       const acts = (obj.activities || [])
-        .filter((a) => String(a.description || '').trim().length > 0)
+        .filter((a) => isValidPdfActivity(a))
         .map((a) => {
           const u = Number(a.unitBudget) || 0;
           const t = Number(a.timesPerYear) || 1;

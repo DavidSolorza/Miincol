@@ -1,6 +1,7 @@
 import type { TeamSupervisionSummary, PillarWorkSummary } from '../domain/admin.types';
 import type { RemoteObjective, RemoteActivity } from '../../plans/application/plan-remote-sync.helper';
 import { getActivityProgress, type PhaseType } from '../../plans/domain/plan.types';
+import { isValidPdfActivity } from '../../reports/application/pdfmake/pdfmake-pillars-section.helper';
 
 const BASE_PILLARS: { id: PhaseType; label: string }[] = [
   { id: 'investigacion', label: 'Investigación y Diagnóstico' },
@@ -52,6 +53,7 @@ export function enrichTeamsWithRemoteActivities(
     const objIdSet = new Set(teamObjs.map((o) => o.id));
     const seenActs = new Set<string>();
     const teamActs = activities.filter((a) => {
+      if (!isValidPdfActivity({ description: a.description })) return false;
       if (a.id && seenActs.has(a.id)) return false;
       const matchesObj = objIdSet.has(a.objectiveId);
       const aTeam = normId((a as { teamId?: string }).teamId);
