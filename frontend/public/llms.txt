@@ -1,0 +1,10 @@
+# MISINCOL — Plan de Desarrollo Ministerial (PDM)
+
+> Plataforma de gestión, seguimiento presupuestal, cronograma y acompañamiento territorial para Misiones Indígenas en Colombia.
+
+## Secciones principales
+- **Autenticación:** Acceso institucional para Coordinación Nacional, Líderes de Equipo, Misioneros, Dirección General y Administración.
+- **Tablero Nacional:** Supervisión territorial, mapa de misiones y control presupuestal por vigencia.
+- **Planes PDM:** Gestión de pilares, objetivos estratégicos, actividades y presupuestos por equipo.
+- **Calendario por Equipo:** Cronograma centralizado de reuniones, cierres de actividades y plazos.
+- **Reportes:** Generación y descarga de informes ejecutivos en PDF por ministerio o equipo.

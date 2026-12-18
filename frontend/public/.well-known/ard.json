@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ard.spec.org/schemas/v1/ard.json",
+  "version": "1.0",
+  "name": "MISINCOL PDM",
+  "description": "Plataforma de Plan de Desarrollo Ministerial para Misiones Indígenas en Colombia.",
+  "url": "https://misincol.vercel.app",
+  "documentation": "https://misincol.vercel.app/llms.txt",
+  "resources": [
+    {
+      "name": "llms",
+      "type": "documentation",
+      "url": "https://misincol.vercel.app/llms.txt",
+      "mediaType": "text/markdown"
+    }
+  ]
+}

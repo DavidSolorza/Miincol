@@ -10,6 +10,9 @@ import { Component, ChangeDetectionStrategy, Input } from '@angular/core';
       <img
         src="/img/misincol.png"
         alt="MISINCOL - Misiones Indígenas en Colombia"
+        width="400"
+        height="92"
+        decoding="async"
         [class]="sizeClass + ' w-auto object-contain drop-shadow-xs'"
         loading="eager"
       />

@@ -11,6 +11,10 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
         <img
           src="/img/misincol.png"
           alt="MISINCOL - Misiones Indígenas en Colombia"
+          width="400"
+          height="92"
+          fetchpriority="high"
+          decoding="async"
           class="h-16 sm:h-20 w-auto max-w-[260px] sm:max-w-[320px] object-contain drop-shadow-xs select-none transition-transform hover:scale-102"
           loading="eager"
         />

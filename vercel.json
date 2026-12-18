@@ -9,7 +9,7 @@
       "destination": "https://misincol-api.servidor.blog/api/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|robots\\.txt|llms\\.txt|\\.well-known/|assets/|img/|icons/).*)",
       "destination": "/index.html"
     }
   ]

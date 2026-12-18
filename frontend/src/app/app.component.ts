@@ -15,21 +15,35 @@ import type { TeamSupervisionSummary } from '../features/admin/domain/admin.type
   imports: [ToastContainerComponent, LoginViewComponent, AppWorkspaceComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-stone-900 focus:text-white focus:text-xs focus:font-bold focus:shadow-lg"
+    >
+      Saltar al contenido principal
+    </a>
     @if (!sessionService.session()) {
-      <app-login-view
-        [allTeams]="dashboardService.allTeams()"
-        (adminSuccess)="onAdminLogin($event)"
-        (directorGeneralSuccess)="onDirectorGeneralLogin()"
-        (administradoraSuccess)="onAdministradoraLogin($event)"
-        (teamSuccess)="onTeamLogin($event)"
-        (memberSuccess)="onMemberLogin($event)"
-      />
+      <main id="main-content">
+        <app-login-view
+          [allTeams]="dashboardService.allTeams()"
+          (adminSuccess)="onAdminLogin($event)"
+          (directorGeneralSuccess)="onDirectorGeneralLogin()"
+          (administradoraSuccess)="onAdministradoraLogin($event)"
+          (teamSuccess)="onTeamLogin($event)"
+          (memberSuccess)="onMemberLogin($event)"
+        />
+      </main>
     } @else {
-      <app-workspace
-        [activeTeam]="activeTeam()"
-        [activeTeamSummary]="activeTeamSummary()"
-        [mappedTeams]="mappedTeams()"
-      />
+      @defer (when sessionService.session()) {
+        <app-workspace
+          [activeTeam]="activeTeam()"
+          [activeTeamSummary]="activeTeamSummary()"
+          [mappedTeams]="mappedTeams()"
+        />
+      } @placeholder {
+        <main id="main-content" class="min-h-screen bg-[#FAF7F2] flex items-center justify-center text-xs font-bold text-stone-500">
+          Cargando espacio ministerial...
+        </main>
+      }
     }
     <app-toast-container />
   `,

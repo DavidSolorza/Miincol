@@ -59,7 +59,7 @@ import { CalendarViewComponent } from '../../features/calendar/infrastructure/ca
           (goToAudit)="onGoToAudit()" (goToCalendar)="sessionSvc.activeView.set('calendar')" (logout)="sessionSvc.handleLogout()" (openReportModal)="isReportModalOpen.set(true)" (openNotesModal)="isNotesModalOpen.set(true)"
         />
 
-        <main [class]="'flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 ' + (sessionSvc.activeView() === 'superadmin' ? 'flex flex-col min-h-0 max-w-[1680px] py-2 sm:py-2.5' : (sessionSvc.activeView() === 'security' || sessionSvc.activeView() === 'audit' ? 'max-w-[1680px] py-2.5 sm:py-3 pb-24' : 'max-w-[1600px] py-3.5 sm:py-4 pb-16'))">
+        <main id="main-content" [class]="'flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 ' + (sessionSvc.activeView() === 'superadmin' ? 'flex flex-col min-h-0 max-w-[1680px] py-2 sm:py-2.5' : (sessionSvc.activeView() === 'security' || sessionSvc.activeView() === 'audit' ? 'max-w-[1680px] py-2.5 sm:py-3 pb-24' : 'max-w-[1600px] py-3.5 sm:py-4 pb-16'))">
           @if (sessionSvc.activeView() === 'superadmin' && isSuperAdmin()) {
             <app-super-admin-view (inspectTeam)="onInspectTeam($event)" (openReportModal)="isReportModalOpen.set(true)" />
           } @else if (sessionSvc.activeView() === 'security' && isSuperAdmin()) {
