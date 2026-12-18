@@ -49,6 +49,7 @@ import { TestMailModalComponent } from './testMail/test-mail-modal.component';
             [selectedTeamId]="selectedTeamId()"
             (selectTeamId)="selectedTeamId.set($event)"
             (inspectTeam)="inspectTeam.emit($event)"
+            (openReport)="openReportModal.emit()"
           />
         </div>
       </div>

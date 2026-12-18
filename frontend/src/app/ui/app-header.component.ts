@@ -65,11 +65,6 @@ import type { AuthSession } from '../auth/appSession.types';
               <span class="hidden md:inline">Notas</span>
             </button>
 
-            <button type="button" (click)="openReportModal.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Descargar informe consolidado nacional">
-              <app-icon name="file-down" className="w-3.5 h-3.5 text-[#E67324]" />
-              <span class="hidden sm:inline">Informe Consolidado</span>
-            </button>
-
             <button type="button" (click)="dispatchOpenCreateTeam()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Registrar nuevo equipo misionero">
               <app-icon name="plus" className="w-3.5 h-3.5 text-[#E67324]" />
               <span>Nueva Misión</span>

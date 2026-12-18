@@ -2,15 +2,15 @@
 import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter, signal } from '@angular/core';
 import type { TeamSupervisionSummary } from '../../domain/admin.types';
 import { resolveTeamLocation, normalizeText } from './colombiaLocations';
+import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import { ColombiaMapFiltersComponent } from './colombia-map-filters.component';
-import { ColombiaDeptBadgeComponent } from './colombia-dept-badge.component';
 import { ColombiaMapSvgComponent } from './colombia-map-svg.component';
 import { ColombiaMapTooltipComponent } from './colombia-map-tooltip.component';
 
 @Component({
   selector: 'app-colombia-map-card',
   standalone: true,
-  imports: [ColombiaMapFiltersComponent, ColombiaDeptBadgeComponent, ColombiaMapSvgComponent, ColombiaMapTooltipComponent],
+  imports: [AppIconComponent, ColombiaMapFiltersComponent, ColombiaMapSvgComponent, ColombiaMapTooltipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/90 shadow-sm flex flex-col h-full min-h-0 relative overflow-hidden group">
@@ -23,11 +23,15 @@ import { ColombiaMapTooltipComponent } from './colombia-map-tooltip.component';
       />
 
       <div class="flex-1 min-h-0 relative flex items-center justify-center p-2 sm:p-4 overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-white to-[#FAF8F5]">
-        <app-colombia-dept-badge
-          [deptName]="currentBadgeDept"
-          [activeTeamName]="currentBadgeTeam?.name || null"
-          [themeColor]="currentBadgeTeam?.themeColor || null"
-        />
+        <button
+          type="button"
+          (click)="openReport.emit()"
+          class="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-200/90 bg-white/95 backdrop-blur-xs hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-xs hover:shadow-sm active:scale-95 cursor-pointer font-['Outfit']"
+          title="Descargar informe consolidado nacional"
+        >
+          <app-icon name="file-down" className="w-3.5 h-3.5 text-[#E67324]" />
+          <span>Informe Consolidado</span>
+        </button>
 
         <div class="w-full h-full max-w-[620px] max-h-[740px] aspect-[520/660] flex items-center justify-center transition-all duration-300">
           <app-colombia-map-svg
@@ -59,6 +63,7 @@ export class ColombiaMapCardComponent {
   @Input() selectedTeamId: string | null = null; // ID del equipo actualmente seleccionado
   @Output() selectTeamId = new EventEmitter<string | null>();
   @Output() inspectTeam = new EventEmitter<string>();
+  @Output() openReport = new EventEmitter<void>();
 
   readonly selectedDept = signal('ALL'); // Filtro local de departamento en el mapa
   readonly selectedStatus = signal('ALL'); // Filtro local por estado de salud
