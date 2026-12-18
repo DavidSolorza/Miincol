@@ -90,7 +90,7 @@ import { SidebarUserProfileCardComponent } from './sidebar/sidebar-user-profile-
           [activeView]="activeView()" [isTeamRestricted]="userRole() === 'team' || userRole() === 'member'"
           [isCollapsed]="isCollapsed()" [isOpenMobile]="isOpenMobile()" [whatsappUrl]="whatsappUrl()"
           (closeMobile)="closeMobile.emit()" (openMonthlyBudget)="changeView.emit('monthly-budget')"
-          (openReportModal)="openReportModal.emit()" (openDocsModal)="openDocsModal.emit()"
+          (openReportModal)="openReportModal.emit()" (openDocsModal)="openDocsModal.emit()" (openCalendar)="changeView.emit('calendar')"
         />
 
         @if (activeView() !== 'superadmin' && activeView() !== 'audit') {
@@ -107,7 +107,7 @@ export class PlanSidebarComponent {
   readonly activePhaseId = input.required<PhaseType>();
   readonly metrics = input.required<PlanMetrics>();
   readonly activeTeam = input.required<MissionaryTeam>();
-  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>();
+  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget' | 'calendar'>();
   readonly isCollapsed = input.required<boolean>();
   readonly isOpenMobile = input.required<boolean>();
   readonly userRole = input<UserRole>('admin');
@@ -118,7 +118,7 @@ export class PlanSidebarComponent {
   readonly openReportModal = output<void>();
   readonly openNotesModal = output<void>();
   readonly openDocsModal = output<void>();
-  readonly changeView = output<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>();
+  readonly changeView = output<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget' | 'calendar'>();
   readonly toggleCollapse = output<void>();
   readonly closeMobile = output<void>();
   readonly logout = output<void>();

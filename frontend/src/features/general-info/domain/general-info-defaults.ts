@@ -79,12 +79,22 @@ export function collectTeamMemberSources(
   return { sources, sig };
 }
 
-export function createDefaultGeneralInfo(teamId: string, teamName = 'Misión Territorial', leader = 'Líder en Campo', teamMembers?: Array<string | { fullName?: string; name?: string }>): TeamGeneralInfo {
+export function createDefaultGeneralInfo(
+  teamId: string,
+  teamName = 'Misión Territorial',
+  leader = 'Líder en Campo',
+  teamMembers?: Array<string | { fullName?: string; name?: string }>,
+  teamMeta?: { territory?: string; leaderEmail?: string; population?: string }
+): TeamGeneralInfo {
   return {
     teamId,
     teamData: {
-      teamName, year: 2026, isYearClosed: false, population: '120.000', territory: 'Cumbal, Nariño',
-      teamLeader: leader, leaderPhone: '+57 312 450 1234', evangelicalCongregationsCount: 4, evangelicalBelieversCount: 400,
+      teamName, year: 2026, isYearClosed: false,
+      population: teamMeta?.population || '0',
+      territory: teamMeta?.territory || 'Colombia',
+      teamLeader: leader,
+      leaderEmail: teamMeta?.leaderEmail || undefined,
+      evangelicalCongregationsCount: 0, evangelicalBelieversCount: 0,
       members: buildDefaultMembers(leader, teamMembers),
     },
     essentialsToDevelop: ['1. Liderazgo', '2. Desarrollo Eclesial'],

@@ -137,7 +137,8 @@ export class GeneralInfoViewComponent {
       const { sources, sig } = collectTeamMemberSources(team, this.teamSummary(), this.usersSvc.users());
       if (team.id !== this.lastLoadedTeamId || sig !== this.lastMembersSig) {
         this.lastLoadedTeamId = team.id; this.lastMembersSig = sig;
-        this.infoService.loadTeamInfo(team.id, team.name, team.leader, sources);
+        const summary = this.teamSummary();
+        this.infoService.loadTeamInfo(team.id, team.name, team.leader, sources, { territory: summary?.region || team.region, leaderEmail: summary?.leaderEmail });
       }
     });
   }

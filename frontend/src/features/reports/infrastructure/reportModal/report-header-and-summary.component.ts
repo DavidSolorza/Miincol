@@ -11,19 +11,34 @@ import type { ReportData } from '../../application/report-data.helper';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
-      <div class="no-print flex items-center justify-between bg-[#FAF7F2] p-3.5 rounded-xl border border-stone-200">
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-[#FAF7F2] p-3.5 rounded-xl border border-stone-200">
         <span class="text-xs text-stone-600 font-medium inline-flex items-center gap-1.5">
           <app-icon name="info" className="w-4 h-4 text-[#8B251E] shrink-0" />
-          <span>Puede imprimir o guardar directamente este informe como archivo <strong>PDF</strong> con formato oficial.</span>
+          <span>Puede visualizar o descargar el <strong>PDF oficial del ministerio</strong> o imprimir esta vista.</span>
         </span>
-        <button
-          type="button"
-          (click)="printed.emit()"
-          class="bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-2xs hover:shadow-xs transition flex items-center gap-1.5 cursor-pointer active:scale-95 font-['Outfit']"
-        >
-          <app-icon name="printer" className="w-4 h-4 text-[#E67324]" />
-          <span>Imprimir / Descargar PDF</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button" [disabled]="isDownloadingPdf()" (click)="previewMinistryPdf.emit()"
+            class="bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 font-['Outfit']"
+          >
+            <app-icon name="eye" className="w-4 h-4 text-[#8B251E]" />
+            <span>Ver PDF</span>
+          </button>
+          <button
+            type="button" [disabled]="isDownloadingPdf()" (click)="downloadMinistryPdf.emit()"
+            class="bg-[#8B251E] hover:bg-[#721d17] text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 font-['Outfit']"
+          >
+            <app-icon name="file-down" className="w-4 h-4 text-amber-300" />
+            <span>{{ isDownloadingPdf() ? 'Generando...' : 'Descargar PDF Ministerio' }}</span>
+          </button>
+          <button
+            type="button" (click)="printed.emit()"
+            class="bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5 cursor-pointer font-['Outfit']"
+          >
+            <app-icon name="printer" className="w-4 h-4 text-[#E67324]" />
+            <span>Imprimir</span>
+          </button>
+        </div>
       </div>
 
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b-2 border-stone-800 pb-6">
@@ -85,7 +100,10 @@ import type { ReportData } from '../../application/report-data.helper';
 export class ReportHeaderAndSummaryComponent {
   // Entrada con los datos consolidados del informe y salida para disparar la impresión
   readonly report = input.required<ReportData>();
+  readonly isDownloadingPdf = input<boolean>(false);
   readonly printed = output<void>();
+  readonly downloadMinistryPdf = output<void>();
+  readonly previewMinistryPdf = output<void>();
 
   // Formatea montos numéricos a pesos colombianos (COP)
   formatCurrency(val: number): string {

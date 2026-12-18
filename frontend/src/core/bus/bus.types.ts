@@ -30,7 +30,7 @@ export interface AppEventMap {
     duration?: number;
   };
   'ui:view_change': {
-    view: 'dashboard' | 'phases' | 'supervision' | 'team-space' | 'reports' | 'security' | 'general' | 'plans' | 'superadmin' | 'audit';
+    view: 'dashboard' | 'phases' | 'supervision' | 'team-space' | 'reports' | 'security' | 'general' | 'plans' | 'superadmin' | 'audit' | 'calendar';
   };
   'ui:modal': {
     modal: 'team' | 'notes' | 'audit' | 'report' | 'special_expense';
@@ -53,6 +53,7 @@ export interface AppEventMap {
   'outbox:enqueued': { entityType: string; entityId: string };
   'sync:status': { isSyncing: boolean; message?: string };
   'cycle:year_changed': { teamId: string; closingYear: number; nextYear: number };
+  'notification:push': Record<string, any>;
 }
 
 export type EventTopic = keyof AppEventMap;

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter, OnInit, OnDestroy, signal } from '@angular/core';
 import type { TeamSupervisionSummary } from '../../admin/domain/admin.types';
-import type { BackendLoginResponse } from '../domain/auth.types';
+import { isTeamCoordinatorRole, type BackendLoginResponse } from '../domain/auth.types';
 import { verifyAuthCredentials } from '../application/verifyAuthCredentials';
 import { AppIconComponent } from '../../../shared/components/icon/app-icon.component';
 import { httpClient } from '../../../core/http/httpClient';
@@ -80,13 +80,11 @@ export class LoginViewComponent implements OnInit, OnDestroy {
     if (typeof window === 'undefined') return;
     try {
       const p = new URLSearchParams(window.location.search);
-      const u = p.get('user') || p.get('u'), pin = p.get('pin') || p.get('p'), auto = p.get('auto') === 'true';
-      if (u) this.identifier.set(u.trim());
-      if (pin) this.password.set(pin.trim());
-      if (u && pin && auto) setTimeout(() => this.handleSubmit(), 200);
+      const u = p.get('user') || p.get('u'), pin = p.get('pin') || p.get('p');
+      if (u) this.identifier.set(u.trim()); if (pin) this.password.set(pin.trim());
+      if (u && pin && p.get('auto') === 'true') setTimeout(() => this.handleSubmit(), 200);
     } catch { /* ignore */ }
   }
-
   handleTeamSelect(val: string) { this.identifier.set(val); }
 
   async handleSubmit(): Promise<void> {
@@ -100,11 +98,14 @@ export class LoginViewComponent implements OnInit, OnDestroy {
       const res = await httpClient.post<BackendLoginResponse>('/auth/login', { identifier, password });
       if (res?.success || res?.accessToken || res?.token) {
         const tok = res.accessToken || res.token;
-        if (tok && typeof localStorage !== 'undefined') localStorage.setItem('misincol_auth_token', tok);
-
+        if (tok && typeof localStorage !== 'undefined') {
+          localStorage.setItem('misincol_auth_token', tok);
+          localStorage.setItem('misincol_backend_role', res.user?.role || '');
+          localStorage.setItem('misincol_backend_fullname', res.user?.fullName || '');
+        }
         if (res.user?.role === 'ROLE_ADMINISTRADORA') { this.administradoraSuccess.emit(res.user?.fullName || 'Administradora'); this.loading.set(false); return; }
         if (res.user?.role === 'ROLE_DIRECTOR_GENERAL') { this.directorGeneralSuccess.emit(); this.loading.set(false); return; }
-        if (res.view === 'ADMIN_DASHBOARD' || res.user?.role === 'ROLE_NACIONAL') {
+        if (res.view === 'ADMIN_DASHBOARD' || isTeamCoordinatorRole(res.user?.role)) {
           const matched = res.user?.teamId ? this.allTeams.find((t) => t.id === res.user?.teamId || t.slug === res.user?.teamId) : undefined;
           this.adminSuccess.emit(matched); this.loading.set(false); return;
         }
@@ -122,8 +123,7 @@ export class LoginViewComponent implements OnInit, OnDestroy {
       const status = err?.statusCode ?? err?.status ?? err?.context?.status;
       if (status === 401 || status === 400 || status === 403) {
         this.error.set(err.message || 'Credenciales incorrectas. Verifique el usuario y el PIN de acceso.');
-        this.loading.set(false);
-        return;
+        this.loading.set(false); return;
       }
     }
 

@@ -88,44 +88,42 @@ export async function fetchRemoteGeneralInfo(
   if (!token) return null;
 
   try {
-    const reports = await httpClient.get<RemoteFieldReport[]>('/reports', {
-      queryParams: { teamId, year },
-    }).catch(() => [] as RemoteFieldReport[]);
+    const [reports, teamRes] = await Promise.all([
+      httpClient.get<RemoteFieldReport[]>('/reports', { queryParams: { teamId, year } }).catch(() => [] as RemoteFieldReport[]),
+      httpClient.get<any>(`/teams/${encodeURIComponent(teamId)}`).catch(() => null),
+    ]);
+    const remoteTeam = teamRes?.team || teamRes?.data || (teamRes?.id ? teamRes : null);
+    const r = Array.isArray(reports) && reports.length > 0 ? reports[0] : null;
+    if (!r && !remoteTeam) return null;
 
-    if (!Array.isArray(reports) || reports.length === 0 || !reports[0]) return null;
-    const r = reports[0];
-
-    return {
-      fieldMetrics: {
-        firstTimeContactedCount: r.firstTimeContacts || 0,
-        interestedInGospelCount: r.interestedPeople || 0,
-        heardGospelCount: r.heardGospel || 0,
-        seekingGodCount: r.seekingGodPeople || 0,
-        gospelResponseOpportunitiesCount: r.gospelResponseOpportunities || 0,
-        newBelieversCount: r.believersCount || 0,
-        baptizedCount: r.baptizedCount || 0,
-        regularBibleStudyParticipantsCount: r.activeBibleStudies || 0,
-        personalMentorshipCount: r.personalMentorships || 0,
-        newGroupsMeetingInYearCount: r.newGroupsMeetingInYear || 0,
-      },
-      churchDevelopment: {
-        groupsWithChurchPerspectiveCount: r.churchPerspectiveGroups || 0,
-        finalChurchesCount: r.finalChurchesCount || 0,
-        firstGenChurchesCount: r.churchGenerations || 0,
-        secondGenChurchesCount: 0,
-        thirdGenChurchesCount: 0,
-        lostFirstGenChurchesCount: 0,
-        lostSecondGenChurchesCount: 0,
-        lostThirdGenChurchesCount: 0,
-      },
-      ministerialTraining: {
-        practicalMinisterialTrainingCount: r.ministerialTrainingCount || 0,
-        otherAreasTrainingCount: 0,
-        pastoralPracticalTrainingCount: 0,
-        biblicalTrainingCount: 0,
-        newChurchesPlantingTrainingCount: 0,
-      },
-    };
+    const result: Partial<TeamGeneralInfo> = {};
+    if (remoteTeam) {
+      result.teamData = {
+        teamName: remoteTeam.name || '', year, territory: remoteTeam.location || remoteTeam.region || 'Colombia',
+        population: remoteTeam.population != null ? String(remoteTeam.population) : '0', teamLeader: remoteTeam.leader || 'Líder',
+        leaderEmail: remoteTeam.leaderEmail || undefined, evangelicalCongregationsCount: Number(remoteTeam.evangelicaCongregations ?? 0),
+        evangelicalBelieversCount: Number(remoteTeam.evangelicalsCount ?? 0), members: [],
+      };
+    }
+    if (r) {
+      result.fieldMetrics = {
+        firstTimeContactedCount: r.firstTimeContacts || 0, interestedInGospelCount: r.interestedPeople || 0,
+        heardGospelCount: r.heardGospel || 0, seekingGodCount: r.seekingGodPeople || 0,
+        gospelResponseOpportunitiesCount: r.gospelResponseOpportunities || 0, newBelieversCount: r.believersCount || 0,
+        baptizedCount: r.baptizedCount || 0, regularBibleStudyParticipantsCount: r.activeBibleStudies || 0,
+        personalMentorshipCount: r.personalMentorships || 0, newGroupsMeetingInYearCount: r.newGroupsMeetingInYear || 0,
+      };
+      result.churchDevelopment = {
+        groupsWithChurchPerspectiveCount: r.churchPerspectiveGroups || 0, finalChurchesCount: r.finalChurchesCount || 0,
+        firstGenChurchesCount: r.churchGenerations || 0, secondGenChurchesCount: 0, thirdGenChurchesCount: 0,
+        lostFirstGenChurchesCount: 0, lostSecondGenChurchesCount: 0, lostThirdGenChurchesCount: 0,
+      };
+      result.ministerialTraining = {
+        practicalMinisterialTrainingCount: r.ministerialTrainingCount || 0, otherAreasTrainingCount: 0,
+        pastoralPracticalTrainingCount: 0, biblicalTrainingCount: 0, newChurchesPlantingTrainingCount: 0,
+      };
+    }
+    return result;
   } catch {
     return null;
   }
@@ -139,8 +137,19 @@ export function resyncAndMergeGeneralInfo(
 ): Partial<TeamGeneralInfo> | null {
   if (!remote) return null;
   return {
-    fieldMetrics: { ...localInfo.fieldMetrics, ...remote.fieldMetrics },
-    churchDevelopment: { ...localInfo.churchDevelopment, ...remote.churchDevelopment, secondGenChurchesCount: localInfo.churchDevelopment.secondGenChurchesCount, thirdGenChurchesCount: localInfo.churchDevelopment.thirdGenChurchesCount },
-    ministerialTraining: { ...localInfo.ministerialTraining, ...remote.ministerialTraining, otherAreasTrainingCount: localInfo.ministerialTraining.otherAreasTrainingCount, pastoralPracticalTrainingCount: localInfo.ministerialTraining.pastoralPracticalTrainingCount, biblicalTrainingCount: localInfo.ministerialTraining.biblicalTrainingCount, newChurchesPlantingTrainingCount: localInfo.ministerialTraining.newChurchesPlantingTrainingCount },
+    ...(remote.teamData ? {
+      teamData: {
+        ...localInfo.teamData,
+        territory: remote.teamData.territory || localInfo.teamData.territory,
+        population: remote.teamData.population && remote.teamData.population !== '0' ? remote.teamData.population : localInfo.teamData.population,
+        teamLeader: remote.teamData.teamLeader || localInfo.teamData.teamLeader,
+        leaderEmail: remote.teamData.leaderEmail || localInfo.teamData.leaderEmail,
+        evangelicalCongregationsCount: remote.teamData.evangelicalCongregationsCount || localInfo.teamData.evangelicalCongregationsCount,
+        evangelicalBelieversCount: remote.teamData.evangelicalBelieversCount || localInfo.teamData.evangelicalBelieversCount,
+      },
+    } : {}),
+    ...(remote.fieldMetrics ? { fieldMetrics: { ...localInfo.fieldMetrics, ...remote.fieldMetrics } } : {}),
+    ...(remote.churchDevelopment ? { churchDevelopment: { ...localInfo.churchDevelopment, ...remote.churchDevelopment, secondGenChurchesCount: localInfo.churchDevelopment.secondGenChurchesCount, thirdGenChurchesCount: localInfo.churchDevelopment.thirdGenChurchesCount } } : {}),
+    ...(remote.ministerialTraining ? { ministerialTraining: { ...localInfo.ministerialTraining, ...remote.ministerialTraining, otherAreasTrainingCount: localInfo.ministerialTraining.otherAreasTrainingCount, pastoralPracticalTrainingCount: localInfo.ministerialTraining.pastoralPracticalTrainingCount, biblicalTrainingCount: localInfo.ministerialTraining.biblicalTrainingCount, newChurchesPlantingTrainingCount: localInfo.ministerialTraining.newChurchesPlantingTrainingCount } } : {}),
   };
 }

@@ -1,5 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, ElementRef, HostListener } from '@angular/core';
 import { NotificationsService } from '../../application/notifications.service';
+import { PushNotificationsService } from '../../application/push-notifications.service';
+import type { InAppNotification } from '../../domain/notification.types';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import { NotificationPopoverComponent } from './notification-popover.component';
 
@@ -30,8 +32,11 @@ import { NotificationPopoverComponent } from './notification-popover.component';
         <app-notification-popover
           [notifications]="service.notifications()"
           [unreadCount]="service.unreadCount()"
-          (markItemAsRead)="service.markAsRead($event)"
+          [showPushOptIn]="pushService.permissionState() === 'default' || (pushService.permissionState() === 'granted' && !pushService.isSubscribed())"
+          [isRegisteringPush]="pushService.isRegistering()"
+          (selectNotification)="onSelectNotification($event)"
           (markAllAsRead)="service.markAllAsRead()"
+          (enablePush)="pushService.requestAndRegister()"
           (close)="service.closePopover()"
         />
       }
@@ -40,7 +45,13 @@ import { NotificationPopoverComponent } from './notification-popover.component';
 })
 export class NotificationBellComponent {
   readonly service = inject(NotificationsService);
+  readonly pushService = inject(PushNotificationsService);
   private readonly elRef = inject(ElementRef<HTMLElement>);
+
+  onSelectNotification(notif: InAppNotification): void {
+    this.service.markAsRead(notif.id);
+    this.pushService.navigateFromNotification(notif);
+  }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {

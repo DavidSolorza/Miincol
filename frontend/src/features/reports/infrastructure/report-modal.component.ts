@@ -1,10 +1,12 @@
-import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, effect, inject } from '@angular/core';
 import { ModalComponent } from '../../../shared/components/modal.component';
 import type { PhasePlan } from '../../plans/domain/plan.types';
 import { buildReportData } from '../application/report-data.helper';
+import { MinistryReportService } from '../application/ministry-report.service';
 import { ReportHeaderAndSummaryComponent } from './reportModal/report-header-and-summary.component';
 import { ReportObjectivesTableComponent } from './reportModal/report-objectives-table.component';
 import { ReportActivitiesDetailComponent } from './reportModal/report-activities-detail.component';
+import { ReportMinistryPreviewComponent } from './reportModal/report-ministry-preview.component';
 
 @Component({
   selector: 'app-report-modal',
@@ -14,6 +16,7 @@ import { ReportActivitiesDetailComponent } from './reportModal/report-activities
     ReportHeaderAndSummaryComponent,
     ReportObjectivesTableComponent,
     ReportActivitiesDetailComponent,
+    ReportMinistryPreviewComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -25,7 +28,20 @@ import { ReportActivitiesDetailComponent } from './reportModal/report-activities
       (close)="closed.emit()"
     >
       <div class="space-y-6 text-stone-800">
-        <app-report-header-and-summary [report]="report()" (printed)="printReport()" />
+        <app-report-header-and-summary
+          [report]="report()"
+          [isDownloadingPdf]="ministryReportSvc.isDownloading()"
+          (printed)="printReport()"
+          (downloadMinistryPdf)="onDownloadMinistryPdf()"
+          (previewMinistryPdf)="onPreviewMinistryPdf()"
+        />
+
+        <app-report-ministry-preview
+          class="no-print block"
+          [data]="ministryReportSvc.reportData()"
+          [isLoading]="ministryReportSvc.isLoading()"
+          [error]="ministryReportSvc.error()"
+        />
 
         <div id="pdm-printable-report" class="print-card bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-xs space-y-6">
           <app-report-objectives-table
@@ -54,17 +70,26 @@ import { ReportActivitiesDetailComponent } from './reportModal/report-activities
 })
 // Modal que presenta el Informe Ejecutivo del PDM listo para impresión o exportación a PDF
 export class ReportModalComponent {
-  // Entradas con el estado de apertura y el plan activo; salida para cerrar el modal
+  readonly ministryReportSvc = inject(MinistryReportService);
   readonly isOpen = input.required<boolean>();
   readonly plan = input.required<PhasePlan>();
+  readonly teamId = input<string>('');
   readonly closed = output<void>();
 
-  // Signal computado que transforma el plan activo en la estructura consolidada del informe
   readonly report = computed(() => buildReportData(this.plan()));
+  readonly resolvedTeamId = computed(() => this.teamId() || (this.plan() as any)?.teamId || '');
 
-  // Invoca el diálogo nativo de impresión del navegador para exportar el informe a PDF
-  printReport(): void {
-    window.print();
+  constructor() {
+    effect(() => {
+      const tid = this.resolvedTeamId();
+      if (this.isOpen() && tid) {
+        this.ministryReportSvc.loadMinistryReport(tid);
+      }
+    });
   }
+
+  printReport(): void { window.print(); }
+  onDownloadMinistryPdf(): void { this.ministryReportSvc.downloadMinistryPdf(this.resolvedTeamId(), this.report().teamName); }
+  onPreviewMinistryPdf(): void { this.ministryReportSvc.previewMinistryPdf(this.resolvedTeamId()); }
 }
 

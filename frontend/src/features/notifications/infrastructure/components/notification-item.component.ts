@@ -10,11 +10,9 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      (click)="clicked.emit(notification().id)"
+      (click)="clicked.emit(notification())"
       class="p-3 rounded-xl transition cursor-pointer select-none text-left border"
-      [class]="notification().isRead
-        ? 'bg-white hover:bg-stone-50 border-stone-100 opacity-75'
-        : 'bg-amber-500/5 hover:bg-amber-500/10 border-amber-200/60 shadow-2xs'"
+      [class]="getCardClass()"
     >
       <div class="flex items-start gap-2.5">
         <div
@@ -29,9 +27,16 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
             <span class="text-xs font-bold text-stone-900 font-['Outfit'] truncate">
               {{ notification().title }}
             </span>
-            @if (!notification().isRead) {
-              <span class="w-2 h-2 rounded-full bg-[#E67324] shrink-0" title="No leída"></span>
-            }
+            <div class="flex items-center gap-1 shrink-0">
+              @if (isPriority()) {
+                <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black uppercase tracking-wider">
+                  Prioritaria
+                </span>
+              }
+              @if (!notification().isRead) {
+                <span class="w-2 h-2 rounded-full bg-[#E67324]" title="No leída"></span>
+              }
+            </div>
           </div>
           <p class="text-[11px] text-stone-600 leading-tight mb-1">
             {{ notification().message }}
@@ -47,7 +52,19 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
 })
 export class NotificationItemComponent {
   readonly notification = input.required<InAppNotification>();
-  readonly clicked = output<string>();
+  readonly clicked = output<InAppNotification>();
+
+  isPriority(): boolean {
+    const n = this.notification();
+    return n.priority === 'HIGH' || n.channel === 'PUSH_PRIORITY' || n.severity === 'CRITICAL';
+  }
+
+  getCardClass(): string {
+    if (this.notification().isRead) return 'bg-white hover:bg-stone-50 border-stone-100 opacity-75';
+    return this.isPriority()
+      ? 'bg-rose-50/70 hover:bg-rose-50 border-rose-300 shadow-xs'
+      : 'bg-amber-500/5 hover:bg-amber-500/10 border-amber-200/60 shadow-2xs';
+  }
 
   getCategoryIcon(category: string): string {
     switch (category) {

@@ -45,6 +45,7 @@ import type { AuthSession } from '../auth/appSession.types';
           (goToSuperAdmin)="goToSuperAdmin.emit()"
           (goToSecurity)="goToSecurity.emit()"
           (goToAudit)="goToAudit.emit()"
+          (goToCalendar)="goToCalendar.emit()"
           (logout)="logout.emit()"
           (openReportModal)="openReportModal.emit()"
           (openNotesModal)="openNotesModal.emit()"
@@ -59,7 +60,7 @@ export class AppHeaderSectionComponent {
   readonly whatsappUrl = input<string | null>(null);
   readonly shouldShowSidebar = input.required<boolean>();
   readonly isSuperAdmin = input.required<boolean>();
-  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>();
+  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget' | 'calendar'>();
   readonly mappedTeams = input.required<MissionaryTeam[]>();
   readonly activeTeamId = input.required<string>();
   readonly session = input.required<AuthSession>();
@@ -70,6 +71,7 @@ export class AppHeaderSectionComponent {
   readonly goToSuperAdmin = output<void>();
   readonly goToSecurity = output<void>();
   readonly goToAudit = output<void>();
+  readonly goToCalendar = output<void>();
   readonly logout = output<void>();
   readonly openReportModal = output<void>();
   readonly openNotesModal = output<void>();

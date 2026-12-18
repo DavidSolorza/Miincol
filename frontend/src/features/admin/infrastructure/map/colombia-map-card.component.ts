@@ -4,32 +4,23 @@ import type { TeamSupervisionSummary } from '../../domain/admin.types';
 import { resolveTeamLocation, normalizeText } from './colombiaLocations';
 import { ColombiaMapFiltersComponent } from './colombia-map-filters.component';
 import { ColombiaDeptBadgeComponent } from './colombia-dept-badge.component';
+import { ColombiaMapActionsComponent } from './colombia-map-actions.component';
 import { ColombiaMapSvgComponent } from './colombia-map-svg.component';
 import { ColombiaMapTooltipComponent } from './colombia-map-tooltip.component';
 
 @Component({
   selector: 'app-colombia-map-card',
   standalone: true,
-  imports: [
-    ColombiaMapFiltersComponent,
-    ColombiaDeptBadgeComponent,
-    ColombiaMapSvgComponent,
-    ColombiaMapTooltipComponent,
-  ],
+  imports: [ColombiaMapFiltersComponent, ColombiaDeptBadgeComponent, ColombiaMapActionsComponent, ColombiaMapSvgComponent, ColombiaMapTooltipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/90 shadow-sm flex flex-col h-full min-h-0 relative overflow-hidden group">
       <app-colombia-map-filters
-        [selectedDept]="selectedDept()"
-        (selectDept)="selectedDept.set($event)"
-        [selectedStatus]="selectedStatus()"
-        (selectStatus)="selectedStatus.set($event)"
-        [selectedPhase]="selectedPhase()"
-        (selectPhase)="selectedPhase.set($event)"
-        [selectedEthnicity]="selectedEthnicity()"
-        (selectEthnicity)="selectedEthnicity.set($event)"
-        [departments]="departments"
-        [ethnicities]="ethnicities"
+        [selectedDept]="selectedDept()" (selectDept)="selectedDept.set($event)"
+        [selectedStatus]="selectedStatus()" (selectStatus)="selectedStatus.set($event)"
+        [selectedPhase]="selectedPhase()" (selectPhase)="selectedPhase.set($event)"
+        [selectedEthnicity]="selectedEthnicity()" (selectEthnicity)="selectedEthnicity.set($event)"
+        [departments]="departments" [ethnicities]="ethnicities"
       />
 
       <div class="flex-1 min-h-0 relative flex items-center justify-center p-2 sm:p-4 overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-white to-[#FAF8F5]">
@@ -38,6 +29,7 @@ import { ColombiaMapTooltipComponent } from './colombia-map-tooltip.component';
           [activeTeamName]="currentBadgeTeam?.name || null"
           [themeColor]="currentBadgeTeam?.themeColor || null"
         />
+        <app-colombia-map-actions (openReport)="openReport.emit()" (createTeam)="createTeam.emit()" />
 
         <div class="w-full h-full max-w-[620px] max-h-[740px] aspect-[520/660] flex items-center justify-center transition-all duration-300">
           <app-colombia-map-svg
@@ -67,8 +59,10 @@ import { ColombiaMapTooltipComponent } from './colombia-map-tooltip.component';
 export class ColombiaMapCardComponent {
   @Input() teams: TeamSupervisionSummary[] = []; // Equipos recibidos desde el tablero de supervisión
   @Input() selectedTeamId: string | null = null; // ID del equipo actualmente seleccionado
-  @Output() selectTeamId = new EventEmitter<string | null>(); // Emite el ID del equipo seleccionado o null al deseleccionar
-  @Output() inspectTeam = new EventEmitter<string>(); // Emite el ID del equipo a supervisar en detalle
+  @Output() selectTeamId = new EventEmitter<string | null>();
+  @Output() inspectTeam = new EventEmitter<string>();
+  @Output() openReport = new EventEmitter<void>();
+  @Output() createTeam = new EventEmitter<void>();
 
   readonly selectedDept = signal('ALL'); // Filtro local de departamento en el mapa
   readonly selectedStatus = signal('ALL'); // Filtro local por estado de salud

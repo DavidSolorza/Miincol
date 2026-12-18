@@ -55,19 +55,14 @@ import type { AuthSession } from '../auth/appSession.types';
               <span class="hidden md:inline">Historial</span>
             </button>
 
+            <button type="button" (click)="goToCalendar.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Calendario de eventos por equipo">
+              <app-icon name="calendar" className="w-3.5 h-3.5 text-[#E67324]" />
+              <span class="hidden md:inline">Calendario</span>
+            </button>
+
             <button type="button" (click)="openNotesModal.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Notas y observaciones por equipo">
               <app-icon name="file-text" className="w-3.5 h-3.5 text-[#E67324]" />
               <span class="hidden md:inline">Notas</span>
-            </button>
-
-            <button type="button" (click)="openReportModal.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Descargar informe consolidado nacional">
-              <app-icon name="file-down" className="w-3.5 h-3.5 text-[#E67324]" />
-              <span class="hidden sm:inline">Informe Consolidado</span>
-            </button>
-
-            <button type="button" (click)="dispatchOpenCreateTeam()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Registrar nuevo equipo misionero">
-              <app-icon name="plus" className="w-3.5 h-3.5 text-[#E67324]" />
-              <span>Nueva Misión</span>
             </button>
           </div>
         }
@@ -91,7 +86,7 @@ import type { AuthSession } from '../auth/appSession.types';
 export class AppHeaderComponent {
   readonly shouldShowSidebar = input.required<boolean>();
   readonly isSuperAdmin = input.required<boolean>();
-  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>();
+  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget' | 'calendar'>();
   readonly mappedTeams = input.required<MissionaryTeam[]>();
   readonly activeTeamId = input.required<string>();
   readonly activeTeam = input.required<MissionaryTeam>();
@@ -102,11 +97,8 @@ export class AppHeaderComponent {
   readonly goToSuperAdmin = output<void>();
   readonly goToSecurity = output<void>();
   readonly goToAudit = output<void>();
+  readonly goToCalendar = output<void>();
   readonly logout = output<void>();
   readonly openReportModal = output<void>();
   readonly openNotesModal = output<void>();
-
-  dispatchOpenCreateTeam(): void {
-    window.dispatchEvent(new CustomEvent('misincol:open-create-team'));
-  }
 }

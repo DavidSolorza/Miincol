@@ -3,7 +3,35 @@
  */
 
 // Rol operativo dentro de la plataforma (administrador nacional o equipo territorial)
-export type UserRole = 'admin' | 'director_general' | 'administradora' | 'team' | 'member' | 'ROLE_NACIONAL' | 'ROLE_LIDER' | 'ROLE_USUARIO' | 'ROLE_ADMINISTRADORA';
+export type UserRole =
+  | 'admin'
+  | 'director_general'
+  | 'administradora'
+  | 'team'
+  | 'member'
+  | 'ROLE_NACIONAL'
+  | 'ROLE_COORDINADORA_NACIONAL'
+  | 'coordinadora_nacional'
+  | 'ROLE_LIDER'
+  | 'ROLE_USUARIO'
+  | 'ROLE_ADMINISTRADORA';
+
+const COORDINATOR_ALIASES = new Set([
+  'role_nacional',
+  'role_coordinadora_nacional',
+  'coordinadora_nacional',
+  'coordinadora nacional',
+  'coordinadora',
+]);
+
+export function isCoordinadoraNacionalRole(role?: string | null): boolean {
+  const norm = String(role || '').trim().toLowerCase();
+  return norm === 'role_coordinadora_nacional' || norm === 'coordinadora_nacional' || norm === 'coordinadora nacional' || norm === 'coordinadora';
+}
+
+export function isTeamCoordinatorRole(role?: string | null): boolean {
+  return COORDINATOR_ALIASES.has(String(role || '').trim().toLowerCase());
+}
 
 // Información estructural de un equipo misionero territorial
 export interface MissionaryTeam {

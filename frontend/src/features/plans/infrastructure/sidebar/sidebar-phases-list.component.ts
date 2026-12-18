@@ -80,12 +80,12 @@ const PHASES_CONFIG: { id: PhaseType; label: string; icon: IconName }[] = [
 export class SidebarPhasesListComponent {
   readonly allPlans = input.required<Record<string, PhasePlan>>(); // Diccionario de planes por fase del equipo
   readonly activePhaseId = input.required<PhaseType>(); // Fase ministerial actualmente seleccionada
-  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>();
+  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget' | 'calendar'>();
   readonly isCollapsed = input.required<boolean>();
   readonly activeTeam = input.required<MissionaryTeam>();
 
   readonly phaseSelected = output<PhaseType>();
-  readonly viewChanged = output<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>();
+  readonly viewChanged = output<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget' | 'calendar'>();
 
   readonly phasesConfig = PHASES_CONFIG; // Referencia a los pilares configurados para la plantilla
 

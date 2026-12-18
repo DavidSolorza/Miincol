@@ -12,6 +12,8 @@ const SYNC_EVENTS = new Set([
   'audit:updated',
   'notifications:updated',
   'security:updated',
+  'calendar:updated',
+  'calendar-events:updated',
 ]);
 
 @Injectable({ providedIn: 'root' })
@@ -63,9 +65,8 @@ export class RealtimeSocketService {
         const msg = parseRealtimeMessage(evt.data);
         if (!msg || msg.event === 'pong') return;
         if (msg.event === 'session:timeout') { this.handleSecurityTimeout(); return; }
-        if (SYNC_EVENTS.has(msg.event)) {
-          this.scheduleReconcile(msg.timestamp);
-        }
+        if (msg.event === 'notification:push') { serviceBus.publish('notification:push', (msg as any).data || msg); return; }
+        if (SYNC_EVENTS.has(msg.event)) this.scheduleReconcile(msg.timestamp);
       };
 
       ws.onclose = (evt) => {
@@ -76,13 +77,8 @@ export class RealtimeSocketService {
         this.scheduleReconnect();
       };
 
-      ws.onerror = () => {
-        this.isConnected.set(false);
-      };
-    } catch {
-      this.isConnected.set(false);
-      this.scheduleReconnect();
-    }
+      ws.onerror = () => this.isConnected.set(false);
+    } catch { this.isConnected.set(false); this.scheduleReconnect(); }
   }
 
   private handleSecurityTimeout(): void {

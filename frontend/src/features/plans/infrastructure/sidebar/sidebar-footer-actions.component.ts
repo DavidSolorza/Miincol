@@ -10,6 +10,9 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
     @if (activeView() !== 'superadmin') {
       @if (isCollapsed()) {
         <div class="space-y-1.5 pt-1 flex flex-col items-center">
+          <button type="button" (click)="handleOpenCalendar()" class="w-9 h-9 rounded-xl bg-white border border-stone-200 text-[#8B251E] hover:bg-orange-50 flex items-center justify-center shadow-xs transition cursor-pointer" title="Calendario">
+            <app-icon name="calendar" className="w-5 h-5 text-[#8B251E]" />
+          </button>
           <button
             type="button"
             (click)="handleOpenMonthlyBudget()"
@@ -37,6 +40,11 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
         </div>
       } @else {
         <div class="space-y-1.5 pt-0.5 select-none">
+          <button type="button" (click)="handleOpenCalendar()" class="w-full py-1.5 px-3 rounded-xl border shadow-2xs transition-all duration-200 ease-out flex items-center justify-center gap-2 cursor-pointer font-['Outfit']" [class.bg-stone-900]="activeView() === 'calendar'" [class.border-stone-900]="activeView() === 'calendar'" [class.text-white]="activeView() === 'calendar'" [class.bg-white]="activeView() !== 'calendar'" [class.border-stone-200]="activeView() !== 'calendar'" [class.text-stone-700]="activeView() !== 'calendar'" title="Calendario de eventos por equipo">
+            <app-icon name="calendar" className="w-3.5 h-3.5 shrink-0" />
+            <span class="font-semibold text-xs">Calendario</span>
+          </button>
+
           <button
             type="button"
             (click)="handleOpenMonthlyBudget()"
@@ -83,7 +91,7 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
 })
 // Botones de acción en la barra lateral para abrir documentos de referencia e informe ejecutivo
 export class SidebarFooterActionsComponent {
-  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>();
+  readonly activeView = input.required<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget' | 'calendar'>();
   readonly isTeamRestricted = input.required<boolean>();
   readonly isCollapsed = input.required<boolean>();
   readonly isOpenMobile = input.required<boolean>();
@@ -91,8 +99,14 @@ export class SidebarFooterActionsComponent {
 
   readonly closeMobile = output<void>();
   readonly openMonthlyBudget = output<void>();
+  readonly openCalendar = output<void>();
   readonly openReportModal = output<void>();
   readonly openDocsModal = output<void>();
+
+  handleOpenCalendar(): void {
+    this.openCalendar.emit();
+    if (this.isOpenMobile()) this.closeMobile.emit();
+  }
 
   handleOpenMonthlyBudget(): void {
     this.openMonthlyBudget.emit();

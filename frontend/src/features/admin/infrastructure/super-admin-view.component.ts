@@ -49,6 +49,8 @@ import { TestMailModalComponent } from './testMail/test-mail-modal.component';
             [selectedTeamId]="selectedTeamId()"
             (selectTeamId)="selectedTeamId.set($event)"
             (inspectTeam)="inspectTeam.emit($event)"
+            (openReport)="openReportModal.emit()"
+            (createTeam)="openCreateModal()"
           />
         </div>
       </div>
@@ -74,6 +76,7 @@ export class SuperAdminViewComponent implements OnInit, OnDestroy {
   private readonly toastSvc = inject(ToastService);
 
   @Output() inspectTeam = new EventEmitter<string>();
+  @Output() openReportModal = new EventEmitter<void>();
 
   readonly isModalOpen = signal(false);
   readonly isMailModalOpen = signal(false);

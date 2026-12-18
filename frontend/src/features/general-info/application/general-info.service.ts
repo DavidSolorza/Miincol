@@ -54,19 +54,22 @@ export class GeneralInfoService {
     return tot > 0 ? Math.min(100, Math.round((exec / tot) * 100)) : 0;
   });
 
-  loadTeamInfo(teamId: string, teamName?: string, leader?: string, teamMembers?: TeamMemberInput[]): void {
+  loadTeamInfo(teamId: string, teamName?: string, leader?: string, teamMembers?: TeamMemberInput[], teamMeta?: { territory?: string; leaderEmail?: string; population?: string }): void {
     const key = `${STORAGE_PREFIX}${teamId}`, dynamicBudget = computePillarBudgetsFromPlans(teamId);
     let initial: TeamGeneralInfo;
     try {
       const saved = localStorage.getItem(key);
-      initial = saved ? (JSON.parse(saved) as TeamGeneralInfo) : createDefaultGeneralInfo(teamId, teamName, leader, teamMembers);
-      if (!initial.annualMetricsHistory) initial.annualMetricsHistory = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers).annualMetricsHistory;
+      initial = saved ? (JSON.parse(saved) as TeamGeneralInfo) : createDefaultGeneralInfo(teamId, teamName, leader, teamMembers, teamMeta);
+      if (!initial.annualMetricsHistory) initial.annualMetricsHistory = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers, teamMeta).annualMetricsHistory;
       if (!initial.teamData?.year) initial.teamData.year = this.activeGlobalYear();
-      initial.teamData = { ...initial.teamData, teamLeader: leader || initial.teamData.teamLeader, members: mergeTeamMembers(initial.teamData?.members, leader || initial.teamData?.teamLeader || 'Líder', teamMembers) };
-    } catch {
-      initial = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers);
-      initial.teamData.year = this.activeGlobalYear();
-    }
+      const staleTerritory = initial.teamData.territory === 'Cumbal, Nariño' && !teamId.includes('pastos');
+      initial.teamData = {
+        ...initial.teamData, territory: (staleTerritory || !initial.teamData.territory) && teamMeta?.territory ? teamMeta.territory : initial.teamData.territory,
+        leaderEmail: initial.teamData.leaderEmail || teamMeta?.leaderEmail,
+        population: (initial.teamData.population === '120.000' && !teamId.includes('pastos') && teamMeta?.population) ? teamMeta.population : initial.teamData.population,
+        teamLeader: leader || initial.teamData.teamLeader, members: mergeTeamMembers(initial.teamData?.members, leader || initial.teamData?.teamLeader || 'Líder', teamMembers),
+      };
+    } catch { initial = createDefaultGeneralInfo(teamId, teamName, leader, teamMembers, teamMeta); initial.teamData.year = this.activeGlobalYear(); }
     initial.budgetBreakdown = dynamicBudget;
     this.currentInfo.set(initial);
     this.persist(teamId, initial);

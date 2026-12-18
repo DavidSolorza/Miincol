@@ -24,3 +24,34 @@ export interface ReportExecutiveSummary {
   totalEstimatedBudget: number;
   completionPercentage: number;
 }
+
+export interface MinistryActivityReport {
+  id: string;
+  title?: string;
+  description?: string;
+  name?: string;
+  budgetedCost?: number;
+  estimatedCost?: number;
+  cost?: number;
+  status?: string;
+  frequency?: string;
+}
+
+export interface MinistryObjectiveReport {
+  id?: string;
+  number?: number;
+  title: string;
+  distributedCost?: number;
+  allocatedBudget?: number;
+  totalBudget?: number;
+  activities: MinistryActivityReport[];
+}
+
+export interface MinistryBudgetReportData {
+  teamId: string;
+  teamName: string;
+  leaderName?: string;
+  totalBudget: number;
+  objectives: MinistryObjectiveReport[];
+  generatedAt?: string;
+}

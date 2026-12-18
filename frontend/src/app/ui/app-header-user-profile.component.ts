@@ -50,9 +50,11 @@ export class AppHeaderUserProfileComponent {
   readonly activeTeam = input.required<MissionaryTeam>();
   readonly loggedOut = output<void>();
 
-  // Nombre visible según si es Coordinador de Equipos o misión territorial
+  // Nombre visible según si es Coordinador(a) Nacional o misión territorial
   readonly displayName = computed(() =>
-    this.isSuperAdmin() ? 'Coordinador de Equipos' : this.activeTeam().name || this.session().userName
+    this.isSuperAdmin()
+      ? this.session().displayRoleLabel || 'Coordinador de Equipos'
+      : this.activeTeam().name || this.session().userName
   );
 
   // Solicita confirmación antes de cerrar la sesión activa

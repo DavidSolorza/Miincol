@@ -12,7 +12,7 @@ export class AppSessionService {
   readonly session = signal<AuthSession | null>(this.loadInitialSession());
   readonly activeTeamId = signal<string>(this.session()?.teamId || 'team-wayuu');
   readonly isAdminPreview = signal<boolean>(false);
-  readonly activeView = signal<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget'>(
+  readonly activeView = signal<'plans' | 'general' | 'superadmin' | 'security' | 'audit' | 'monthly-budget' | 'calendar'>(
     this.session()?.role === 'admin' ? 'superadmin' : 'general'
   );
 
@@ -30,18 +30,11 @@ export class AppSessionService {
     serviceBus.subscribe('team:select', ({ teamId }) => this.activeTeamId.set(teamId));
     serviceBus.subscribe('ui:view_change', ({ view }) => {
       const isAdmin = this.session()?.role === 'admin';
-      if ((view === 'dashboard' || view === 'supervision') && isAdmin) {
-        this.isAdminPreview.set(false);
-        this.activeView.set('superadmin');
-      } else if (view === 'security' && isAdmin) {
-        this.isAdminPreview.set(false);
-        this.activeView.set('security');
-      } else if (view === 'audit' && isAdmin) {
-        this.isAdminPreview.set(false);
-        this.activeView.set('audit');
-      } else {
-        this.activeView.set('plans');
-      }
+      if ((view === 'dashboard' || view === 'supervision') && isAdmin) { this.isAdminPreview.set(false); this.activeView.set('superadmin'); }
+      else if (view === 'security' && isAdmin) { this.isAdminPreview.set(false); this.activeView.set('security'); }
+      else if (view === 'audit' && isAdmin) { this.isAdminPreview.set(false); this.activeView.set('audit'); }
+      else if (view === 'calendar') { this.isAdminPreview.set(false); this.activeView.set('calendar'); }
+      else { this.activeView.set('plans'); }
     });
   }
 
@@ -55,25 +48,24 @@ export class AppSessionService {
   }
 
   handleAdminLogin(teamContext?: TeamSupervisionSummary): void {
-    const userName = teamContext ? `${teamContext.leader} (Coordinador y Líder)` : 'Coordinador de Equipos';
-    const newSession: AuthSession = { role: 'admin', teamId: teamContext?.id, userName };
+    const backendRole = typeof localStorage !== 'undefined' ? localStorage.getItem('misincol_backend_role') || undefined : undefined;
+    const backendName = typeof localStorage !== 'undefined' ? localStorage.getItem('misincol_backend_fullname') || undefined : undefined;
+    const isCoordNacional = backendRole?.toUpperCase() === 'ROLE_COORDINADORA_NACIONAL';
+    const roleLabel = isCoordNacional ? 'Coordinadora Nacional' : 'Coordinador de equipos';
+    const userName = teamContext ? `${teamContext.leader} (Coordinador y Líder)` : backendName || (isCoordNacional ? 'Coordinadora Nacional' : 'Coordinador de Equipos');
+    const newSession: AuthSession = { role: 'admin', teamId: teamContext?.id, userName, backendRole, displayRoleLabel: isCoordNacional ? 'Coordinadora Nacional' : undefined };
     this.session.set(newSession);
     try { localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(newSession)); } catch { /* ignore */ }
     recordLoginAudit(
-      teamContext?.id || 'national',
-      teamContext?.name || 'Coordinación Nacional',
-      teamContext?.leader || 'Hugo Solorza',
-      'Coordinador de equipos',
-      teamContext ? `Acceso nacional con contexto de misión ${teamContext.name}` : 'Inicio de sesión administrativo nacional'
+      teamContext?.id || 'national', teamContext?.name || 'Coordinación Nacional',
+      teamContext?.leader || backendName || 'Hugo Solorza', roleLabel,
+      teamContext ? `Acceso nacional con contexto de misión ${teamContext.name}` : `Inicio de sesión (${roleLabel})`
     );
     if (teamContext?.id) this.activeTeamId.set(teamContext.id);
     this.activeView.set('superadmin');
     this.isAdminPreview.set(false);
     serviceBus.publish('auth:login', { role: 'admin', teamId: teamContext?.id });
-    this.toastService.toast.success(
-      teamContext ? `Bienvenido ${teamContext.leader} (Acceso Nacional)` : 'Sesión iniciada como Coordinador de Equipos',
-      'Bienvenido'
-    );
+    this.toastService.toast.success(teamContext ? `Bienvenido ${teamContext.leader} (Acceso Nacional)` : `Sesión iniciada como ${roleLabel}`, 'Bienvenido');
   }
 
   handleDirectorGeneralLogin(name = 'Director General'): void { this.startObserverSession('director_general', name, 'Director general', 'Inicio de sesión de supervisión ejecutiva'); }
@@ -128,7 +120,7 @@ export class AppSessionService {
 
   handleLogout(): void {
     this.session.set(null); this.isAdminPreview.set(false);
-    try { localStorage.removeItem(STORAGE_KEY_AUTH); localStorage.removeItem('misincol_auth_token'); } catch { /* ignore */ }
+    try { localStorage.removeItem(STORAGE_KEY_AUTH); localStorage.removeItem('misincol_auth_token'); localStorage.removeItem('misincol_backend_role'); localStorage.removeItem('misincol_backend_fullname'); } catch { /* ignore */ }
     serviceBus.publish('auth:logout', undefined);
     this.toastService.toast.info('Has cerrado la sesión correctamente', 'Sesión Finalizada');
   }

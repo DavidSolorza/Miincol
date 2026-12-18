@@ -18,6 +18,7 @@ import { TeamNotesModalComponent } from '../../features/notes/infrastructure/tea
 import { TeamSelectorComponent } from '../../features/auth/infrastructure/team-selector.component';
 import { ReferenceDocumentsModalComponent } from '../../features/documents/infrastructure/reference-documents-modal.component';
 import { MonthlyBudgetViewComponent } from '../../features/plans/infrastructure/monthly-budget-view.component';
+import { CalendarViewComponent } from '../../features/calendar/infrastructure/calendar-view.component';
 
 @Component({
   selector: 'app-workspace',
@@ -26,7 +27,7 @@ import { MonthlyBudgetViewComponent } from '../../features/plans/infrastructure/
     PlanSidebarComponent, AppHeaderSectionComponent, SuperAdminViewComponent,
     PhaseViewComponent, GeneralInfoViewComponent, ReportModalComponent,
     TeamNotesModalComponent, TeamSelectorComponent, SecurityRolesViewComponent, AuditHistoryViewComponent,
-    ReferenceDocumentsModalComponent, MonthlyBudgetViewComponent,
+    ReferenceDocumentsModalComponent, MonthlyBudgetViewComponent, CalendarViewComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -55,7 +56,7 @@ import { MonthlyBudgetViewComponent } from '../../features/plans/infrastructure/
           [mappedTeams]="mappedTeams()" [activeTeamId]="sessionSvc.activeTeamId()" [session]="sessionSvc.session()!"
           (backToAdmin)="sessionSvc.handleBackToAdmin()" (openMobileSidebar)="isMobileSidebarOpen.set(true)"
           (selectTeam)="onSelectTeam($event)" (goToSuperAdmin)="onGoToSuperAdmin()" (goToSecurity)="onGoToSecurity()"
-          (goToAudit)="onGoToAudit()" (logout)="sessionSvc.handleLogout()" (openReportModal)="isReportModalOpen.set(true)" (openNotesModal)="isNotesModalOpen.set(true)"
+          (goToAudit)="onGoToAudit()" (goToCalendar)="sessionSvc.activeView.set('calendar')" (logout)="sessionSvc.handleLogout()" (openReportModal)="isReportModalOpen.set(true)" (openNotesModal)="isNotesModalOpen.set(true)"
         />
 
         <main [class]="'flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 ' + (sessionSvc.activeView() === 'superadmin' ? 'flex flex-col min-h-0 max-w-[1680px] py-2 sm:py-2.5' : (sessionSvc.activeView() === 'security' || sessionSvc.activeView() === 'audit' ? 'max-w-[1680px] py-2.5 sm:py-3 pb-24' : 'max-w-[1600px] py-3.5 sm:py-4 pb-16'))">
@@ -69,6 +70,8 @@ import { MonthlyBudgetViewComponent } from '../../features/plans/infrastructure/
             <app-general-info-view [activeTeam]="activeTeam()" [isAdmin]="isSuperAdmin()" (assignTask)="onAssignTaskToMember($event)" />
           } @else if (sessionSvc.activeView() === 'monthly-budget') {
             <app-monthly-budget-view (backToPlans)="sessionSvc.activeView.set('plans')" />
+          } @else if (sessionSvc.activeView() === 'calendar') {
+            <app-calendar-view [teams]="mappedTeams()" [activeTeamId]="activeTeam().id" [session]="sessionSvc.session()!" />
           } @else {
             <app-phase-view
               [plan]="planService.plan()" [activeObjectiveNumber]="activeObjectiveNumber()" [activeTeam]="activeTeam()"
@@ -82,7 +85,7 @@ import { MonthlyBudgetViewComponent } from '../../features/plans/infrastructure/
         </main>
       </div>
 
-      <app-report-modal [isOpen]="isReportModalOpen()" [plan]="planService.plan()" (closed)="isReportModalOpen.set(false)" />
+      <app-report-modal [isOpen]="isReportModalOpen()" [plan]="planService.plan()" [teamId]="activeTeam().id" (closed)="isReportModalOpen.set(false)" />
       <app-team-notes-modal [isOpen]="isNotesModalOpen()" [activeTeam]="activeTeam()" (closed)="isNotesModalOpen.set(false)" />
       <app-reference-documents-modal [isOpen]="isDocsModalOpen()" (closed)="isDocsModalOpen.set(false)" />
       @if (isSuperAdmin()) {

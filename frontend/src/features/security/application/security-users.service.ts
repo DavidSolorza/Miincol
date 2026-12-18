@@ -40,7 +40,7 @@ export class SecurityUsersService {
         const remote: SystemUser[] = filterDeletedUsers(res.map((u: any) => ({
           id: u.id || `usr-${Date.now()}`, fullName: u.fullName || u.name || 'Usuario', email: u.email?.trim().toLowerCase(),
           role: mapBackendRoleToSystem(u.role), teamId: u.teamId || undefined, teamName: u.teamName || undefined,
-          territory: u.territory || (u.role === 'ROLE_NACIONAL' ? 'Nacional • Colombia' : ''), phone: u.phone || '',
+          territory: u.territory || (u.role === 'ROLE_NACIONAL' || u.role === 'ROLE_COORDINADORA_NACIONAL' ? 'Nacional • Colombia' : ''), phone: u.phone || '',
         })));
         const current = this.users();
         const merged = remote.map((r) => {
