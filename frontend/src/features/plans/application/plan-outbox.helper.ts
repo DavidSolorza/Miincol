@@ -64,19 +64,14 @@ export function queueActivityMutation(
     if (data.startDate !== undefined) payload.startDate = data.startDate;
     if (data.endDate !== undefined) payload.endDate = data.endDate;
     if (data.responsible !== undefined) payload.responsible = data.responsible;
-    if (data.monthlyBudget !== undefined) {
-      payload.monthlyBudget = Array.from({ length: 12 }, (_, i) => Number(data.monthlyBudget?.[i + 1]) || 0);
-    }
+    if (data.frequency !== undefined) payload.frequency = data.frequency;
+    if (data.currentSituation !== undefined) payload.currentSituation = data.currentSituation;
+    if (data.shortTermGoal !== undefined) payload.shortTermGoal = data.shortTermGoal;
+    if (data.mediumTermGoal !== undefined) payload.mediumTermGoal = data.mediumTermGoal;
+    if (data.longTermGoal !== undefined) payload.longTermGoal = data.longTermGoal;
+    if (data.monthlyBudget !== undefined) payload.monthlyBudget = Array.from({ length: 12 }, (_, i) => Number(data.monthlyBudget?.[i + 1]) || 0);
   }
-
-  outbox.enqueue({
-    entityType: 'activity',
-    entityId: activityId,
-    action,
-    endpoint,
-    method,
-    payload,
-  }).catch(() => {});
+  outbox.enqueue({ entityType: 'activity', entityId: activityId, action, endpoint, method, payload }).catch(() => {});
 }
 
 export function queueObjectiveMutation(

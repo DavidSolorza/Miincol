@@ -104,14 +104,13 @@ export async function fetchRemotePlansForTeam(
           );
           const mappedRemote = actsForObj.map((a) => mapRemoteActivityToLocal(a, objNum));
           const prevObj = prevObjs.find((p) => p.id === o.id || p.number === objNum);
-          const remoteIds = new Set(mappedRemote.map((a) => a.id));
+          const mergedRemote = mappedRemote.map((r) => {
+            const loc = prevObj?.activities?.find((a) => a.id === r.id);
+            return loc ? { ...r, currentSituation: r.currentSituation || loc.currentSituation || '', shortTermGoal: r.shortTermGoal || loc.shortTermGoal || '', mediumTermGoal: r.mediumTermGoal || loc.mediumTermGoal || '', longTermGoal: r.longTermGoal || loc.longTermGoal || '' } : r;
+          });
+          const remoteIds = new Set(mergedRemote.map((a) => a.id));
           const unsyncedLocal = (prevObj?.activities || []).filter((a) => a.id?.startsWith('act-') && !remoteIds.has(a.id));
-          return {
-            id: o.id, number: objNum, title: o.title, description: o.description || '',
-            essentialArea: o.essentialArea as EssentialArea | undefined, stage: o.stage, areaLevel: o.level,
-            shortTermGoal: o.shortTermGoal, mediumTermGoal: o.mediumTermGoal, longTermGoal: o.longTermGoal,
-            activities: [...unsyncedLocal, ...mappedRemote],
-          };
+          return { id: o.id, number: objNum, title: o.title, description: o.description || '', essentialArea: o.essentialArea as EssentialArea | undefined, stage: o.stage, areaLevel: o.level, shortTermGoal: o.shortTermGoal, mediumTermGoal: o.mediumTermGoal, longTermGoal: o.longTermGoal, activities: [...unsyncedLocal, ...mergedRemote] };
         });
       } else {
         const phaseActs = teamActs.filter((a) => a.objectiveId.toLowerCase().includes(`phase-${phaseId}-obj-`));
