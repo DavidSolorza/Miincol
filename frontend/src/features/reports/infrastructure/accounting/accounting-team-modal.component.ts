@@ -7,6 +7,7 @@ import type { TeamSupervisionSummary } from '../../../admin/domain/admin.types';
 import type { PhasePlan } from '../../../plans/domain/plan.types';
 import { buildAccountingTeamReport } from '../../application/accounting/accounting-report-builder.helper';
 import { generateTeamAccountingPdf } from '../../application/accounting/accounting-pdf.helper';
+import { exportAccountingTeamExcel } from '../../application/accounting/accounting-excel.helper';
 
 @Component({
   selector: 'app-accounting-team-modal',
@@ -27,6 +28,9 @@ import { generateTeamAccountingPdf } from '../../application/accounting/accounti
             </button>
             <button type="button" [disabled]="isGenerating()" (click)="exportPdf('download')" class="px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
               <app-icon name="file-down" className="w-3.5 h-3.5 text-purple-300" /><span>Descargar PDF</span>
+            </button>
+            <button type="button" [disabled]="isGenerating()" (click)="exportExcel()" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+              <app-icon name="file-bar-chart" className="w-3.5 h-3.5 text-emerald-200" /><span>Excel (.xlsx)</span>
             </button>
           </div>
         </div>
@@ -94,5 +98,10 @@ export class AccountingTeamModalComponent {
   async exportPdf(mode: 'open' | 'download'): Promise<void> {
     this.isGenerating.set(true);
     try { await generateTeamAccountingPdf(this.report(), mode); } finally { this.isGenerating.set(false); }
+  }
+
+  async exportExcel(): Promise<void> {
+    this.isGenerating.set(true);
+    try { await exportAccountingTeamExcel(this.report()); } finally { this.isGenerating.set(false); }
   }
 }
