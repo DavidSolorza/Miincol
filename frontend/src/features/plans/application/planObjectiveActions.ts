@@ -66,7 +66,7 @@ export const applyDeleteObjective = (
   currentPlan: PhasePlan,
   objectiveNumber: number
 ): PhasePlan | null => {
-  if (currentPlan.objectives.length <= 1) return null;
+  if (!currentPlan.objectives.some((o) => o.number === objectiveNumber)) return null;
 
   const filtered = currentPlan.objectives
     .filter((o) => o.number !== objectiveNumber)

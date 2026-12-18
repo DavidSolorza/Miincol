@@ -128,12 +128,6 @@ export class ObjectiveModalComponent {
   handleDelete(): void {
     const objNum = this.objectiveNumber();
     if (!objNum) return;
-    if (this.totalObjectivesCount() <= 1) {
-      const msg = 'Debe contar con al menos un objetivo por fase.';
-      this.error.set(msg);
-      this.toastService.toast.warning(msg, 'Regla Ministerial');
-      return;
-    }
     if (!this.confirmDelete()) {
       this.confirmDelete.set(true);
       return;

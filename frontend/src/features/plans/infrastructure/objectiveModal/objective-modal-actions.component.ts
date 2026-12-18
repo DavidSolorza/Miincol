@@ -13,19 +13,14 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
           <button
             type="button"
             (click)="deleted.emit()"
-            [disabled]="totalObjectivesCount() <= 1"
             [class]="
               'px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ' +
-              (totalObjectivesCount() <= 1
-                ? 'opacity-40 cursor-not-allowed text-stone-400'
-                : confirmDelete()
+              (confirmDelete()
                 ? 'bg-rose-600 text-white hover:bg-rose-700 shadow-xs animate-pulse'
                 : 'text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 hover:border-rose-600')
             "
             [title]="
-              totalObjectivesCount() <= 1
-                ? 'No se puede eliminar el único objetivo restante'
-                : confirmDelete()
+              confirmDelete()
                 ? 'Haga clic para confirmar la eliminación definitiva'
                 : 'Eliminar este objetivo y sus actividades'
             "
