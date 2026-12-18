@@ -43,6 +43,7 @@ import type { AuthSession } from '../auth/appSession.types';
           [canManageSecurity]="canManageSecurity()"
           [canViewAudit]="canViewAudit()"
           [canManageNotes]="canManageNotes()"
+          [canViewCalendar]="canViewCalendar()"
           (openMobileSidebar)="openMobileSidebar.emit()"
           (selectTeam)="selectTeam.emit($event)"
           (goToSuperAdmin)="goToSuperAdmin.emit()"
@@ -70,6 +71,7 @@ export class AppHeaderSectionComponent {
   readonly canManageSecurity = input<boolean>(true);
   readonly canViewAudit = input<boolean>(true);
   readonly canManageNotes = input<boolean>(true);
+  readonly canViewCalendar = input<boolean>(true);
 
   readonly backToAdmin = output<void>();
   readonly openMobileSidebar = output<void>();

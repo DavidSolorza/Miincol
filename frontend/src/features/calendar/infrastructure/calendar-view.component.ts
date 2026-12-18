@@ -4,6 +4,8 @@ import { AppIconComponent } from '../../../shared/components/icon/app-icon.compo
 import type { MissionaryTeam } from '../../auth/domain/auth.types';
 import type { AuthSession } from '../../../app/auth/appSession.types';
 import { CalendarService } from '../application/calendar.service';
+import { SecurityMatrixService } from '../../security/application/security-matrix.service';
+import type { SystemRoleId } from '../../security/domain/security.types';
 import type { CalendarEvent, CalendarEventStatus, CalendarEventType, CreateCalendarEventDto } from '../domain/calendar.types';
 import { CalendarMonthGridComponent } from './components/calendar-month-grid.component';
 import { CalendarEventListComponent } from './components/calendar-event-list.component';
@@ -98,6 +100,7 @@ import { CalendarEventFormModalComponent } from './components/calendar-event-for
 })
 export class CalendarViewComponent {
   readonly calendarSvc = inject(CalendarService);
+  private readonly securitySvc = inject(SecurityMatrixService);
   readonly teams = input.required<MissionaryTeam[]>();
   readonly activeTeamId = input.required<string>();
   readonly session = input.required<AuthSession>();
@@ -111,8 +114,12 @@ export class CalendarViewComponent {
   readonly prefillDate = signal<string | null>(null);
   readonly isFormOpen = signal<boolean>(false);
 
+  readonly systemRole = computed<SystemRoleId>(() => {
+    const r = this.session().role;
+    return r === 'admin' ? 'national_director' : r === 'director_general' ? 'director_general' : r === 'administradora' ? 'administradora' : r === 'team' ? 'team_leader' : 'team_member';
+  });
   readonly canFilterAllTeams = computed(() => !this.isAdminPreview() && ['admin', 'director_general', 'administradora'].includes(this.session().role));
-  readonly canMutate = computed(() => ['admin', 'team'].includes(this.session().role));
+  readonly canMutate = computed(() => this.securitySvc.hasPermission(this.systemRole(), 'calendar.manage'));
 
   constructor() {
     effect(() => {

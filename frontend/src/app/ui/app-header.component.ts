@@ -59,10 +59,12 @@ import type { AuthSession } from '../auth/appSession.types';
               </button>
             }
 
-            <button type="button" (click)="goToCalendar.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Calendario de eventos por equipo">
-              <app-icon name="calendar" className="w-3.5 h-3.5 text-[#E67324]" />
-              <span class="hidden md:inline">Calendario</span>
-            </button>
+            @if (canViewCalendar()) {
+              <button type="button" (click)="goToCalendar.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Calendario de eventos por equipo">
+                <app-icon name="calendar" className="w-3.5 h-3.5 text-[#E67324]" />
+                <span class="hidden md:inline">Calendario</span>
+              </button>
+            }
 
             @if (canManageNotes()) {
               <button type="button" (click)="openNotesModal.emit()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Notas y observaciones por equipo">
@@ -100,6 +102,7 @@ export class AppHeaderComponent {
   readonly canManageSecurity = input<boolean>(true);
   readonly canViewAudit = input<boolean>(true);
   readonly canManageNotes = input<boolean>(true);
+  readonly canViewCalendar = input<boolean>(true);
 
   readonly openMobileSidebar = output<void>();
   readonly selectTeam = output<string>();

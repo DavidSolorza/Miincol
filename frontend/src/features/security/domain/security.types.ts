@@ -8,6 +8,8 @@ export type PermissionKey =
   | 'team.tasks.assign'
   | 'team.members.manage'
   | 'notes.manage'
+  | 'calendar.view'
+  | 'calendar.manage'
   | 'documents.upload'
   | 'reports.team.export'
   | 'reports.national.view'
@@ -89,6 +91,8 @@ export const SYSTEM_PERMISSIONS: PermissionDef[] = [
   { key: 'team.tasks.assign', label: 'Asignar Tareas a Integrantes', category: 'Equipo y Tareas', description: 'Vincular tareas a miembros específicos del equipo.' },
   { key: 'team.members.manage', label: 'Gestionar Integrantes (Crear / Eliminar)', category: 'Equipo y Tareas', description: 'Agregar o remover integrantes de la conformación de equipo.' },
   { key: 'notes.manage', label: 'Notas y Agenda Territorial', category: 'Reportes y Notas', description: 'Creación y fijación de apuntes, ideas y advertencias.' },
+  { key: 'calendar.view', label: 'Ver Calendario de Eventos', category: 'Reportes y Notas', description: 'Consulta de cronograma, reuniones y plazos por equipo.' },
+  { key: 'calendar.manage', label: 'Crear / Editar Eventos de Calendario', category: 'Reportes y Notas', description: 'Permite programar reuniones, cierres y eventos en el calendario.' },
   { key: 'documents.upload', label: 'Subir Material a Biblioteca', category: 'Reportes y Notas', description: 'Permite cargar libros, guías o enlaces en Documentos Base.' },
   { key: 'reports.team.export', label: 'Generar Informe Territorial PDM', category: 'Reportes y Notas', description: 'Exportación ejecutiva del plan del equipo local.' },
   { key: 'reports.national.view', label: 'Supervisión y KPIs Nacionales', category: 'Reportes y Notas', description: 'Monitoreo consolidado de todas las misiones del país.' },

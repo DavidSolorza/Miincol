@@ -55,7 +55,7 @@ import { CalendarViewComponent } from '../../features/calendar/infrastructure/ca
           [isAdminPreview]="sessionSvc.isAdminPreview()" [activeTeam]="activeTeam()" [whatsappUrl]="whatsappUrl()"
           [shouldShowSidebar]="shouldShowSidebar()" [isSuperAdmin]="isSuperAdmin()" [activeView]="sessionSvc.activeView()"
           [mappedTeams]="mappedTeams()" [activeTeamId]="sessionSvc.activeTeamId()" [session]="sessionSvc.session()!"
-          [canManageSecurity]="canManageSecurity()" [canViewAudit]="canViewAudit()" [canManageNotes]="canManageNotes()"
+          [canManageSecurity]="canManageSecurity()" [canViewAudit]="canViewAudit()" [canManageNotes]="canManageNotes()" [canViewCalendar]="canViewCalendar()"
           (backToAdmin)="sessionSvc.handleBackToAdmin()" (openMobileSidebar)="isMobileSidebarOpen.set(true)"
           (selectTeam)="onSelectTeam($event)" (goToSuperAdmin)="onGoToSuperAdmin()" (goToSecurity)="onGoToSecurity()"
           (goToAudit)="onGoToAudit()" (goToCalendar)="sessionSvc.activeView.set('calendar')" (logout)="sessionSvc.handleLogout()" (openReportModal)="isReportModalOpen.set(true)" (openNotesModal)="isNotesModalOpen.set(true)"
@@ -71,7 +71,7 @@ import { CalendarViewComponent } from '../../features/calendar/infrastructure/ca
             <app-general-info-view [activeTeam]="activeTeam()" [isAdmin]="isSuperAdmin()" (assignTask)="onAssignTaskToMember($event)" />
           } @else if (sessionSvc.activeView() === 'monthly-budget') {
             <app-monthly-budget-view (backToPlans)="sessionSvc.activeView.set('plans')" />
-          } @else if (sessionSvc.activeView() === 'calendar') {
+          } @else if (sessionSvc.activeView() === 'calendar' && canViewCalendar()) {
             <app-calendar-view [teams]="mappedTeams()" [activeTeamId]="activeTeam().id" [session]="sessionSvc.session()!" [isAdminPreview]="sessionSvc.isAdminPreview()" />
           } @else {
             <app-phase-view
@@ -117,6 +117,7 @@ export class AppWorkspaceComponent {
   readonly canManageSecurity = computed(() => this.sessionSvc.session()?.role === 'admin' && this.securitySvc.hasPermission(this.systemRole(), 'security.roles.manage'));
   readonly canViewAudit = computed(() => this.isSuperAdmin() && this.securitySvc.hasPermission(this.systemRole(), 'audit.history.view'));
   readonly canManageNotes = computed(() => this.securitySvc.hasPermission(this.systemRole(), 'notes.manage'));
+  readonly canViewCalendar = computed(() => this.securitySvc.hasPermission(this.systemRole(), 'calendar.view'));
   readonly shouldShowSidebar = computed(() => !this.isSuperAdmin() || (this.sessionSvc.activeView() !== 'superadmin' && this.sessionSvc.activeView() !== 'security' && this.sessionSvc.activeView() !== 'audit' && this.sessionSvc.activeView() !== 'calendar'));
   readonly whatsappUrl = computed(() => null);
   private lastLoadedTeamId = '';
