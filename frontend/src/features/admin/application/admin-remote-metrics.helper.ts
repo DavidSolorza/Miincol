@@ -57,7 +57,11 @@ export function enrichTeamsWithRemoteActivities(
       const aTeam = normId((a as { teamId?: string }).teamId);
       const matchesTeamId = !!aTeam && (aTeam === tId || (!!tSlug && aTeam === tSlug));
       const objId = String(a.objectiveId ?? '').toLowerCase();
-      const matchesLegacy = teamObjs.length === 0 && (objId.includes(`team-${tId}-phase-`) || (!!tSlug && objId.includes(`team-${tSlug}-phase-`)));
+      const normObjId = normId(a.objectiveId);
+      const matchesLegacy =
+        objId.includes(`team-${tId}-phase-`) ||
+        normObjId.startsWith(`${tId}-phase-`) ||
+        (!!tSlug && (objId.includes(`team-${tSlug}-phase-`) || normObjId.startsWith(`${tSlug}-phase-`)));
       const matched = matchesObj || matchesTeamId || matchesLegacy;
       if (matched && a.id) seenActs.add(a.id);
       return matched;
