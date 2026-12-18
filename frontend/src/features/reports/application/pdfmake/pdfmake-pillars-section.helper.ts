@@ -2,6 +2,13 @@ import type { PhasePlan } from '../../../plans/domain/plan.types';
 import { formatCurrencyCOP } from '../../../../shared/utils/formatters';
 import { PDF_COLORS, LIGHT_TABLE_LAYOUT } from './pdfmake-styles.helper';
 
+function isTestPlaceholder(text: string): boolean {
+  const clean = String(text || '').trim().toLowerCase();
+  if (!clean || clean.length < 3) return true;
+  if (/^(.)\1{2,}$/.test(clean)) return true;
+  return /^(sdsdsd|dcsdcsd|asdf+|qwer+|test\d*)$/i.test(clean);
+}
+
 export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any[] {
   const plans = Object.values(allPlans || {});
   const blocks: any[] = [];
@@ -15,7 +22,8 @@ export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any
     if (!plan.objectives?.length) continue;
 
     for (const obj of plan.objectives) {
-      const objBudget = (obj.activities || []).reduce((s, a) => s + Number(a.totalBudget || 0), 0);
+      const validActivities = (obj.activities || []).filter((a) => !isTestPlaceholder(a.description));
+      const objBudget = validActivities.reduce((s, a) => s + Number(a.totalBudget || 0), 0);
 
       blocks.push({
         table: {
@@ -24,15 +32,15 @@ export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any
             {
               text: `Objetivo ${obj.number}: ${obj.title}`,
               fontSize: 9.5,
-              bold: true,
-              color: PDF_COLORS.dark,
+              bold: false,
+              color: '#9E3B33',
               fillColor: PDF_COLORS.surface,
             },
             {
               text: `Costo distribuido: ${formatCurrencyCOP(objBudget)}`,
-              fontSize: 9.5,
+              fontSize: 9,
               bold: true,
-              color: PDF_COLORS.primary,
+              color: PDF_COLORS.dark,
               fillColor: PDF_COLORS.surface,
               alignment: 'right',
             },
@@ -42,12 +50,12 @@ export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any
         margin: [0, 6, 0, 3],
       });
 
-      if (!obj.activities?.length) {
+      if (!validActivities.length) {
         blocks.push({ text: 'Sin actividades registradas en este objetivo.', style: 'smallMuted', margin: [6, 2, 0, 6] });
         continue;
       }
 
-      const rows = obj.activities.map((act, idx) => [
+      const rows = validActivities.map((act, idx) => [
         { text: String(idx + 1), style: 'tableCell', alignment: 'center' },
         { text: act.description || 'Actividad', style: 'tableCell' },
         { text: formatCurrencyCOP(Number(act.totalBudget || 0)), style: 'tableCell', bold: true, alignment: 'right' },

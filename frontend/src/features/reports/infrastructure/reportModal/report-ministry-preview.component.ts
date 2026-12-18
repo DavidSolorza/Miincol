@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, computed } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
 import { formatCurrencyCOP } from '../../../../shared/utils/formatters';
 import type { MinistryBudgetReportData, MinistryObjectiveReport, MinistryActivityReport } from '../../domain/report.types';
@@ -30,15 +30,15 @@ import type { MinistryBudgetReportData, MinistryObjectiveReport, MinistryActivit
           <app-icon name="alert-triangle" className="w-4 h-4 shrink-0" />
           <span>{{ error() }}</span>
         </div>
-      } @else if (data()?.objectives?.length) {
+      } @else if (cleanObjectives().length) {
         <div class="space-y-3">
-          @for (obj of data()!.objectives; track obj.id || $index) {
+          @for (obj of cleanObjectives(); track obj.id || $index) {
             <div class="rounded-xl border border-stone-200 bg-white overflow-hidden">
               <div class="px-4 py-2.5 bg-stone-100/80 border-b border-stone-200 flex items-center justify-between gap-2">
-                <div class="text-xs font-bold text-stone-900 font-['Outfit']">
-                  <span class="text-[#8B251E] mr-1">Objetivo {{ obj.number || ($index + 1) }}:</span>{{ obj.title }}
+                <div class="text-xs font-normal text-[#9E3B33] font-['Outfit'] leading-snug">
+                  <span class="font-medium mr-1">Objetivo {{ obj.number || ($index + 1) }}:</span>{{ obj.title }}
                 </div>
-                <span class="shrink-0 text-xs font-black text-stone-900 bg-white px-2.5 py-1 rounded-lg border border-stone-200">
+                <span class="shrink-0 text-xs font-bold text-stone-800 bg-white px-2.5 py-1 rounded-lg border border-stone-200">
                   Costo distribuido: {{ formatCOP(getObjectiveCost(obj)) }}
                 </span>
               </div>
@@ -67,6 +67,21 @@ export class ReportMinistryPreviewComponent {
   readonly data = input<MinistryBudgetReportData | null>(null);
   readonly isLoading = input<boolean>(false);
   readonly error = input<string | null>(null);
+
+  readonly cleanObjectives = computed(() => {
+    const objs = this.data()?.objectives || [];
+    return objs.map((obj) => ({
+      ...obj,
+      activities: (obj.activities || []).filter((a) => !this.isTestItem(a.title || a.name || a.description || '')),
+    }));
+  });
+
+  private isTestItem(text: string): boolean {
+    const clean = text.trim().toLowerCase();
+    if (!clean || clean.length < 3) return true;
+    if (/^(.)\1{2,}$/.test(clean)) return true;
+    return /^(sdsdsd|dcsdcsd|asdf+|qwer+|test\d*)$/i.test(clean);
+  }
 
   formatCOP(val: number): string { return formatCurrencyCOP(val); }
   getObjectiveCost(obj: MinistryObjectiveReport): number { return Number(obj.distributedCost ?? obj.allocatedBudget ?? obj.totalBudget ?? 0); }
