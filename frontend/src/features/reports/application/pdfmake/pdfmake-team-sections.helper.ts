@@ -17,7 +17,9 @@ export interface PdfTeamHeaderContext {
 
 export function buildPdfHeaderAndTeamSections(ctx: PdfTeamHeaderContext): any[] {
   const { team, info, logoDataUrl } = ctx;
-  const membersList = team.members?.length ? team.members.join(' • ') : 'No registrados';
+  const membersList = team.members?.length
+    ? team.members.map((m: any) => (typeof m === 'string' ? m : m?.fullName || m?.name || '')).filter(Boolean).join(' • ') || 'No registrados'
+    : 'No registrados';
 
   const headerRow: any = {
     stack: [

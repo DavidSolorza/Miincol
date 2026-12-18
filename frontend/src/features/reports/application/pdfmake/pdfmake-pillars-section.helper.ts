@@ -40,6 +40,7 @@ export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any
       const objBudget = validActivities.reduce((s, a) => s + getEffectiveActivityBudget(a), 0);
 
       const objHeader = {
+        unbreakable: true,
         table: {
           widths: ['*', 'auto'],
           body: [[
@@ -86,7 +87,7 @@ export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any
         margin: [26, 0, 0, 8],
       };
 
-      blocks.push({ stack: [objHeader, activitiesTable], unbreakable: true });
+      blocks.push(objHeader, activitiesTable);
     }
   }
 
