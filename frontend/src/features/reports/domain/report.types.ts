@@ -40,6 +40,7 @@ export interface MinistryActivityReport {
 export interface MinistryObjectiveReport {
   id?: string;
   number?: number;
+  pillarName?: string;
   title: string;
   distributedCost?: number;
   allocatedBudget?: number;

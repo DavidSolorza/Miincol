@@ -22,11 +22,11 @@ export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any
     if (!plan.objectives?.length) continue;
 
     blocks.push({
-      text: `PILAR: ${plan.phaseName.toUpperCase()}`,
-      fontSize: 8.5,
+      text: `Pilar: ${plan.phaseName}`,
+      fontSize: 10.5,
       bold: true,
-      color: PDF_COLORS.muted,
-      margin: [0, 8, 0, 2],
+      color: '#000000',
+      margin: [0, 10, 0, 4],
     });
 
     for (const obj of plan.objectives) {
@@ -55,11 +55,11 @@ export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any
           ]],
         },
         layout: LIGHT_TABLE_LAYOUT,
-        margin: [0, 6, 0, 3],
+        margin: [14, 4, 0, 3],
       });
 
       if (!validActivities.length) {
-        blocks.push({ text: 'Sin actividades registradas en este objetivo.', style: 'smallMuted', margin: [6, 2, 0, 6] });
+        blocks.push({ text: 'Sin actividades registradas en este objetivo.', style: 'smallMuted', margin: [26, 2, 0, 6] });
         continue;
       }
 
@@ -83,7 +83,7 @@ export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any
           ],
         },
         layout: LIGHT_TABLE_LAYOUT,
-        margin: [0, 0, 0, 8],
+        margin: [26, 0, 0, 8],
       });
     }
   }

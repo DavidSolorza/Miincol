@@ -129,7 +129,8 @@ export const buildMinistryPreviewFromPlans = (
       objectives.push({
         id: obj.id || `${plan.phaseId}-${obj.number}`,
         number: obj.number,
-        title: `${plan.phaseName} · ${obj.title}`,
+        pillarName: plan.phaseName,
+        title: obj.title,
         distributedCost: objBudget,
         activities: acts,
       });
