@@ -3,6 +3,8 @@ import { AppIconComponent } from '../../../shared/components/icon/app-icon.compo
 import type { Activity, ActivityState, Objective } from '../domain/plan.types';
 import { formatDate } from '../../../shared/utils/formatters';
 import { AppSessionService } from '../../../app/auth/app-session.service';
+import { SecurityMatrixService } from '../../security/application/security-matrix.service';
+import type { SystemRoleId } from '../../security/domain/security.types';
 import { ActivityHeaderTagsComponent } from './activityItem/activity-header-tags.component';
 import { ActivityBudgetQuickEditComponent } from './activityItem/activity-budget-quick-edit.component';
 import { ActivityDetailsAccordionComponent } from './activityItem/activity-details-accordion.component';
@@ -91,9 +93,11 @@ import { ActivityDetailsAccordionComponent } from './activityItem/activity-detai
 })
 export class ActivityItemComponent {
   private readonly sessionSvc = inject(AppSessionService);
+  private readonly securitySvc = inject(SecurityMatrixService);
 
   readonly activity = input.required<Activity>();
   readonly objective = input<Objective | null>(null);
+  readonly canEdit = input<boolean>(true);
   readonly updated = output<{ activityId: string; updatedFields: Partial<Activity> }>();
   readonly deleted = output<string>();
   readonly edited = output<Activity>();
@@ -104,14 +108,19 @@ export class ActivityItemComponent {
   readonly timesPerYearInput = signal(1);
 
   readonly isMember = computed(() => this.sessionSvc.session()?.role === 'member');
+  readonly isViewer = computed(() => ['director_general', 'administradora'].includes(this.sessionSvc.session()?.role || ''));
+  readonly systemRole = computed<SystemRoleId>(() => {
+    const r = this.sessionSvc.session()?.role;
+    return r === 'admin' ? 'national_director' : r === 'director_general' ? 'director_general' : r === 'administradora' ? 'administradora' : r === 'team' ? 'team_leader' : 'team_member';
+  });
   readonly isAssigned = computed(() => {
     if (!this.isMember()) return true;
     const cur = (this.sessionSvc.session()?.userName || '').toLowerCase().trim();
     const resp = (this.activity().responsible || '').toLowerCase().trim();
     return !!resp && !!cur && (resp.includes(cur) || cur.includes(resp));
   });
-  readonly canEditState = computed(() => !this.isMember() || this.isAssigned());
-  readonly canEditFull = computed(() => !this.isMember());
+  readonly canEditState = computed(() => !this.isViewer() && this.canEdit() && (!this.isMember() || this.isAssigned()));
+  readonly canEditFull = computed(() => !this.isViewer() && this.canEdit() && !this.isMember() && this.securitySvc.hasPermission(this.systemRole(), 'pdm.activities.edit'));
 
   constructor() {
     effect(() => {
@@ -124,10 +133,12 @@ export class ActivityItemComponent {
   fmtDate(d: string): string { return formatDate(d); }
 
   onStateChange(state: ActivityState): void {
+    if (!this.canEditState()) return;
     this.updated.emit({ activityId: this.activity().id, updatedFields: { state } });
   }
 
   handleSaveBudget(): void {
+    if (!this.canEditFull()) return;
     this.updated.emit({
       activityId: this.activity().id,
       updatedFields: { unitBudget: Number(this.unitBudgetInput()) || 0, timesPerYear: Number(this.timesPerYearInput()) || 1 },

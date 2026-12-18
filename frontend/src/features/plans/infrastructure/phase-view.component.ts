@@ -3,6 +3,8 @@ import { type PhasePlan, type Objective, type Activity, type EssentialArea, type
 import type { MissionaryTeam } from '../../auth/domain/auth.types';
 import { PlanService } from '../application/plan.service';
 import { AppSessionService } from '../../../app/auth/app-session.service';
+import { SecurityMatrixService } from '../../security/application/security-matrix.service';
+import type { SystemRoleId } from '../../security/domain/security.types';
 import { SpecialExpensesService } from '../application/special-expenses.service';
 import { PhaseHeaderBarComponent } from './phaseView/phase-header-bar.component';
 import { PhaseObjectiveCardsGridComponent } from './phaseView/phase-objective-cards-grid.component';
@@ -79,7 +81,6 @@ export class PhaseViewComponent {
   readonly plan = input.required<PhasePlan>();
   readonly activeObjectiveNumber = input.required<number>();
   readonly activeTeam = input<MissionaryTeam | undefined>(undefined);
-
   readonly selectObjective = output<number>();
   readonly activityUpdated = output<{ activityId: string; updatedFields: Partial<Activity> }>();
   readonly activityDeleted = output<string>();
@@ -89,7 +90,6 @@ export class PhaseViewComponent {
   readonly objectiveDeleted = output<number>();
   readonly resetToDefaults = output<void>();
   readonly toggleMobileMenu = output<void>();
-
   readonly isAddModalOpen = signal(false);
   readonly isSpecialModalOpen = signal(false);
   readonly specialModalObjective = signal(1);
@@ -103,10 +103,14 @@ export class PhaseViewComponent {
 
   private readonly planService = inject(PlanService);
   private readonly sessionSvc = inject(AppSessionService);
+  private readonly securitySvc = inject(SecurityMatrixService);
   readonly specialExpensesSvc = inject(SpecialExpensesService);
-
+  readonly systemRole = computed<SystemRoleId>(() => {
+    const r = this.sessionSvc.session()?.role;
+    return r === 'admin' ? 'national_director' : r === 'director_general' ? 'director_general' : r === 'administradora' ? 'administradora' : r === 'team' ? 'team_leader' : 'team_member';
+  });
   readonly isReadOnly = computed(() => ['member', 'director_general', 'administradora'].includes(this.sessionSvc.session()?.role || ''));
-  readonly canEdit = computed(() => !this.isReadOnly());
+  readonly canEdit = computed(() => !this.isReadOnly() && this.securitySvc.hasPermission(this.systemRole(), 'pdm.activities.edit'));
   readonly currentPillarArea = computed<EssentialArea>(() => PHASE_TO_AREA[this.plan().phaseId] || 'Investigación');
   readonly activeObjectiveIndex = computed(() => this.plan().objectives.findIndex((o) => o.number === this.activeObjectiveNumber()));
   readonly activeObjective = computed(() => this.plan().objectives.find((o) => o.number === this.activeObjectiveNumber()) || this.plan().objectives[0]);

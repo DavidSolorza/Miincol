@@ -35,6 +35,7 @@ import { ActivityItemComponent } from '../activity-item.component';
             <app-activity-item
               [activity]="act"
               [objective]="objective()"
+              [canEdit]="canEdit()"
               (updated)="activityUpdated.emit($event)"
               (deleted)="activityDeleted.emit($event)"
               (edited)="activityEdited.emit($event)"
