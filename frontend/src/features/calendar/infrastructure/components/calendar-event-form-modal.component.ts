@@ -76,6 +76,7 @@ import type { CalendarEvent, CalendarEventStatus, CalendarEventType, CreateCalen
 export class CalendarEventFormModalComponent {
   readonly isOpen = input.required<boolean>();
   readonly editingEvent = input<CalendarEvent | null>(null);
+  readonly initialDate = input<string | null>(null);
   readonly teams = input.required<MissionaryTeam[]>();
   readonly defaultTeamId = input.required<string>();
   readonly canSelectTeam = input<boolean>(false);
@@ -100,7 +101,8 @@ export class CalendarEventFormModalComponent {
       this.location = evt?.location || '';
       this.eventType = evt?.eventType || 'MEETING';
       this.status = evt?.status || 'SCHEDULED';
-      this.startDate = evt?.startDate ? evt.startDate.slice(0, 16) : '';
+      const prefill = this.initialDate() ? `${this.initialDate()}T09:00` : '';
+      this.startDate = evt?.startDate ? evt.startDate.slice(0, 16) : prefill;
       this.endDate = evt?.endDate ? evt.endDate.slice(0, 16) : '';
     });
   }

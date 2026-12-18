@@ -71,7 +71,7 @@ import { CalendarViewComponent } from '../../features/calendar/infrastructure/ca
           } @else if (sessionSvc.activeView() === 'monthly-budget') {
             <app-monthly-budget-view (backToPlans)="sessionSvc.activeView.set('plans')" />
           } @else if (sessionSvc.activeView() === 'calendar') {
-            <app-calendar-view [teams]="mappedTeams()" [activeTeamId]="activeTeam().id" [session]="sessionSvc.session()!" />
+            <app-calendar-view [teams]="mappedTeams()" [activeTeamId]="activeTeam().id" [session]="sessionSvc.session()!" [isAdminPreview]="sessionSvc.isAdminPreview()" />
           } @else {
             <app-phase-view
               [plan]="planService.plan()" [activeObjectiveNumber]="activeObjectiveNumber()" [activeTeam]="activeTeam()"
@@ -113,7 +113,7 @@ export class AppWorkspaceComponent {
   readonly isMobileSidebarOpen = signal(false);
 
   readonly isSuperAdmin = computed(() => this.sessionSvc.session()?.role === 'admin');
-  readonly shouldShowSidebar = computed(() => !this.isSuperAdmin() || (this.sessionSvc.activeView() !== 'superadmin' && this.sessionSvc.activeView() !== 'security' && this.sessionSvc.activeView() !== 'audit'));
+  readonly shouldShowSidebar = computed(() => !this.isSuperAdmin() || (this.sessionSvc.activeView() !== 'superadmin' && this.sessionSvc.activeView() !== 'security' && this.sessionSvc.activeView() !== 'audit' && this.sessionSvc.activeView() !== 'calendar'));
   readonly whatsappUrl = computed(() => null);
 
   private lastLoadedTeamId = '';
