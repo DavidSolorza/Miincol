@@ -32,16 +32,23 @@ function hasAuthToken(): boolean {
   }
 }
 
+function resolveTeamPinSlug(teamId?: string, teamName?: string): string {
+  const rawId = (teamId || '').replace(/^team-/, '').trim().toLowerCase();
+  if (rawId && !/^\d+$/.test(rawId) && !/^[0-9a-f-]{20,}$/i.test(rawId)) return rawId;
+  const cleanName = (teamName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return cleanName || 'misincol';
+}
+
 export async function syncUserCreateToBackend(
-  dto: CreateSystemUserDto,
+  dto: CreateSystemUserDto & { accessPin?: string },
   outbox?: OutboxQueueService
 ): Promise<{ id: string | null; rejected?: boolean }> {
   if (!hasAuthToken()) return { id: null };
-  const teamSlug = (dto.teamId || 'misincol').replace(/^team-/, '').toLowerCase();
+  const teamSlug = resolveTeamPinSlug(dto.teamId, dto.teamName);
   const payload = {
     email: dto.email.trim().toLowerCase(),
     fullName: dto.fullName.trim(),
-    password: `${teamSlug}2026`,
+    password: dto.accessPin?.trim() || `${teamSlug}2026`,
     role: mapSystemRoleToBackend(dto.role),
     teamId: dto.teamId || undefined,
     teamName: dto.teamName || undefined,
@@ -66,17 +73,13 @@ export async function syncUserCreateToBackend(
 }
 
 export function syncNewUsersToBackend(
-  newlyAdded: Array<{ fullName: string; email: string; role: SystemRoleId; teamId?: string; teamName?: string; phone?: string; territory?: string }>
+  newlyAdded: Array<{ fullName: string; email: string; role: SystemRoleId; teamId?: string; teamName?: string; phone?: string; territory?: string }>,
+  accessPin?: string
 ): void {
   newlyAdded.forEach((u) => {
     syncUserCreateToBackend({
-      fullName: u.fullName,
-      email: u.email,
-      role: u.role,
-      teamId: u.teamId,
-      teamName: u.teamName,
-      phone: u.phone,
-      territory: u.territory,
+      fullName: u.fullName, email: u.email, role: u.role, teamId: u.teamId,
+      teamName: u.teamName, phone: u.phone, territory: u.territory, accessPin,
     }).catch(() => {});
   });
 }

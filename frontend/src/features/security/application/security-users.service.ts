@@ -105,7 +105,7 @@ export class SecurityUsersService {
     const prev = new Set(this.users().map((u) => u.email.toLowerCase()));
     const updated = resolveTeamUsersToProvision(team, this.users(), dto);
     this.persist(updated);
-    syncNewUsersToBackend(updated.filter((u) => !prev.has(u.email.toLowerCase())));
+    syncNewUsersToBackend(updated.filter((u) => !prev.has(u.email.toLowerCase())), team.accessPin);
   }
   updateUserRole(userId: string, newRole: SystemRoleId): void {
     const prev = this.users();
