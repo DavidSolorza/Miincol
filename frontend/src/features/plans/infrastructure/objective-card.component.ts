@@ -56,6 +56,7 @@ import { SpecialExpensesService } from '../application/special-expenses.service'
 
         <app-objective-activities-list
           [activities]="filteredActivities()"
+          [objective]="objective()"
           [objectiveNumber]="objectiveNumber()"
           [canEdit]="canEdit()"
           (activityUpdated)="activityUpdated.emit($event)"

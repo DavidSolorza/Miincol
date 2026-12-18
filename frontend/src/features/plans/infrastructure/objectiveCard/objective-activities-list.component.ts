@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
-import type { Activity } from '../../domain/plan.types';
+import type { Activity, Objective } from '../../domain/plan.types';
 import { ActivityItemComponent } from '../activity-item.component';
 
 @Component({
@@ -34,6 +34,7 @@ import { ActivityItemComponent } from '../activity-item.component';
           @for (act of activities(); track act.id) {
             <app-activity-item
               [activity]="act"
+              [objective]="objective()"
               (updated)="activityUpdated.emit($event)"
               (deleted)="activityDeleted.emit($event)"
               (edited)="activityEdited.emit($event)"
@@ -46,6 +47,7 @@ import { ActivityItemComponent } from '../activity-item.component';
 })
 export class ObjectiveActivitiesListComponent {
   readonly activities = input.required<Activity[]>();
+  readonly objective = input<Objective | null>(null);
   readonly objectiveNumber = input.required<1 | 2 | 3 | 4>();
   readonly canEdit = input<boolean>(true);
   readonly activityUpdated = output<{ activityId: string; updatedFields: Partial<Activity> }>();

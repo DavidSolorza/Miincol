@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output, signal, effect, inject, computed } from '@angular/core';
 import { AppIconComponent } from '../../../shared/components/icon/app-icon.component';
-import type { Activity, ActivityState } from '../domain/plan.types';
+import type { Activity, ActivityState, Objective } from '../domain/plan.types';
 import { formatDate } from '../../../shared/utils/formatters';
 import { AppSessionService } from '../../../app/auth/app-session.service';
 import { ActivityHeaderTagsComponent } from './activityItem/activity-header-tags.component';
@@ -81,6 +81,7 @@ import { ActivityDetailsAccordionComponent } from './activityItem/activity-detai
       @if (isExpanded()) {
         <app-activity-details-accordion
           [activity]="activity()"
+          [objective]="objective()"
           [canEdit]="canEditFull()"
           (edited)="edited.emit(activity())"
         />
@@ -92,6 +93,7 @@ export class ActivityItemComponent {
   private readonly sessionSvc = inject(AppSessionService);
 
   readonly activity = input.required<Activity>();
+  readonly objective = input<Objective | null>(null);
   readonly updated = output<{ activityId: string; updatedFields: Partial<Activity> }>();
   readonly deleted = output<string>();
   readonly edited = output<Activity>();

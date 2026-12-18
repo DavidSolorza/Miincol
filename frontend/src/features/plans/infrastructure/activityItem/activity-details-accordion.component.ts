@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/components/icon/app-icon.component';
-import type { Activity } from '../../domain/plan.types';
+import type { Activity, Objective } from '../../domain/plan.types';
 
 @Component({
   selector: 'app-activity-details-accordion',
@@ -9,7 +9,7 @@ import type { Activity } from '../../domain/plan.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="px-5 py-4 bg-[#FAF7F2]/80 border-t border-stone-200/60 text-xs text-stone-700 space-y-3 animate-fadeIn">
-      <div [class]="'grid grid-cols-1 gap-3 ' + (activity().shortTermGoal ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3')">
+      <div [class]="'grid grid-cols-1 gap-3 ' + ((activity().shortTermGoal || objective()?.shortTermGoal) ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3')">
         <div class="bg-white p-3.5 rounded-xl border border-stone-200/70 shadow-2xs">
           <div class="flex items-center gap-1.5 font-bold text-stone-800 mb-1">
             <app-icon name="file-text" className="w-4 h-4 text-stone-700" />
@@ -20,13 +20,13 @@ import type { Activity } from '../../domain/plan.types';
           </p>
         </div>
 
-        @if (activity().shortTermGoal) {
+        @if (activity().shortTermGoal || objective()?.shortTermGoal) {
           <div class="bg-white p-3.5 rounded-xl border border-stone-200/70 shadow-2xs">
             <div class="flex items-center gap-1.5 font-bold text-stone-800 mb-1">
               <app-icon name="target" className="w-4 h-4 text-amber-600" />
               <span>Meta Corto Plazo (3-6m)</span>
             </div>
-            <p class="text-stone-600 leading-relaxed">{{ activity().shortTermGoal }}</p>
+            <p class="text-stone-600 leading-relaxed">{{ activity().shortTermGoal || objective()?.shortTermGoal }}</p>
           </div>
         }
 
@@ -36,7 +36,7 @@ import type { Activity } from '../../domain/plan.types';
             <span>Meta a Mediano Plazo (1 Año)</span>
           </div>
           <p class="text-stone-600 leading-relaxed">
-            {{ activity().mediumTermGoal || 'Meta no especificada.' }}
+            {{ activity().mediumTermGoal || objective()?.mediumTermGoal || 'Meta no especificada.' }}
           </p>
         </div>
 
@@ -46,7 +46,7 @@ import type { Activity } from '../../domain/plan.types';
             <span>Meta a Largo Plazo (3 - 5 Años)</span>
           </div>
           <p class="text-stone-600 leading-relaxed">
-            {{ activity().longTermGoal || 'Visión a largo plazo sin definir.' }}
+            {{ activity().longTermGoal || objective()?.longTermGoal || 'Visión a largo plazo sin definir.' }}
           </p>
         </div>
       </div>
@@ -85,6 +85,7 @@ import type { Activity } from '../../domain/plan.types';
 })
 export class ActivityDetailsAccordionComponent {
   readonly activity = input.required<Activity>();
+  readonly objective = input<Objective | null>(null);
   readonly canEdit = input<boolean>(true);
   readonly edited = output<void>();
 }
