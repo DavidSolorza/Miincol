@@ -55,6 +55,14 @@ import type { SystemRoleId } from '../../domain/security.types';
         </button>
         <button
           type="button"
+          (click)="passwordClicked.emit(user())"
+          class="p-1.5 rounded-lg text-amber-600 hover:text-amber-800 hover:bg-amber-50 transition cursor-pointer"
+          title="Restablecer contraseña de acceso"
+        >
+          <app-icon name="key-round" className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
           (click)="editClicked.emit(user())"
           class="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition cursor-pointer"
           title="Editar datos de la persona"
@@ -81,6 +89,7 @@ export class SecurityUsersTableRowComponent {
   readonly roleOptions = input.required<RoleOption[]>();
   readonly roleChanged = output<{ userId: string; newRole: SystemRoleId }>();
   readonly detailClicked = output<SystemUser>();
+  readonly passwordClicked = output<SystemUser>();
   readonly editClicked = output<SystemUser>();
   readonly deleteClicked = output<SystemUser>();
 

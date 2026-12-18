@@ -32,9 +32,11 @@ import type { CreateSystemUserDto } from '../domain/security-users.types';
         <app-security-users-table
           [users]="usersSvc.users()"
           [teams]="dashboardSvc.allTeams()"
+          [isSaving]="usersSvc.isSaving()"
           (roleChanged)="usersSvc.updateUserRole($event.userId, $event.newRole)"
           (userSaved)="handleUserSaved($event)"
           (userDeleted)="handleUserDeleted($event)"
+          (passwordReset)="handlePasswordReset($event)"
         />
       }
     </div>
@@ -62,5 +64,9 @@ export class SecurityRolesViewComponent {
 
   handleUserDeleted(userId: string): void {
     this.usersSvc.deleteUser(userId);
+  }
+
+  handlePasswordReset(payload: { userId: string; email: string; newPassword: string }): void {
+    void this.usersSvc.resetUserPassword(payload.userId, payload.newPassword, payload.email);
   }
 }

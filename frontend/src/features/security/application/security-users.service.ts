@@ -11,6 +11,7 @@ import { httpClient } from '../../../core/http/httpClient';
 import { serviceBus } from '../../../core/bus';
 import { logSecurityAudit } from './security-users-audit.helper';
 import { markUserAsDeleted, clearDeletedUser, filterDeletedUsers } from './security-deleted-users.helper';
+import { resetUserPasswordInBackend } from './security-password-reset.helper';
 
 const STORAGE_KEY = 'misincol_system_users_v1';
 const ROLE_NAMES: Record<SystemRoleId, string> = { national_director: 'Coordinador de equipos', director_general: 'Director general', administradora: 'Administradora', team_leader: 'Líder de equipo', team_member: 'Misionero' };
@@ -27,7 +28,6 @@ export class SecurityUsersService {
     serviceBus.subscribe('auth:login', () => this.syncFromBackend());
     serviceBus.subscribe('offline:sync_reconcile', () => this.syncFromBackend());
   }
-
   private async syncFromBackend(): Promise<void> {
     if (typeof localStorage !== 'undefined') {
       if (!localStorage.getItem('misincol_auth_token')) return;
@@ -58,18 +58,13 @@ export class SecurityUsersService {
   }
 
   private loadUsers(): SystemUser[] {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const list: SystemUser[] = stored ? JSON.parse(stored) : INITIAL_SYSTEM_USERS;
-      return dedupeUsersList(list);
-    } catch { return INITIAL_SYSTEM_USERS; }
+    try { const stored = localStorage.getItem(STORAGE_KEY); const list: SystemUser[] = stored ? JSON.parse(stored) : INITIAL_SYSTEM_USERS; return dedupeUsersList(list); }
+    catch { return INITIAL_SYSTEM_USERS; }
   }
-
   private persist(users: SystemUser[]): void {
     this.users.set(users);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); } catch { /* ignore */ }
   }
-
   createUser(dto: CreateSystemUserDto): SystemUser {
     clearDeletedUser(dto.email, dto.teamId, dto.role);
     const newUser: SystemUser = { id: `usr-${Date.now()}-${Math.floor(Math.random() * 1000)}`, fullName: dto.fullName.trim(), email: dto.email.trim().toLowerCase(), role: dto.role, teamId: dto.teamId, teamName: dto.teamName, territory: dto.territory || '', phone: dto.phone || '' };
@@ -83,7 +78,6 @@ export class SecurityUsersService {
     });
     return newUser;
   }
-
   updateUser(userId: string, updates: Partial<SystemUser>): SystemUser | undefined {
     const prev = this.users();
     const target = prev.find((u) => u.id === userId);
@@ -95,7 +89,6 @@ export class SecurityUsersService {
     syncUserUpdateToBackend(merged, updates, updatedUsers, this.outbox || undefined);
     return merged;
   }
-
   deleteUser(userId: string): void {
     const prev = this.users();
     const target = prev.find((u) => u.id === userId);
@@ -108,14 +101,12 @@ export class SecurityUsersService {
     syncUserUpdateToBackend(target, {}, remaining, this.outbox || undefined);
     logSecurityAudit(target.teamId || 'national', target.teamName || 'Coordinación Nacional', 'user_delete', 'Usuario Eliminado', `Se eliminó la cuenta de ${target.fullName}`, { fieldModified: 'Usuario Eliminado', previousValue: target.fullName });
   }
-
   ensureTeamLeaderAndMembers(team: TeamSupervisionSummary, dto?: CreateTeamDto): void {
     const prev = new Set(this.users().map((u) => u.email.toLowerCase()));
     const updated = resolveTeamUsersToProvision(team, this.users(), dto);
     this.persist(updated);
     syncNewUsersToBackend(updated.filter((u) => !prev.has(u.email.toLowerCase())));
   }
-
   updateUserRole(userId: string, newRole: SystemRoleId): void {
     const prev = this.users();
     const target = prev.find((u) => u.id === userId);
@@ -138,12 +129,21 @@ export class SecurityUsersService {
     }).catch(() => {});
     logSecurityAudit(target.teamId || 'national', target.teamName || 'Coordinación Nacional', 'role_update', 'Cambio de Rol de Acceso', `Rol de ${target.fullName} actualizado a ${roleName}`, { fieldModified: 'Rol de Usuario', previousValue: prevRoleName, newValue: roleName, userEmail: target.email });
   }
-
   async saveUsersToBackend(): Promise<boolean> {
     this.isSaving.set(true);
     try { this.persist(this.users()); await httpClient.post('/security/users/sync', { users: this.users() }); this.toastSvc.toast.success('Usuarios y roles sincronizados en el servidor', 'Seguridad'); return true; }
     catch { this.toastSvc.toast.error('No se pudieron sincronizar los usuarios en el servidor', 'Error de Seguridad'); return false; } finally { this.isSaving.set(false); }
   }
-
+  async resetUserPassword(userId: string, newPassword: string, userEmail?: string): Promise<boolean> {
+    this.isSaving.set(true);
+    try {
+      const res = await resetUserPasswordInBackend(userId, newPassword, userEmail);
+      if (!res.ok) { this.toastSvc.toast.error(res.message || 'No se pudo cambiar la contraseña.', 'Error de Seguridad'); return false; }
+      const target = this.users().find((u) => u.id === userId || (userEmail && u.email === userEmail.toLowerCase()));
+      logSecurityAudit(target?.teamId || 'national', target?.teamName || 'Coordinación Nacional', 'security_update', 'Cambio de Contraseña', `Se actualizó la contraseña de ${target?.fullName || userEmail || userId}`);
+      this.toastSvc.toast.success(`Contraseña actualizada para ${target?.fullName || userEmail || 'el usuario'}`, 'Seguridad');
+      return true;
+    } finally { this.isSaving.set(false); }
+  }
   resetUsers(): void { this.persist(INITIAL_SYSTEM_USERS); this.toastSvc.toast.info('Listado restablecido a valores predeterminados', 'Seguridad'); }
 }

@@ -23,10 +23,16 @@ const NATIONAL_ROLES = new Set(['national_director', 'director_general', 'admini
               <div><span class="text-[10px] font-bold uppercase text-stone-400 block">Correo</span><span class="font-medium text-stone-700 break-all">{{ u.email }}</span></div>
               <div><span class="text-[10px] font-bold uppercase text-stone-400 block">Teléfono / Territorio</span><span class="font-medium text-stone-700">{{ u.phone || u.territory || 'No registrado' }}</span></div>
             </div>
-            <button type="button" (click)="editRequested.emit(u); closed.emit()" class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
-              <app-icon name="edit-3" className="w-3.5 h-3.5 text-[#E67324]" />
-              <span>Editar</span>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" (click)="passwordRequested.emit(u); closed.emit()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <app-icon name="key-round" className="w-3.5 h-3.5 text-amber-600" />
+                <span>Clave</span>
+              </button>
+              <button type="button" (click)="editRequested.emit(u); closed.emit()" class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <app-icon name="edit-3" className="w-3.5 h-3.5 text-[#E67324]" />
+                <span>Editar</span>
+              </button>
+            </div>
           </div>
 
           <div class="space-y-2">
@@ -95,8 +101,8 @@ export class UserDetailModalComponent {
   readonly teams = input<TeamSupervisionSummary[]>([]);
   readonly closed = output<void>();
   readonly editRequested = output<SystemUser>();
+  readonly passwordRequested = output<SystemUser>();
   readonly showPins = signal(false);
-
   readonly userMemberships = computed(() => {
     const u = this.user();
     if (!u) return [];
@@ -115,7 +121,6 @@ export class UserDetailModalComponent {
       return [{ teamId, teamName: isNational ? 'Coordinación Nacional' : (team?.name || m.teamName || 'Equipo Territorial'), role: m.role, roleLabel, isNational, accessPin: pin }];
     });
   });
-
   readonly userActivities = computed(() => {
     const u = this.user();
     if (!u || typeof localStorage === 'undefined') return [];
@@ -135,15 +140,11 @@ export class UserDetailModalComponent {
     }
     return acts;
   });
-
   readonly userAudit = computed(() => {
     const u = this.user();
     if (!u) return [];
     const name = String(u.fullName ?? '').toLowerCase(), email = String(u.email ?? '').toLowerCase();
-    return getAllStoredAuditLogs()
-      .filter((l) => String(l.userName ?? '').toLowerCase().includes(name) || String(l.detail ?? '').toLowerCase().includes(email))
-      .slice(0, 15);
+    return getAllStoredAuditLogs().filter((l) => String(l.userName ?? '').toLowerCase().includes(name) || String(l.detail ?? '').toLowerCase().includes(email)).slice(0, 15);
   });
-
   fmtTime(ts: string): string { return formatTimeHour(ts); }
 }

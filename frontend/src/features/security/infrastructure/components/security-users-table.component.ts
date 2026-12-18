@@ -4,6 +4,7 @@ import { ToastService } from '../../../../shared/components/toast/toast.service'
 import { CreateUserModalComponent } from './create-user-modal.component';
 import { SecurityUsersTableRowComponent } from './security-users-table-row.component';
 import { UserDetailModalComponent } from './user-detail-modal.component';
+import { ResetPasswordModalComponent } from './reset-password-modal.component';
 import { USER_ROLE_OPTIONS, type SystemUser, type CreateSystemUserDto } from '../../domain/security-users.types';
 import type { SystemRoleId } from '../../domain/security.types';
 import type { TeamSupervisionSummary } from '../../../admin/domain/admin.types';
@@ -13,7 +14,7 @@ const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, directo
 @Component({
   selector: 'app-security-users-table',
   standalone: true,
-  imports: [AppIconComponent, CreateUserModalComponent, SecurityUsersTableRowComponent, UserDetailModalComponent],
+  imports: [AppIconComponent, CreateUserModalComponent, SecurityUsersTableRowComponent, UserDetailModalComponent, ResetPasswordModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bg-white/95 rounded-2xl border border-stone-200/90 shadow-2xs overflow-hidden select-none space-y-3 p-3.5 sm:p-4">
@@ -85,6 +86,7 @@ const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, directo
                 [roleOptions]="roleOptions"
                 (roleChanged)="roleChanged.emit($event)"
                 (detailClicked)="detailUser.set($event)"
+                (passwordClicked)="passwordUser.set($event)"
                 (editClicked)="openEdit($event)"
                 (deleteClicked)="confirmDelete($event)"
               ></tr>
@@ -95,23 +97,25 @@ const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, directo
     </div>
 
     <app-create-user-modal [isOpen]="isCreateModalOpen()" [userToEdit]="userToEdit()" [teams]="teams()" (closed)="closeModal()" (saved)="userSaved.emit($event)" />
-    <app-user-detail-modal [user]="detailUser()" [allUsers]="users()" [teams]="teams()" (closed)="detailUser.set(null)" (editRequested)="openEdit($event)" />
+    <app-user-detail-modal [user]="detailUser()" [allUsers]="users()" [teams]="teams()" (closed)="detailUser.set(null)" (editRequested)="openEdit($event)" (passwordRequested)="passwordUser.set($event)" />
+    <app-reset-password-modal [user]="passwordUser()" [isSaving]="isSaving()" (closed)="passwordUser.set(null)" (submitted)="passwordReset.emit($event); passwordUser.set(null)" />
   `,
 })
 export class SecurityUsersTableComponent {
   private readonly toastSvc = inject(ToastService);
   readonly users = input.required<SystemUser[]>();
   readonly teams = input<TeamSupervisionSummary[]>([]);
+  readonly isSaving = input<boolean>(false);
   readonly roleChanged = output<{ userId: string; newRole: SystemRoleId }>();
   readonly userSaved = output<{ id?: string; data: CreateSystemUserDto }>();
   readonly userDeleted = output<string>();
-
+  readonly passwordReset = output<{ userId: string; email: string; newPassword: string }>();
   readonly searchTerm = signal('');
   readonly selectedRole = signal<SystemRoleId | 'all'>('all');
   readonly isCreateModalOpen = signal(false);
   readonly userToEdit = signal<SystemUser | null>(null);
   readonly detailUser = signal<SystemUser | null>(null);
-
+  readonly passwordUser = signal<SystemUser | null>(null);
   readonly roleOptions = USER_ROLE_OPTIONS;
 
   readonly filteredUsers = computed(() => {
