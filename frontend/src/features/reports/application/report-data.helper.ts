@@ -1,4 +1,5 @@
 import type { PhasePlan, Activity } from '../../plans/domain/plan.types';
+import type { MinistryBudgetReportData, MinistryObjectiveReport } from '../domain/report.types';
 import { formatBogotaDate } from '../../../shared/utils/bogota-time.helper';
 
 // Resumen de un objetivo estratégico con el conteo de sus actividades y presupuesto
@@ -86,5 +87,56 @@ export const buildReportData = (plan: PhasePlan): ReportData => {
       day: 'numeric',
     }),
   };
+};
+
+export const buildConsolidatedReportData = (
+  allPlans: Record<string, PhasePlan>,
+  fallbackPlan: PhasePlan
+): ReportData => {
+  const plans = Object.values(allPlans || {});
+  if (plans.length <= 1) return buildReportData(plans[0] || fallbackPlan);
+  const combined: PhasePlan = {
+    ...fallbackPlan,
+    phaseName: 'Consolidado Integral (Todos los Pilares)',
+    objectives: plans.flatMap((p) => p.objectives || []),
+  };
+  return buildReportData(combined);
+};
+
+export const buildMinistryPreviewFromPlans = (
+  allPlans: Record<string, PhasePlan>,
+  teamId: string,
+  teamName: string,
+  leaderName: string,
+  remoteFallback?: MinistryBudgetReportData | null
+): MinistryBudgetReportData => {
+  const plans = Object.values(allPlans || {});
+  const objectives: MinistryObjectiveReport[] = [];
+  let totalBudget = 0;
+
+  for (const plan of plans) {
+    for (const obj of plan.objectives || []) {
+      const acts = (obj.activities || []).map((a) => ({
+        id: a.id,
+        title: a.description,
+        description: a.description,
+        budgetedCost: Number(a.totalBudget || 0),
+        status: a.state,
+        frequency: a.frequency,
+      }));
+      const objBudget = acts.reduce((sum, a) => sum + a.budgetedCost, 0);
+      totalBudget += objBudget;
+      objectives.push({
+        id: obj.id || `${plan.phaseId}-${obj.number}`,
+        number: obj.number,
+        title: `${plan.phaseName} · ${obj.title}`,
+        distributedCost: objBudget,
+        activities: acts,
+      });
+    }
+  }
+
+  if (!objectives.length && remoteFallback?.objectives?.length) return remoteFallback;
+  return { teamId, teamName, leaderName, totalBudget, objectives };
 };
 

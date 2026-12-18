@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, input, output, computed, effect, in
 import { ModalComponent } from '../../../shared/components/modal.component';
 import type { PhasePlan } from '../../plans/domain/plan.types';
 import type { MissionaryTeam } from '../../auth/domain/auth.types';
-import { buildReportData } from '../application/report-data.helper';
+import { buildConsolidatedReportData, buildMinistryPreviewFromPlans } from '../application/report-data.helper';
 import { MinistryReportService } from '../application/ministry-report.service';
 import { PdfmakeReportService } from '../application/pdfmake/pdfmake-report.service';
 import { GeneralInfoService } from '../../general-info/application/general-info.service';
@@ -37,9 +37,9 @@ import { ReportMinistryPreviewComponent } from './reportModal/report-ministry-pr
 
         <div id="pdm-printable-report" class="print-card bg-white p-4 sm:p-6 rounded-2xl border border-stone-200 shadow-xs">
           <app-report-ministry-preview
-            [data]="ministryReportSvc.reportData()"
-            [isLoading]="ministryReportSvc.isLoading()"
-            [error]="ministryReportSvc.error()"
+            [data]="previewData()"
+            [isLoading]="ministryReportSvc.isLoading() && !previewData().objectives.length"
+            [error]="previewData().objectives.length ? null : ministryReportSvc.error()"
           />
         </div>
 
@@ -68,8 +68,17 @@ export class ReportModalComponent {
   readonly teamId = input<string>('');
   readonly closed = output<void>();
 
-  readonly report = computed(() => buildReportData(this.plan()));
+  readonly report = computed(() => buildConsolidatedReportData(this.allPlans(), this.plan()));
   readonly resolvedTeamId = computed(() => this.teamId() || (this.plan() as any)?.teamId || '');
+  readonly previewData = computed(() =>
+    buildMinistryPreviewFromPlans(
+      this.allPlans(),
+      this.resolvedTeamId(),
+      this.activeTeam()?.name || this.plan().teamName,
+      this.activeTeam()?.leader || this.plan().teamLeader,
+      this.ministryReportSvc.reportData()
+    )
+  );
 
   constructor() {
     effect(() => {

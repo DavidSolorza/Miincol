@@ -4,7 +4,7 @@ import { PDF_COLORS, LIGHT_TABLE_LAYOUT } from './pdfmake-styles.helper';
 
 function isTestPlaceholder(text: string): boolean {
   const clean = String(text || '').trim().toLowerCase();
-  if (!clean || clean.length < 3) return true;
+  if (!clean) return true;
   if (/^(.)\1{2,}$/.test(clean)) return true;
   return /^(sdsdsd|dcsdcsd|asdf+|qwer+|test\d*)$/i.test(clean);
 }
@@ -20,6 +20,14 @@ export function buildPdfPillarsSection(allPlans: Record<string, PhasePlan>): any
 
   for (const plan of plans) {
     if (!plan.objectives?.length) continue;
+
+    blocks.push({
+      text: `PILAR: ${plan.phaseName.toUpperCase()}`,
+      fontSize: 8.5,
+      bold: true,
+      color: PDF_COLORS.muted,
+      margin: [0, 8, 0, 2],
+    });
 
     for (const obj of plan.objectives) {
       const validActivities = (obj.activities || []).filter((a) => !isTestPlaceholder(a.description));
