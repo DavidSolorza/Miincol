@@ -23,17 +23,13 @@ export function buildPdfHeaderAndTeamSections(ctx: PdfTeamHeaderContext): any[] 
   const progress = ctx.totalActivities > 0 ? Math.round((ctx.completedActivities / ctx.totalActivities) * 100) : 0;
 
   const headerRow: any = {
-    columns: [
+    stack: [
       logoDataUrl
-        ? { image: logoDataUrl, width: 95, margin: [0, 0, 10, 0] }
-        : { text: 'MISINCOL', style: 'docTitle', color: PDF_COLORS.primary, width: 95 },
-      {
-        stack: [
-          { text: 'INFORME INTEGRAL DEL EQUIPO MINISTERIAL', style: 'docTitle' },
-          { text: 'Misiones Indígenas en Colombia • Plan de Desarrollo Ministerial (PDM)', style: 'docSubtitle' },
-          { text: `Misión: ${team.name}  |  Año Ministerial: ${info.teamData.year || 2026}  |  Emitido: ${ctx.generatedAt}`, style: 'smallMuted', margin: [0, 3, 0, 0] },
-        ],
-      },
+        ? { image: logoDataUrl, width: 115, margin: [0, 0, 0, 8] }
+        : { text: 'MISINCOL', style: 'docTitle', color: PDF_COLORS.primary, margin: [0, 0, 0, 8] },
+      { text: 'INFORME INTEGRAL DEL EQUIPO MINISTERIAL', style: 'docTitle' },
+      { text: 'Misiones Indígenas en Colombia • Plan de Desarrollo Ministerial (PDM)', style: 'docSubtitle', margin: [0, 2, 0, 0] },
+      { text: `Misión: ${team.name}  |  Año Ministerial: ${info.teamData.year || 2026}  |  Emitido: ${ctx.generatedAt}`, style: 'smallMuted', margin: [0, 3, 0, 0] },
     ],
     margin: [0, 0, 0, 8],
   };
