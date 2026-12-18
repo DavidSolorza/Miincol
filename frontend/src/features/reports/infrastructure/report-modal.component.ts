@@ -7,8 +7,6 @@ import { MinistryReportService } from '../application/ministry-report.service';
 import { PdfmakeReportService } from '../application/pdfmake/pdfmake-report.service';
 import { GeneralInfoService } from '../../general-info/application/general-info.service';
 import { ReportHeaderAndSummaryComponent } from './reportModal/report-header-and-summary.component';
-import { ReportObjectivesTableComponent } from './reportModal/report-objectives-table.component';
-import { ReportActivitiesDetailComponent } from './reportModal/report-activities-detail.component';
 import { ReportMinistryPreviewComponent } from './reportModal/report-ministry-preview.component';
 
 @Component({
@@ -17,8 +15,6 @@ import { ReportMinistryPreviewComponent } from './reportModal/report-ministry-pr
   imports: [
     ModalComponent,
     ReportHeaderAndSummaryComponent,
-    ReportObjectivesTableComponent,
-    ReportActivitiesDetailComponent,
     ReportMinistryPreviewComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,22 +35,11 @@ import { ReportMinistryPreviewComponent } from './reportModal/report-ministry-pr
           (previewMinistryPdf)="onPreviewMinistryPdf()"
         />
 
-        <app-report-ministry-preview
-          class="no-print block"
-          [data]="ministryReportSvc.reportData()"
-          [isLoading]="ministryReportSvc.isLoading()"
-          [error]="ministryReportSvc.error()"
-        />
-
-        <div id="pdm-printable-report" class="print-card bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-xs space-y-6">
-          <app-report-objectives-table
-            [objectivesSummary]="report().objectivesSummary"
-            [totalBudget]="report().totalBudget"
-          />
-          <app-report-activities-detail
-            [objectivesSummary]="report().objectivesSummary"
-            [teamLeader]="report().teamLeader"
-            [teamName]="report().teamName"
+        <div id="pdm-printable-report" class="print-card bg-white p-4 sm:p-6 rounded-2xl border border-stone-200 shadow-xs">
+          <app-report-ministry-preview
+            [data]="ministryReportSvc.reportData()"
+            [isLoading]="ministryReportSvc.isLoading()"
+            [error]="ministryReportSvc.error()"
           />
         </div>
 
