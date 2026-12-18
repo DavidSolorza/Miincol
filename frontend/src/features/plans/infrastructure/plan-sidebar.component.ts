@@ -87,7 +87,7 @@ import { SidebarUserProfileCardComponent } from './sidebar/sidebar-user-profile-
         }
 
         <app-sidebar-footer-actions
-          [activeView]="activeView()" [isTeamRestricted]="userRole() === 'team' || userRole() === 'member'"
+          [activeView]="activeView()" [isTeamRestricted]="userRole() === 'team' || userRole() === 'member'" [userRole]="userRole()"
           [isCollapsed]="isCollapsed()" [isOpenMobile]="isOpenMobile()" [whatsappUrl]="whatsappUrl()"
           (closeMobile)="closeMobile.emit()" (openMonthlyBudget)="changeView.emit('monthly-budget')"
           (openReportModal)="openReportModal.emit()" (openDocsModal)="openDocsModal.emit()" (openCalendar)="changeView.emit('calendar')"

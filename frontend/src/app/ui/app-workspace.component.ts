@@ -16,21 +16,17 @@ import { GeneralInfoViewComponent } from '../../features/general-info/infrastruc
 import { SecurityRolesViewComponent } from '../../features/security/infrastructure/security-roles-view.component';
 import { AuditHistoryViewComponent } from '../../features/audit/infrastructure/audit-history-view.component';
 import { ReportModalComponent } from '../../features/reports/infrastructure/report-modal.component';
+import { AccountingTeamModalComponent } from '../../features/reports/infrastructure/accounting/accounting-team-modal.component';
+import { AccountingGeneralModalComponent } from '../../features/reports/infrastructure/accounting/accounting-general-modal.component';
 import { TeamNotesModalComponent } from '../../features/notes/infrastructure/team-notes-modal.component';
 import { TeamSelectorComponent } from '../../features/auth/infrastructure/team-selector.component';
 import { ReferenceDocumentsModalComponent } from '../../features/documents/infrastructure/reference-documents-modal.component';
 import { MonthlyBudgetViewComponent } from '../../features/plans/infrastructure/monthly-budget-view.component';
 import { CalendarViewComponent } from '../../features/calendar/infrastructure/calendar-view.component';
-
 @Component({
   selector: 'app-workspace',
   standalone: true,
-  imports: [
-    PlanSidebarComponent, AppHeaderSectionComponent, SuperAdminViewComponent,
-    PhaseViewComponent, GeneralInfoViewComponent, ReportModalComponent,
-    TeamNotesModalComponent, TeamSelectorComponent, SecurityRolesViewComponent, AuditHistoryViewComponent,
-    ReferenceDocumentsModalComponent, MonthlyBudgetViewComponent, CalendarViewComponent,
-  ],
+  imports: [PlanSidebarComponent, AppHeaderSectionComponent, SuperAdminViewComponent, PhaseViewComponent, GeneralInfoViewComponent, ReportModalComponent, AccountingTeamModalComponent, AccountingGeneralModalComponent, TeamNotesModalComponent, TeamSelectorComponent, SecurityRolesViewComponent, AuditHistoryViewComponent, ReferenceDocumentsModalComponent, MonthlyBudgetViewComponent, CalendarViewComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -85,7 +81,10 @@ import { CalendarViewComponent } from '../../features/calendar/infrastructure/ca
           }
         </main>
       </div>
-      <app-report-modal [isOpen]="isReportModalOpen()" [plan]="planService.plan()" [allPlans]="planService.allPlans()" [activeTeam]="activeTeam()" [teamId]="activeTeam().id" (closed)="isReportModalOpen.set(false)" />
+      @if (sessionSvc.session()?.role === 'administradora') {
+        @if (sessionSvc.activeView() === 'superadmin') { <app-accounting-general-modal [isOpen]="isReportModalOpen()" [teams]="dashboardSvc.allTeams()" (closed)="isReportModalOpen.set(false)" /> }
+        @else { <app-accounting-team-modal [isOpen]="isReportModalOpen()" [activeTeam]="activeTeam()" [teamSummary]="activeTeamSummary()" [allPlans]="planService.allPlans()" (closed)="isReportModalOpen.set(false)" /> }
+      } @else { <app-report-modal [isOpen]="isReportModalOpen()" [plan]="planService.plan()" [allPlans]="planService.allPlans()" [activeTeam]="activeTeam()" [teamId]="activeTeam().id" (closed)="isReportModalOpen.set(false)" /> }
       <app-team-notes-modal [isOpen]="isNotesModalOpen()" [activeTeam]="activeTeam()" (closed)="isNotesModalOpen.set(false)" />
       <app-reference-documents-modal [isOpen]="isDocsModalOpen()" (closed)="isDocsModalOpen.set(false)" />
       @if (isSuperAdmin()) { <app-team-selector [isOpen]="isTeamModalOpen()" [teams]="mappedTeams()" [activeTeamId]="activeTeam().id" (close)="isTeamModalOpen.set(false)" (selectTeam)="onModalSelectTeam($event)" /> }
@@ -95,7 +94,7 @@ import { CalendarViewComponent } from '../../features/calendar/infrastructure/ca
 export class AppWorkspaceComponent {
   readonly sessionSvc = inject(AppSessionService);
   readonly planService = inject(PlanService);
-  private readonly dashboardSvc = inject(AdminDashboardService);
+  readonly dashboardSvc = inject(AdminDashboardService);
   private readonly securitySvc = inject(SecurityMatrixService);
   private readonly toastService = inject(ToastService);
   readonly activeTeam = input.required<MissionaryTeam>();
@@ -134,11 +133,7 @@ export class AppWorkspaceComponent {
 
   onSelectPhase(phaseId: PhaseType): void { this.planService.switchPhase(phaseId); this.sessionSvc.activeView.set('plans'); this.activeObjectiveNumber.set(1); }
   onSelectTeam(teamId: string): void { this.sessionSvc.activeTeamId.set(teamId); this.activeObjectiveNumber.set(1); }
-  onInspectTeam(teamId: string): void {
-    if (!this.isSuperAdmin()) return;
-    if (!this.securitySvc.hasPermission(this.systemRole(), 'pdm.view')) { this.toastService.toast.warning('Acceso a planes PDM restringido por la matriz de permisos.', 'Acceso Restringido'); return; }
-    this.sessionSvc.handleInspectTeamFromAdmin(teamId, this.dashboardSvc.allTeams()); this.activeObjectiveNumber.set(1);
-  }
+  onInspectTeam(teamId: string): void { if (!this.isSuperAdmin()) return; if (!this.securitySvc.hasPermission(this.systemRole(), 'pdm.view')) { this.toastService.toast.warning('Acceso a planes PDM restringido por la matriz de permisos.', 'Acceso Restringido'); return; } this.sessionSvc.handleInspectTeamFromAdmin(teamId, this.dashboardSvc.allTeams()); this.activeObjectiveNumber.set(1); }
   onGoToSuperAdmin(): void { if (!this.isSuperAdmin()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('superadmin'); }
   onGoToSecurity(): void { if (!this.canManageSecurity()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('security'); }
   onGoToAudit(): void { if (!this.canViewAudit()) return; this.sessionSvc.isAdminPreview.set(false); this.sessionSvc.activeView.set('audit'); }
