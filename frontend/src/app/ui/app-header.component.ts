@@ -64,11 +64,6 @@ import type { AuthSession } from '../auth/appSession.types';
               <app-icon name="file-text" className="w-3.5 h-3.5 text-[#E67324]" />
               <span class="hidden md:inline">Notas</span>
             </button>
-
-            <button type="button" (click)="dispatchOpenCreateTeam()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer font-['Outfit']" title="Registrar nuevo equipo misionero">
-              <app-icon name="plus" className="w-3.5 h-3.5 text-[#E67324]" />
-              <span>Nueva Misión</span>
-            </button>
           </div>
         }
 
@@ -106,8 +101,4 @@ export class AppHeaderComponent {
   readonly logout = output<void>();
   readonly openReportModal = output<void>();
   readonly openNotesModal = output<void>();
-
-  dispatchOpenCreateTeam(): void {
-    window.dispatchEvent(new CustomEvent('misincol:open-create-team'));
-  }
 }

@@ -47,29 +47,6 @@ import { formatCurrencyCOP } from '../../../../shared/utils/formatters';
         <p class="text-xs text-stone-500 mt-1 leading-relaxed max-w-2xl font-medium">
           {{ objective().description }}
         </p>
-
-        @if (objective().shortTermGoal || objective().mediumTermGoal || objective().longTermGoal) {
-          <div class="flex flex-wrap items-center gap-3 mt-2 text-[11px] text-stone-600 font-medium">
-            @if (objective().shortTermGoal) {
-              <div class="flex items-center gap-1 bg-stone-100/80 px-2.5 py-1 rounded-lg border border-stone-200/60">
-                <span class="font-bold text-emerald-800">Meta Corto (2m):</span>
-                <span>{{ objective().shortTermGoal }}</span>
-              </div>
-            }
-            @if (objective().mediumTermGoal) {
-              <div class="flex items-center gap-1 bg-stone-100/80 px-2.5 py-1 rounded-lg border border-stone-200/60">
-                <span class="font-bold text-[#8B251E]">Meta Mediano (6m):</span>
-                <span>{{ objective().mediumTermGoal }}</span>
-              </div>
-            }
-            @if (objective().longTermGoal) {
-              <div class="flex items-center gap-1 bg-stone-100/80 px-2.5 py-1 rounded-lg border border-stone-200/60">
-                <span class="font-bold text-amber-700">Meta Largo (1a):</span>
-                <span>{{ objective().longTermGoal }}</span>
-              </div>
-            }
-          </div>
-        }
       </div>
 
       <div class="flex items-center gap-2.5 shrink-0 self-start md:self-center">

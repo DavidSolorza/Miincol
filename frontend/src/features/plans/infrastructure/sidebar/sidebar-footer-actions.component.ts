@@ -23,14 +23,6 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
           </button>
           <button
             type="button"
-            (click)="handleOpenDocs()"
-            class="w-9 h-9 rounded-xl bg-white border border-stone-200 text-[#8B251E] hover:bg-orange-50 flex items-center justify-center shadow-xs transition cursor-pointer"
-            title="Documentos Base PDF"
-          >
-            <app-icon name="book-open" className="w-5 h-5 text-[#8B251E]" />
-          </button>
-          <button
-            type="button"
             (click)="handleOpenReport()"
             class="w-9 h-9 rounded-xl bg-white border border-orange-200 text-[#8B251E] hover:bg-orange-50 flex items-center justify-center shadow-xs transition cursor-pointer"
             title="Informe PDM"
@@ -59,18 +51,6 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
           >
             <app-icon name="coins" className="w-3.5 h-3.5 shrink-0" />
             <span class="font-semibold text-xs">Historial de Gasto</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="handleOpenDocs()"
-            class="w-full py-1.5 px-3 rounded-xl bg-white/90 hover:bg-stone-50 border border-stone-200/80 hover:border-stone-300 text-stone-700 hover:text-stone-900 shadow-2xs transition-all duration-200 ease-out flex items-center justify-center gap-2 cursor-pointer font-['Outfit'] group"
-            title="Manual PDM y Documentos Base PDF"
-          >
-            <app-icon name="book-open" className="w-3.5 h-3.5 text-stone-500 group-hover:text-stone-800 transition-colors shrink-0" />
-            <span class="font-semibold text-xs text-stone-700 group-hover:text-stone-900 transition-colors">
-              Documentos Base
-            </span>
           </button>
 
           <button

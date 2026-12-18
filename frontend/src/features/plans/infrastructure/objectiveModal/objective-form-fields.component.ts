@@ -38,35 +38,35 @@ import { type EssentialArea, STAGES_BY_AREA } from '../../domain/plan.types';
         </div>
       </div>
 
-      <div class="space-y-1">
+      <div class="space-y-1.5">
         <label class="font-bold text-stone-700 block text-xs">
           Objetivo Estratégico <span class="text-rose-600">*</span>
         </label>
         <div class="relative">
-          <div class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400">
+          <div class="absolute left-3 top-3 text-stone-400">
             <app-icon name="target" className="w-4 h-4 text-[#E67324]" />
           </div>
-          <input
-            type="text"
+          <textarea
             [value]="title()"
             (input)="onTitleInput($event)"
+            rows="2"
             placeholder="Ej. Diagnóstico Socio-Espiritual y Cartografía..."
-            class="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 bg-stone-50/40 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-[#E67324]/20 text-xs text-stone-900"
+            class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/40 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-[#E67324]/20 text-sm text-stone-900 resize-y min-h-[60px]"
             required
-          />
+          ></textarea>
         </div>
       </div>
 
-      <div class="space-y-1">
+      <div class="space-y-1.5">
         <label class="font-bold text-stone-700 block text-xs">
           Descripción y Enfoque del Objetivo <span class="text-rose-600">*</span>
         </label>
         <textarea
           [value]="description()"
           (input)="onDescriptionInput($event)"
-          rows="2"
+          rows="5"
           placeholder="Describa el propósito y alcance..."
-          class="w-full p-2.5 rounded-xl border border-stone-200 bg-stone-50/40 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-[#E67324]/20 text-xs text-stone-900 resize-none"
+          class="w-full p-3 rounded-xl border border-stone-200 bg-stone-50/40 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-[#E67324]/20 text-sm text-stone-900 resize-y min-h-[120px]"
           required
         ></textarea>
       </div>

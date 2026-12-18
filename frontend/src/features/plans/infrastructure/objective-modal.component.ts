@@ -15,7 +15,7 @@ import type { EssentialArea, AreaLevel } from '../domain/plan.types';
       [isOpen]="isOpen()"
       [title]="mode() === 'edit' ? 'Editar Objetivo #' + objectiveNumber() : 'Nuevo Objetivo Estratégico'"
       [subtitle]="mode() === 'edit' ? 'Modifique área, etapa y justificación estratégica' : 'Defina un nuevo eje estratégico ministerial'"
-      maxWidth="lg"
+      maxWidth="2xl"
       (closed)="closed.emit()"
     >
       <form (submit)="handleSubmit($event)" novalidate class="space-y-4 text-xs">

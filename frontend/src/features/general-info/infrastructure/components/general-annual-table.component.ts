@@ -27,7 +27,6 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
           <thead>
             <tr class="bg-stone-50/90 text-stone-600 text-[10.5px] uppercase tracking-wider border-b border-stone-200">
               <th class="py-2.5 px-3.5 font-bold">Métrica Ministerial / Etapa</th>
-              <th class="py-2.5 px-3 font-bold text-center">Año 2025</th>
               @if (currentYear() > 2026) {
                 <th class="py-2.5 px-3 font-bold text-center text-stone-800">Año 2026</th>
               }
@@ -41,16 +40,13 @@ import { AppIconComponent } from '../../../../shared/components/icon/app-icon.co
             @for (row of rows; track row.key) {
               @if (row.section) {
                 <tr class="bg-stone-50/50 font-bold text-stone-700 text-[11px]">
-                  <td [attr.colspan]="currentYear() > 2026 ? 5 : 4" class="py-1 px-3.5 uppercase tracking-wide">
+                  <td [attr.colspan]="currentYear() > 2026 ? 4 : 3" class="py-1 px-3.5 uppercase tracking-wide">
                     {{ row.section }}
                   </td>
                 </tr>
               }
               <tr>
                 <td class="py-2 px-3.5 text-stone-700">{{ row.label }}</td>
-                <td class="py-2 px-3 text-center text-stone-400 font-mono">
-                  {{ getPastValue(2025, row.key, row.default2025) }}
-                </td>
                 @if (currentYear() > 2026) {
                   <td class="py-2 px-3 text-center text-stone-700 font-bold font-mono">
                     {{ getPastValue(2026, row.key, row.default2025) }}
