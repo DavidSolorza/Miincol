@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { AppSessionService } from '../../../app/auth/app-session.service';
 import { SecurityMatrixService } from '../application/security-matrix.service';
 import { SecurityUsersService } from '../application/security-users.service';
 import { AdminDashboardService } from '../../admin/application/admin-dashboard.service';
@@ -33,6 +34,7 @@ import type { CreateSystemUserDto } from '../domain/security-users.types';
           [users]="usersSvc.users()"
           [teams]="dashboardSvc.allTeams()"
           [isSaving]="usersSvc.isSaving()"
+          [canCurrentUserResetPasswords]="canResetPasswords()"
           (roleChanged)="usersSvc.updateUserRole($event.userId, $event.newRole)"
           (userSaved)="handleUserSaved($event)"
           (userDeleted)="handleUserDeleted($event)"
@@ -46,7 +48,14 @@ export class SecurityRolesViewComponent {
   readonly securitySvc = inject(SecurityMatrixService);
   readonly usersSvc = inject(SecurityUsersService);
   readonly dashboardSvc = inject(AdminDashboardService);
+  private readonly sessionSvc = inject(AppSessionService);
   readonly activeTab = signal<'matrix' | 'users'>('matrix');
+
+  readonly canResetPasswords = computed(() => {
+    const s = this.sessionSvc.session();
+    if (!s || s.role !== 'admin') return false;
+    return !s.backendRole || ['ROLE_NACIONAL', 'ROLE_COORDINADORA_NACIONAL'].includes(s.backendRole.toUpperCase());
+  });
 
   handleUserSaved(payload: { id?: string; data: CreateSystemUserDto }): void {
     const user = payload.id ? this.usersSvc.updateUser(payload.id, payload.data) : this.usersSvc.createUser(payload.data);

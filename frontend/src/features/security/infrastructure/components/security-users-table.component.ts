@@ -5,6 +5,7 @@ import { CreateUserModalComponent } from './create-user-modal.component';
 import { SecurityUsersTableRowComponent } from './security-users-table-row.component';
 import { UserDetailModalComponent } from './user-detail-modal.component';
 import { ResetPasswordModalComponent } from './reset-password-modal.component';
+import { canResetIndividualPassword } from '../../application/security-password-reset.helper';
 import { USER_ROLE_OPTIONS, type SystemUser, type CreateSystemUserDto } from '../../domain/security-users.types';
 import type { SystemRoleId } from '../../domain/security.types';
 import type { TeamSupervisionSummary } from '../../../admin/domain/admin.types';
@@ -84,6 +85,7 @@ const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, directo
                 app-security-users-table-row
                 [user]="user"
                 [roleOptions]="roleOptions"
+                [canResetPassword]="canResetTarget(user)"
                 (roleChanged)="roleChanged.emit($event)"
                 (detailClicked)="detailUser.set($event)"
                 (passwordClicked)="passwordUser.set($event)"
@@ -97,7 +99,7 @@ const ROLE_ORDER: Record<SystemRoleId, number> = { national_director: 1, directo
     </div>
 
     <app-create-user-modal [isOpen]="isCreateModalOpen()" [userToEdit]="userToEdit()" [teams]="teams()" (closed)="closeModal()" (saved)="userSaved.emit($event)" />
-    <app-user-detail-modal [user]="detailUser()" [allUsers]="users()" [teams]="teams()" (closed)="detailUser.set(null)" (editRequested)="openEdit($event)" (passwordRequested)="passwordUser.set($event)" />
+    <app-user-detail-modal [user]="detailUser()" [allUsers]="users()" [teams]="teams()" [canResetPassword]="detailUser() ? canResetTarget(detailUser()!) : false" (closed)="detailUser.set(null)" (editRequested)="openEdit($event)" (passwordRequested)="passwordUser.set($event)" />
     <app-reset-password-modal [user]="passwordUser()" [isSaving]="isSaving()" (closed)="passwordUser.set(null)" (submitted)="passwordReset.emit($event); passwordUser.set(null)" />
   `,
 })
@@ -106,6 +108,7 @@ export class SecurityUsersTableComponent {
   readonly users = input.required<SystemUser[]>();
   readonly teams = input<TeamSupervisionSummary[]>([]);
   readonly isSaving = input<boolean>(false);
+  readonly canCurrentUserResetPasswords = input<boolean>(false);
   readonly roleChanged = output<{ userId: string; newRole: SystemRoleId }>();
   readonly userSaved = output<{ id?: string; data: CreateSystemUserDto }>();
   readonly userDeleted = output<string>();
@@ -142,4 +145,5 @@ export class SecurityUsersTableComponent {
   }
 
   countRole(roleId: SystemRoleId): number { return this.users().filter((u) => u.role === roleId).length; }
+  canResetTarget(user: SystemUser): boolean { return this.canCurrentUserResetPasswords() && canResetIndividualPassword(user.role); }
 }

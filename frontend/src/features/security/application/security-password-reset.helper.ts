@@ -5,13 +5,34 @@ export interface PasswordResetResult {
   message?: string;
 }
 
+const RESET_ALLOWED_ROLES = new Set([
+  'ROLE_NACIONAL',
+  'ROLE_COORDINADORA_NACIONAL',
+  'ROLE_DIRECTOR_GENERAL',
+  'national_director',
+  'director_general',
+  'administradora',
+  'coordinador general',
+]);
+
+export function canResetIndividualPassword(role?: string): boolean {
+  if (!role) return false;
+  const trimmed = role.trim();
+  if (RESET_ALLOWED_ROLES.has(trimmed)) return true;
+  const normalized = trimmed
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  return RESET_ALLOWED_ROLES.has(normalized);
+}
+
 export async function resetUserPasswordInBackend(
   userId: string,
   newPassword: string,
   userEmail?: string
 ): Promise<PasswordResetResult> {
-  const password = String(newPassword || '');
-  if (password.trim().length < 6) {
+  const password = String(newPassword || '').trim();
+  if (password.length < 6) {
     return { ok: false, message: 'La contraseña debe tener al menos 6 caracteres.' };
   }
 
@@ -20,7 +41,7 @@ export async function resetUserPasswordInBackend(
 
   try {
     if (!targetId.startsWith('usr-')) {
-      await httpClient.patch(`/users/${targetId}/password`, { newPassword: password });
+      await httpClient.patch(`/users/${encodeURIComponent(targetId)}/password`, { newPassword: password });
       return { ok: true };
     }
   } catch (err: any) {
@@ -36,7 +57,7 @@ export async function resetUserPasswordInBackend(
         ? list.find((u) => String(u.email || '').trim().toLowerCase() === normalized)
         : undefined;
       if (match?.id) {
-        await httpClient.patch(`/users/${match.id}/password`, { newPassword: password });
+        await httpClient.patch(`/users/${encodeURIComponent(match.id)}/password`, { newPassword: password });
         return { ok: true };
       }
       return { ok: false, message: 'El usuario aún no existe en el servidor.' };
@@ -47,6 +68,6 @@ export async function resetUserPasswordInBackend(
 
   return {
     ok: false,
-    message: lastErr?.message || 'No se pudo actualizar la contraseña en el servidor.',
+    message: lastErr?.message || 'No se pudo restablecer la contraseña.',
   };
 }

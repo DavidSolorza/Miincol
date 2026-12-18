@@ -24,10 +24,12 @@ const NATIONAL_ROLES = new Set(['national_director', 'director_general', 'admini
               <div><span class="text-[10px] font-bold uppercase text-stone-400 block">Teléfono / Territorio</span><span class="font-medium text-stone-700">{{ u.phone || u.territory || 'No registrado' }}</span></div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" (click)="passwordRequested.emit(u); closed.emit()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                <app-icon name="key-round" className="w-3.5 h-3.5 text-amber-600" />
-                <span>Clave</span>
-              </button>
+              @if (canResetPassword()) {
+                <button type="button" (click)="passwordRequested.emit(u); closed.emit()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                  <app-icon name="key-round" className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Clave</span>
+                </button>
+              }
               <button type="button" (click)="editRequested.emit(u); closed.emit()" class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer">
                 <app-icon name="edit-3" className="w-3.5 h-3.5 text-[#E67324]" />
                 <span>Editar</span>
@@ -39,17 +41,15 @@ const NATIONAL_ROLES = new Set(['national_director', 'director_general', 'admini
             <h4 class="font-black text-stone-800 uppercase tracking-wider text-[11px]">Roles y Credenciales de Acceso</h4>
             @for (m of userMemberships(); track (m.teamId + '-' + m.role)) {
               <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <span class="font-bold text-stone-900">{{ m.teamName }}</span>
-                  <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 border border-stone-200">{{ m.roleLabel }}</span>
-                </div>
+                <div><span class="font-bold text-stone-900">{{ m.teamName }}</span><span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 border border-stone-200">{{ m.roleLabel }}</span></div>
                 @if (m.isNational) {
                   <span class="text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">Acceso nacional (correo y clave personal)</span>
                 } @else {
-                  <div class="flex items-center gap-2 font-mono text-[11px]">
+                  <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                     <span class="text-stone-400 font-sans font-bold">PIN Equipo:</span>
                     <span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-bold">{{ showPins() ? m.accessPin : '••••••••' }}</span>
                     <button type="button" (click)="showPins.set(!showPins())" class="text-[10px] font-sans font-bold text-[#8B251E] hover:underline cursor-pointer">{{ showPins() ? 'Ocultar' : 'Ver' }}</button>
+                    <span class="text-[10px] font-sans text-stone-400">(Gestionado desde equipo)</span>
                   </div>
                 }
               </div>
@@ -80,10 +80,7 @@ const NATIONAL_ROLES = new Set(['national_director', 'director_general', 'admini
               <div class="max-h-36 overflow-y-auto space-y-1.5 pr-1">
                 @for (log of userAudit(); track log.id) {
                   <div class="p-2 rounded-xl bg-stone-50 border border-stone-200/70 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <span class="font-bold text-stone-800 block truncate">{{ log.title }}</span>
-                      <span class="text-[10px] text-stone-500 block truncate">{{ log.detail }}</span>
-                    </div>
+                    <div class="min-w-0"><span class="font-bold text-stone-800 block truncate">{{ log.title }}</span><span class="text-[10px] text-stone-500 block truncate">{{ log.detail }}</span></div>
                     <span class="text-[10px] text-stone-400 shrink-0">{{ fmtTime(log.timestamp) }}</span>
                   </div>
                 }
@@ -99,6 +96,7 @@ export class UserDetailModalComponent {
   readonly user = input<SystemUser | null>(null);
   readonly allUsers = input<SystemUser[]>([]);
   readonly teams = input<TeamSupervisionSummary[]>([]);
+  readonly canResetPassword = input<boolean>(false);
   readonly closed = output<void>();
   readonly editRequested = output<SystemUser>();
   readonly passwordRequested = output<SystemUser>();
